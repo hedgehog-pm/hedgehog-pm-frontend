@@ -1,0 +1,18 @@
+.button_non_ui {
+  transition: .2s opacity;
+  display: flex;
+  align-items: center;
+
+  &:hover {
+    opacity: 0.75;
+  }
+
+  &_disabled {
+    cursor: default;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 0.6;
+    }
+  }
+}

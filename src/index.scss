@@ -1,0 +1,34 @@
+@use './ui/theme/base-palette' as base;
+@use './ui/theme/light-theme-palette' as light;
+@use './ui/theme/dark-theme-palette' as dark;
+
+@font-face {
+  font-family: Manrope;
+  src: url('/font/Manrope.ttf') format('truetype');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  @include base.base-palette;
+  @include light.light-theme-palette;
+  font-family: Manrope, 'Segoe UI', sans-serif;
+  color: var(--text-primary);
+  background: var(--background-primary);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='dark'] {
+  @include dark.dark-theme-palette;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+a { color: var(--text-accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 3px; }
+button:disabled { cursor: default; }

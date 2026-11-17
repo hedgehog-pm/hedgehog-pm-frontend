@@ -1,0 +1,49 @@
+.page {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+  padding: 28px;
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 15px 8%;
+}
+.brand { color: var(--text-accent); font-size: 28px; font-weight: 700; letter-spacing: -.8px; line-height: 42px; padding: 15px 0; }
+.center { margin: auto 0; width: min(100%, 410px); padding: 32px 0; }
+.center h1 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 650; line-height: 1.3; letter-spacing: -1.3px; }
+.hint { color: var(--text-secondary); font-size: 12px; line-height: 1.5; margin: 5px 0 19px; }
+.form { display: grid; gap: 20px; }
+.form { --field-height: 46px; --field-radius: 6px; --field-font-size: 14px; }
+.forgot { justify-self: end; font-size: 13px; margin-top: -7px; }
+.actions { display: grid; gap: 7px; }
+.actions > span { font-size: 12px; text-align: center; }
+.actions button { font-size: 14px; border-radius: 6px; }
+.links { margin-top: 24px; display: grid; justify-items: center; gap: 3px; font-size: 13px; }
+.links span a { margin-left: 4px; }
+.preferences { display: flex; gap: 24px; justify-content: center; margin-top: 30px; }
+.preferences button {
+  display: grid; place-items: center; width: 51px; height: 51px; border: 0;
+  border-radius: 50%; background: var(--surface-accent); color: var(--on-surface-accent); font-size: 16px;
+}
+.preferences button:hover { box-shadow: 0 0 0 1px var(--on-surface-accent); }
+.preferences .language { background: transparent url('../../assets/auth/languageLight.svg') center / 51px 51px no-repeat; }
+:global([data-theme='dark']) .language { background-image: url('../../assets/auth/languageDark.svg'); }
+.copyright { color: var(--on-surface-secondary); font-size: 10px; margin-top: 10px; }
+.notice { padding: 12px 14px; border-radius: 6px; color: var(--on-surface-accent); background: var(--surface-accent); font-size: 13px; }
+@media (min-width: 851px) and (min-height: 820px) {
+  .center { padding-top: 86px; }
+}
+@media (max-width: 850px) {
+  .page { grid-template-columns: 1fr; padding: 24px; }
+  .left { width: min(100%, 440px); padding: 0; margin-inline: auto; }
+  .center { width: 100%; }
+}
+@media (max-height: 760px) and (min-width: 851px) {
+  .page { padding: 18px; gap: 24px; }
+  .left { padding-block: 0; }
+  .center { padding-block: 15px; }
+  .preferences { margin-top: 18px; }
+}
