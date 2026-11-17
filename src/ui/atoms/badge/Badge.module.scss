@@ -1,0 +1,83 @@
+.badge {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background-color: var(--surface-secondary);
+  color: var(--on-surface-secondary);
+  border: 0 solid var(--on-surface-secondary);
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > * {
+    color: var(--on-surface-secondary);
+  }
+
+  > svg {
+    flex-shrink: 0;
+  }
+
+  &_variant_danger {
+    background-color: var(--surface-accent-red);
+    color: var(--on-surface-accent-red);
+    border: 0 solid var(--on-surface-accent-red);
+
+    * {
+      color: var(--on-surface-accent-red);
+    }
+  }
+
+  &_variant_warning {
+    background-color: var(--surface-accent-orange);
+    color: var(--on-surface-accent-orange);
+    border: 0 solid var(--on-surface-accent-orange);
+
+    * {
+      color: var(--on-surface-accent-orange);
+    }
+  }
+
+  &_variant_success {
+    background-color: var(--surface-accent-green);
+    color: var(--on-surface-accent-green);
+    border: 0 solid var(--on-surface-accent-green);
+
+    * {
+      color: var(--on-surface-accent-green);
+    }
+  }
+
+  &_variant_accent {
+    background-color: var(--surface-accent);
+    color: var(--on-surface-accent);
+    border: 0 solid var(--on-surface-accent);
+
+    * {
+      color: var(--on-surface-accent);
+    }
+  }
+
+  &_variant_purple {
+    background-color: var(--surface-accent-purple);
+    color: var(--on-surface-accent-purple);
+    border: 0 solid var(--on-surface-accent-purple);
+
+    * {
+      color: var(--on-surface-accent-purple);
+    }
+  }
+
+  &_variant_black {
+    background-color: var(--surface-accent-black);
+    color: var(--on-surface-accent-black);
+    border: 0 solid var(--on-surface-accent-black);
+
+    * {
+      color: var(--on-surface-accent-black);
+    }
+  }
+
+  &_bordered {
+    border-width: 1px;
+  }
+}

@@ -1,0 +1,42 @@
+.status_badge {
+  padding: 5px 8px;
+  border-radius: 16px;
+  border: 1px solid var(--on-surface-primary);
+  background: var(--surface-primary);
+  cursor: pointer;
+  width: fit-content;
+
+  &__point {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--text-secondary);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .tick {
+      display: none;
+    }
+
+    &_active {
+      background: var(--surface-accent-alt);
+      border: 1px solid var(--surface-accent-alt);
+
+      .tick {
+        display: block;
+        color: var(--on-surface-accent-white);
+      }
+    }
+  }
+
+  &_active {
+    border: 1px solid var(--on-surface-accent);
+    background: var(--surface-accent);
+
+    p {
+      color: var(--on-surface-accent);
+    }
+  }
+}

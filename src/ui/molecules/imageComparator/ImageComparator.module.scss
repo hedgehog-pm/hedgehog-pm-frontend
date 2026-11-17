@@ -1,0 +1,26 @@
+.container {
+  position: relative;
+}
+
+.image_comparator {
+  border-radius: 5px;
+  border: 1px solid var(--text-accent);
+  background: var(--background-primary);
+}
+
+.image_title {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -50%);
+  background: var(--background-primary);
+  padding: 6px 8px;
+  border-radius: 5px;
+
+  &_left {
+    left: 25%;
+  }
+
+  &_right {
+    left: 75%;
+  }
+}

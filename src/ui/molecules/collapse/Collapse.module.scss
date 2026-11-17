@@ -1,0 +1,25 @@
+.collapse {
+  border-radius: 5px;
+  border: none;
+  overflow: hidden;
+
+  :global(.ant-collapse-content-box) {
+    padding: 0 !important;
+  }
+
+  :global(.ant-collapse-header) {
+    background: var(--surface-secondary);
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+
+  :global(.ant-collapse-header-text) {
+    color: var(--on-surface-primary);
+  }
+
+  :global(.ant-collapse-content) {
+    border: 1px solid var(--on-surface-secondary-alt);
+    border-top: 0;
+    overflow: hidden;
+  }
+}

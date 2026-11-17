@@ -1,0 +1,40 @@
+.error_message {
+  padding-top: 8px;
+}
+
+.date_picker {
+  width: 100%;
+
+  border-color: transparent;
+  background: var(--surface-secondary);
+  border-radius: 5px;
+  box-shadow: none !important;
+
+  &:hover {
+    border: 1px solid var(--on-surface-secondary);
+    background-color: var(--surface-secondary);
+  }
+
+  &:focus-within {
+    border: 1px solid var(--on-surface-secondary) !important;
+  }
+
+  input {
+    &::placeholder {
+      color: var(--on-surface-secondary) !important;
+    }
+  }
+
+  :global(.ant-picker-clear) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 16px;
+    height: 16px;
+  }
+
+  :global(.ant-picker-suffix) {
+    color: var(--on-surface-primary);
+    transform: translateY(-1px);
+  }
+}

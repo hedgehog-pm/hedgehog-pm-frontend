@@ -1,0 +1,64 @@
+$columns: 16;
+
+.accordion_loader {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+
+  width: #{$columns}ch;
+  height: 1em;
+
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 28px;
+  line-height: 1;
+  user-select: none;
+
+  &__track {
+    position: absolute;
+    inset: 0;
+    white-space: nowrap;
+    opacity: 0.35;
+  }
+
+  &__block {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1ch;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--accordion-loader-mask, var(--background-primary));
+    animation: slide 2.8s ease-in-out infinite;
+
+    &:nth-of-type(2) {
+      z-index: 3;
+      animation-delay: 0s;
+    }
+
+    &:nth-of-type(3) {
+      z-index: 2;
+      animation-delay: 0.04s;
+    }
+
+    &:nth-of-type(4) {
+      z-index: 1;
+      animation-delay: 0.08s;
+    }
+  }
+}
+
+@keyframes slide {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(#{$columns - 1}ch);
+  }
+}

@@ -1,0 +1,43 @@
+.root {
+  display: inline;
+  flex-grow: 0;
+  flex-shrink: 1;
+  max-width: calc(100% - 32px * 2 - 6px * 2);
+
+  padding-bottom: 24px;
+}
+
+.dots_container {
+  transform: translateY(35px);
+
+  > li {
+    background: var(--text-secondary);
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 50%;
+
+    > button {
+      background: var(--text-accent) !important;
+      height: 100% !important;
+      border-radius: 50% !important;
+    }
+  }
+
+  :global(.slick-active) {
+    > button {
+      background: var(--text-accent) !important;
+    }
+  }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  cursor: pointer;
+
+  &_active {
+    background: var(--text-accent);
+  }
+}

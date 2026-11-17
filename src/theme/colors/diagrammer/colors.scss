@@ -1,0 +1,112 @@
+@mixin colors() {
+  --white-bg-preset: #FFFFFF;
+  --white-border-preset: #000000;
+
+  --grey-bg-preset: #F5F5F5;
+  --grey-border-preset: #808080;
+
+  --blue-bg-preset: #DDEEFF;
+  --blue-border-preset: #6699CC;
+
+  --green-bg-preset: #D6EAD1;
+  --green-border-preset: #8FBC8F;
+
+  --orange-bg-preset: #FFE5CC;
+  --orange-border-preset: #FFA500;
+
+  --yellow-bg-preset: #FFF8DC;
+  --yellow-border-preset: #FFD700;
+
+  --red-bg-preset: #FADADD;
+  --red-border-preset: #C04040;
+
+  --purple-bg-preset: #E6DAF0;
+  --purple-border-preset: #9370DB;
+
+  --cyan-bg-preset: #E3F6FD;
+  --cyan-border-preset: #00B8D9;
+
+  --pink-bg-preset: #FDE3F7;
+  --pink-border-preset: #D72660;
+
+  --mint-bg-preset: #E3FDE7;
+  --mint-border-preset: #00C853;
+
+  --periwinkle-bg-preset: #E3E7FD;
+  --periwinkle-border-preset: #536DFE;
+
+  --diagram-grid: rgba(0, 0, 0, 0.1);
+  --diagram-handle: rgba(0, 85, 174, 0.15);
+  --diagram-handle-arrow: rgba(0, 0, 0, 0.1);
+  --diagram-node-hover-outline: rgba(0, 85, 174, 0.4);
+  --diagram-node-glow: rgba(207, 233, 255, 0.8);
+  --diagram-field-outline: rgba(22, 102, 187, 0.4);
+  --diagram-add-field: rgba(0, 85, 174, 0.35);
+  --diagram-drop-indicator: #4A90E2;
+  --diagram-edge-updater: #32B600;
+  --diagram-edge-updater-hover: rgba(0, 0, 0, 0.2);
+  --diagram-minimap-mask: rgba(240, 240, 240, 0.6);
+  --diagram-highlight: rgba(203, 30, 71, 1);
+  --diagram-highlight-glow: rgba(203, 30, 71, 0.3);
+  --diagram-highlight-field: rgba(203, 30, 71, 0.12);
+  --diagram-selection: rgba(0, 85, 174, 0.08);
+}
+
+/*
+* A node keeps the colour preset the author picked, so on a dark canvas each preset becomes a dark
+* tint of the same hue: the meaning of "the red one" survives while the node text stays readable
+* against it through `--text-primary`, which flips with the theme.
+*/
+@mixin dark-colors() {
+  --white-bg-preset: #1F2937;
+  --white-border-preset: #8A99AB;
+
+  --grey-bg-preset: #2C323A;
+  --grey-border-preset: #9AA3AD;
+
+  --blue-bg-preset: #16344F;
+  --blue-border-preset: #6BA3D8;
+
+  --green-bg-preset: #1C3A26;
+  --green-border-preset: #7FBE85;
+
+  --orange-bg-preset: #432E14;
+  --orange-border-preset: #E5A046;
+
+  --yellow-bg-preset: #3E3719;
+  --yellow-border-preset: #DCC24E;
+
+  --red-bg-preset: #43222A;
+  --red-border-preset: #D8737A;
+
+  --purple-bg-preset: #2F2749;
+  --purple-border-preset: #AF93E5;
+
+  --cyan-bg-preset: #10373F;
+  --cyan-border-preset: #46C0D6;
+
+  --pink-bg-preset: #431F35;
+  --pink-border-preset: #E86D95;
+
+  --mint-bg-preset: #133A22;
+  --mint-border-preset: #4FCC80;
+
+  --periwinkle-bg-preset: #262B4B;
+  --periwinkle-border-preset: #8B9AF7;
+
+  --diagram-grid: rgba(255, 255, 255, 0.1);
+  --diagram-handle: rgba(107, 178, 238, 0.25);
+  --diagram-handle-arrow: rgba(255, 255, 255, 0.2);
+  --diagram-node-hover-outline: rgba(107, 178, 238, 0.5);
+  --diagram-node-glow: rgba(107, 178, 238, 0.45);
+  --diagram-field-outline: rgba(107, 178, 238, 0.45);
+  --diagram-add-field: rgba(107, 178, 238, 0.5);
+  --diagram-drop-indicator: #6BB2EE;
+  --diagram-edge-updater: #3ED100;
+  --diagram-edge-updater-hover: rgba(255, 255, 255, 0.25);
+  --diagram-minimap-mask: rgba(12, 18, 26, 0.6);
+  --diagram-highlight: rgba(241, 131, 157, 1);
+  --diagram-highlight-glow: rgba(241, 131, 157, 0.35);
+  --diagram-highlight-field: rgba(241, 131, 157, 0.2);
+  --diagram-selection: rgba(107, 178, 238, 0.12);
+}

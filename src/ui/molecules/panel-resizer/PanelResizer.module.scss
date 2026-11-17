@@ -1,0 +1,37 @@
+.panel_resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  width: 12px;
+  cursor: col-resize;
+  outline: none;
+  touch-action: none;
+  transform: translateX(-50%);
+
+  &::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: var(--on-surface-accent);
+    opacity: 0;
+    transform: translateX(-50%);
+    transition: .15s opacity;
+    content: '';
+  }
+
+  &:hover::after,
+  &:focus-visible::after,
+  &_dragging::after {
+    opacity: 1;
+  }
+
+  &__overlay {
+    position: fixed;
+    inset: 0;
+    cursor: col-resize;
+  }
+}

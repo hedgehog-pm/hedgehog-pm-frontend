@@ -1,0 +1,25 @@
+.link {
+  position: relative;
+  color: var(--app-color-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover,
+  > *:hover {
+    color: var(--app-color-link-hover);
+  }
+
+  &:active,
+  > *:active {
+    color: var(--app-color-primary);
+  }
+
+  > * {
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  &_underline {
+    text-decoration: underline;
+  }
+}

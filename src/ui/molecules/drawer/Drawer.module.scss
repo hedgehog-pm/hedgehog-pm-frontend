@@ -1,0 +1,18 @@
+.header {
+  display: none !important;
+}
+
+.root_default_width :global(.ant-drawer-content-wrapper) {
+  @media (max-width: 1550px) {
+    // beats the inline width antd sets from the width prop
+    width: 90% !important;
+  }
+}
+
+.body {
+  background-color: var(--background-primary);
+}
+
+.custom_header {
+  margin-bottom: 24px;
+}

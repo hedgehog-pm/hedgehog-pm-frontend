@@ -1,0 +1,113 @@
+.icon_button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  border: 0;
+  padding: 0;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  >span {
+    height: 100%;
+
+    display: inline-flex !important;
+    align-items: center;
+  }
+
+  &_secondary {
+    width: 40px !important;
+    height: 40px;
+    background: var(--surface-secondary);
+    color: var(--on-surface-primary);
+    border: 1px solid transparent;
+    border-radius: 5px;
+
+    &:not(:disabled):hover {
+      color: var(--on-surface-primary) !important;
+      background: var(--surface-secondary) !important;
+      border: 1px solid var(--on-surface-primary) !important;
+    }
+  }
+
+  &_accent {
+    color: var(--text-accent);
+
+    &:not(:disabled):hover {
+      color: var(--text-accent) !important;
+    }
+
+    &.with_background {
+      background: var(--surface-accent);
+
+      &:not(:disabled):hover {
+        background: var(--surface-accent) !important;
+        opacity: 0.85;
+      }
+    }
+  }
+
+  &_danger {
+    color: var(--text-accent-red);
+
+    &:not(:disabled):hover {
+      color: var(--text-accent-red) !important;
+    }
+
+    &.with_background {
+      background: var(--surface-accent-red);
+      border: 1px solid transparent;
+
+      &:not(:disabled):hover {
+        background: var(--surface-accent-red) !important;
+        border-color: var(--on-surface-accent-red) !important;
+        opacity: 0.85;
+      }
+
+      &:disabled {
+        border-color: var(--surface-accent-red-alt) !important;
+        color: var(--on-surface-accent-red) !important;
+      }
+    }
+  }
+
+  &_ghost {
+    background: transparent;
+
+    &:not(:disabled):hover {
+      color: var(--text-primary) !important;
+    }
+
+    &:not(:disabled):active {
+      color: var(--text-primary) !important;
+    }
+  }
+
+  &_ghost_danger {
+    background: transparent;
+
+    color: var(--text-accent-red);
+
+    &:not(:disabled):hover {
+      color: var(--text-accent-red) !important;
+    }
+  }
+
+  &_transparent {
+    background: transparent;
+
+    &:not(:disabled):hover {
+      background: var(--surface-secondary) !important;
+    }
+  }
+
+  &_shape_circle {
+    width: 36px !important;
+    height: 36px;
+    border-radius: 50%;
+  }
+}

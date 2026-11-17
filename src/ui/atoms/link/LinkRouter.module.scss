@@ -1,0 +1,21 @@
+.link_router {
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: .2s color;
+
+  &:hover, &:active {
+    color: var(--text-secondary);
+  }
+
+  &_with_hover {
+    transition: .2s opacity;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  &_color_accent {
+    color: var(--text-accent);
+  }
+}

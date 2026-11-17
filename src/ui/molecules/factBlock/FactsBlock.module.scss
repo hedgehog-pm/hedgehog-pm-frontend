@@ -1,0 +1,31 @@
+.facts_block {
+  padding: 16px;
+  background-color: var(--surface-accent);
+  color: var(--on-surface-accent);
+  border-radius: 5px;
+
+  &_size_mini {
+    height: 40px;
+    padding: 4px 12px;
+    gap: 8px !important;
+
+    > svg {
+      width: 24px;
+      height: 31px;
+    }
+  }
+
+  &_bordered {
+    border: 1px solid var(--on-surface-accent);
+  }
+
+  &_error {
+    background-color: var(--surface-accent-red);
+    color: var(--on-surface-accent-red);
+  }
+
+  &_success {
+    background-color: var(--surface-accent-green);
+    color: var(--on-surface-accent-green);
+  }
+}

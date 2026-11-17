@@ -1,0 +1,9 @@
+.card {
+  padding: 24px;
+  background-color: var(--background-primary);
+  border-radius: 5px;
+
+  @media (max-width: 700px) {
+    padding: 16px;
+  }
+}

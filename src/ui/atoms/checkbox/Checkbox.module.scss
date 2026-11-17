@@ -1,0 +1,33 @@
+.checkbox {
+  :global(.ant-checkbox-inner) {
+    border-radius: 2px !important;
+    border: 1px solid var(--on-surface-primary);
+  }
+}
+
+.checkbox_checked {
+  :global(.ant-checkbox-inner) {
+    background: var(--surface-accent-alt);
+  }
+
+  :global(.ant-checkbox-inner) {
+    &::after {
+      border-color: var(--on-surface-accent-white);
+    }
+  }
+
+  &.checkbox_indeterminate {
+    :global(.ant-checkbox-inner) {
+      &::after {
+        background-color: var(--on-surface-accent-white);
+      }
+    }
+  }
+
+  &:hover {
+    :global(.ant-checkbox-inner) {
+      background: var(--surface-accent-alt) !important;
+      opacity: 0.8;
+    }
+  }
+}

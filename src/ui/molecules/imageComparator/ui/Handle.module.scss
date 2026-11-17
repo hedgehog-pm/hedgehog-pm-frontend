@@ -1,0 +1,24 @@
+$handle-width: 32px;
+
+.handle {
+  cursor: ew-resize;
+  width: 1px;
+  height: 100%;
+  background: var(--text-accent);
+  position: relative;
+
+  &__thumb {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  &__filler {
+    position: absolute;
+    inset: 0;
+    width: $handle-width;
+    height: 100%;
+    transform: translateX(-50%);
+  }
+}

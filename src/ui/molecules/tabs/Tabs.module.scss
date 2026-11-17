@@ -1,0 +1,26 @@
+.tabs {
+  &:global(.ant-tabs-card) :global(.ant-tabs-tab):not(:first-child),
+  &:global(.ant-tabs-card) :global(.ant-tabs-nav-add) {
+    margin-left: 4px !important;
+  }
+
+  :global {
+    .ant-tabs-tab {
+      margin-left: 16px !important;
+
+      &:first-child {
+        margin-left: 0 !important;
+      }
+    }
+
+    .ant-tabs-tab-active {
+      h4, p {
+        color: var(--text-accent);
+      }
+    }
+
+    .ant-tabs-ink-bar {
+      background: var(--text-accent);
+    }
+  }
+}

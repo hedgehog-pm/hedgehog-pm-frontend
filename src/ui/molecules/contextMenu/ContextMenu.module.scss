@@ -1,0 +1,11 @@
+.context_menu {
+  background: var(--background-primary);
+
+  --contexify-item-color: var(--text-primary);
+  --contexify-activeItem-color: var(--text-primary);
+  --contexify-activeItem-bgColor: var(--background-secondary);
+
+  div {
+    transition: .2s background-color;
+  }
+}

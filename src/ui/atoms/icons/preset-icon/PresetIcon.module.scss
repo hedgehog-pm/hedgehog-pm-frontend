@@ -1,0 +1,7 @@
+@use 'theme/mixins/icon-size' as *;
+
+.preset_icon {
+  @include icon-size(20px);
+
+  color: var(--text-primary);
+}

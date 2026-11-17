@@ -1,0 +1,8 @@
+export const FILTER_DRAWER_Z_INDEX = 8;
+export const SOLUTION_POST_MODERATION_DRAWER_Z_INDEX = 10;
+export const VIRTUAL_MACHINE_DRAWER_Z_INDEX = 10;
+export const TASK_DETAILS_DRAWER_Z_INDEX = 10;
+export const TEST_CASE_DRAWER_Z_INDEX = 20;
+export const DRAWER_Z_INDEX = 900;
+export const MODAL_Z_INDEX = 1100;
+export const CONFIRMATION_MODAL_Z_INDEX = 1200;

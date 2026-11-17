@@ -1,0 +1,41 @@
+.step_item {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--on-surface-secondary);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  > p {
+    color: var(--on-surface-secondary);
+  }
+
+  &_is_current {
+    border: 2px solid var(--on-surface-accent);
+
+    > p {
+      color: var(--on-surface-accent);
+    }
+  }
+
+  &_is_finished {
+    background-color: var(--surface-accent-alt);
+    border: var(--surface-accent-alt);
+
+    > p {
+      color: var(--on-surface-accent-white);
+    }
+  }
+}
+
+.step_divider {
+  height: 2px;
+  background: var(--on-surface-secondary);
+  flex-grow: 1;
+
+  &_is_accent {
+    background: var(--surface-accent-alt);
+  }
+}

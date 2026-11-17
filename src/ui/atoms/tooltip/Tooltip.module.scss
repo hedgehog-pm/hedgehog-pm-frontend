@@ -1,0 +1,70 @@
+$viewport-gap: 8px;
+
+.tooltip {
+  :global {
+    .ant-tooltip-arrow {
+      &::before {
+        background: var(--surface-tooltip);
+      }
+    }
+
+    .ant-tooltip-inner {
+      background: var(--surface-tooltip);
+      padding: 16px;
+      box-shadow: 0 1px 5px 0 var(--semi-transparent-25);
+      color: var(--on-surface-primary);
+    }
+  }
+
+  &:global(.ant-tooltip-placement-top),
+  &:global(.ant-tooltip-placement-topLeft),
+  &:global(.ant-tooltip-placement-topRight),
+  &:global(.ant-tooltip-placement-bottom),
+  &:global(.ant-tooltip-placement-bottomLeft),
+  &:global(.ant-tooltip-placement-bottomRight) {
+    padding-inline: $viewport-gap;
+  }
+
+  &:global(.ant-tooltip-placement-left),
+  &:global(.ant-tooltip-placement-leftTop),
+  &:global(.ant-tooltip-placement-leftBottom),
+  &:global(.ant-tooltip-placement-right),
+  &:global(.ant-tooltip-placement-rightTop),
+  &:global(.ant-tooltip-placement-rightBottom) {
+    padding-block: $viewport-gap;
+  }
+
+  &:global(.ant-tooltip-placement-topLeft),
+  &:global(.ant-tooltip-placement-bottomLeft) {
+    :global(.ant-tooltip-arrow) {
+      margin-left: $viewport-gap;
+    }
+  }
+
+  &:global(.ant-tooltip-placement-topRight),
+  &:global(.ant-tooltip-placement-bottomRight) {
+    :global(.ant-tooltip-arrow) {
+      margin-right: $viewport-gap;
+    }
+  }
+
+  &:global(.ant-tooltip-placement-leftTop),
+  &:global(.ant-tooltip-placement-rightTop) {
+    :global(.ant-tooltip-arrow) {
+      margin-top: $viewport-gap;
+    }
+  }
+
+  &:global(.ant-tooltip-placement-leftBottom),
+  &:global(.ant-tooltip-placement-rightBottom) {
+    :global(.ant-tooltip-arrow) {
+      margin-bottom: $viewport-gap;
+    }
+  }
+
+  &_size_small {
+    :global(.ant-tooltip-inner) {
+      padding: 8px 12px;
+    }
+  }
+}

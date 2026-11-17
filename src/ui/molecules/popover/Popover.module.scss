@@ -1,0 +1,20 @@
+.popover {
+  :global {
+    .ant-popover-title {
+      margin-bottom: 0;
+    }
+
+    .ant-popover-inner {
+      padding: 8px;
+      background: var(--background-primary);
+      border: 1px solid var(--on-surface-secondary-alt);
+    }
+
+    .ant-popover-arrow {
+      &::after {
+        background: var(--background-primary);
+        border: 1px solid var(--on-surface-secondary-alt);
+      }
+    }
+  }
+}

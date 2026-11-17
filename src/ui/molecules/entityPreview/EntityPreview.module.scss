@@ -1,0 +1,11 @@
+.entity_preview {
+  min-height: 240px;
+
+  &__placeholder {
+    min-height: 192px;
+  }
+
+  &__description {
+    white-space: pre-wrap;
+  }
+}

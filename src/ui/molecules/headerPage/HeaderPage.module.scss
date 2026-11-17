@@ -1,0 +1,22 @@
+.header_page {
+  width: 100%;
+  z-index: 100;
+  transition: .1s all ease-in-out;
+
+  &_sticky {
+    position: sticky;
+    top: 0;
+  }
+
+  &_is_top {
+    width: calc(100% + 48px);
+    transform: translateX(-24px);
+    box-shadow: 16px 1px 16px 0 rgba(0, 0, 0, 0.12);
+    border-radius: 0;
+
+    @media (max-width: 1000px) {
+      width: calc(100% + 24px);
+      transform: translateX(-12px);
+    }
+  }
+}
