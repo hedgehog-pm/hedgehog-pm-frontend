@@ -1,3 +1,16 @@
 {
-  "": ""
+  "overview": "Обзор",
+  "myTasks": "Мои задачи",
+  "projects": "Проекты",
+  "teams": "Команды",
+  "members": "Участники",
+  "requestsAndSuggestions": "Заявки и предложения",
+  "rolesAndAccess": "Роли и доступ",
+  "invitations": "Приглашения",
+  "settings": "Настройки",
+  "lightTheme": "Светлая тема",
+  "darkTheme": "Тёмная тема",
+  "language": "Русский",
+  "workspace": "Рабочее пространство",
+  "logout": "Выйти"
 }

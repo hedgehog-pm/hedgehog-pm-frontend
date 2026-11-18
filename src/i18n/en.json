@@ -1,3 +1,16 @@
 {
-  "": ""
+  "overview": "Overview",
+  "myTasks": "My tasks",
+  "projects": "Projects",
+  "teams": "Teams",
+  "members": "Members",
+  "requestsAndSuggestions": "Requests and suggestions",
+  "rolesAndAccess": "Roles and access",
+  "invitations": "Invitations",
+  "settings": "Settings",
+  "lightTheme": "Light theme",
+  "darkTheme": "Dark theme",
+  "language": "English",
+  "workspace": "Workspace",
+  "logout": "Logout"
 }

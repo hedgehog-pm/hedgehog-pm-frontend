@@ -1,4 +1,4 @@
-import classes from 'ui/atoms/button/Button.module.scss';
+import classes from '../Button.module.scss';
 import type { TButtonVariant } from '../Button';
 
 export const getClassNameVariant = (type?: TButtonVariant): string => {
