@@ -30,10 +30,13 @@
   }
 
   &__menu {
-    margin-top: 0 !important;
-    background: var(--surface-primary) !important;
+    margin-top: 4px !important;
+    background: var(--surface-primary, var(--ant-color-bg-elevated, #ffffff)) !important;
     border-radius: 5px;
-    padding: 2px 4px;
+    padding: 4px;
+   
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12) !important;
+    border: 1px solid var(--ant-color-border-secondary, #e6ebf0);
   }
 
   &__single_value {

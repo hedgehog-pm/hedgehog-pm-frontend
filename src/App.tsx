@@ -4,8 +4,9 @@ import "./i18n/index";
 import Router from "./Router/Router";
 import ThemeProviderAnt from "./theme/ThemeProviderAnt";
 import { useStore } from "./stores/MobxStoreProvider";
+import { observer } from "mobx-react-lite";
 
-const App = () => {
+const App = observer(() => {
   const { themeStore } = useStore();
 
   return (
@@ -18,6 +19,6 @@ const App = () => {
       </BrowserRouter>
     </ThemeProviderAnt>
   );
-};
+});
 
 export default App;

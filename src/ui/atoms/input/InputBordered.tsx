@@ -1,4 +1,4 @@
-import React, { HTMLInputTypeAttribute, ReactNode } from 'react';
+import React, { type HTMLInputTypeAttribute, type ReactNode } from 'react';
 import clsx from 'clsx';
 
 import classes from './InputBordered.module.scss';

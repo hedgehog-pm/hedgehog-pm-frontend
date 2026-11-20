@@ -1,9 +1,9 @@
-import React, { HTMLAttributes, ReactNode } from 'react';
+import React, { type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
 
-import classes from 'ui/atoms/typography/Title.module.scss';
+import classes from './Title.module.scss';
+import type { Range } from '../../../utils/types/range';
 
-import { Range } from 'utils/types/range';
 
 type TProps = {
   level: Range<1, 5>;

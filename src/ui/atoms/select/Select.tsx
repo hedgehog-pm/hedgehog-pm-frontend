@@ -1,20 +1,18 @@
-import React, { ReactNode, useCallback, useRef } from 'react';
+import React, { type ReactNode, useCallback, useRef } from 'react';
 import CuiSelect, {
-  ActionMeta, components, MultiValue, Props, SelectInstance, SingleValue,
+  type ActionMeta, components, type MultiValue, type Props, type SelectInstance, type SingleValue,
 } from 'react-select';
 import clsx from 'clsx';
 
-import Loader from 'ui/atoms/loader/Loader';
-import Center from 'ui/atoms/center/Center';
-import SearchIcon from 'ui/atoms/icons/new/Search';
-import Collapse from 'ui/animations/collapseHidden/Collapse';
-import Paragraph from 'ui/atoms/typography/Paragraph';
-
-import { sleep } from 'utils/asyncHelpers';
-
 import classes from './Select.module.scss';
 import DropdownIndicator from './ui/DropdownIndicator';
-import { TSelectOption } from './types';
+import { type  TSelectOption } from './types';
+import { sleep } from '../../../utils/asyncHelpers';
+import Collapse from '../../animations/collapseHidden/Collapse';
+import Paragraph from '../typography/Paragraph';
+import Center from '../center/Center';
+import Loader from '../loader/Loader';
+import SearchIcon from '../icons/new/Search';
 
 export type TSelectProps = Omit<Props<TSelectOption>, 'onMenuOpen' | 'value' | 'onChange' | 'options'> & {
   value?: string | string[];

@@ -12,5 +12,20 @@
   "darkTheme": "Dark theme",
   "language": "English",
   "workspace": "Workspace",
-  "logout": "Logout"
+  "logout": "Logout",
+  "projectSettings": "Project settings",
+  "name": "Name",
+  "description": "Description",
+  "visibility": "Visibility",
+  "deleteProject": "Delete project",
+  "time": "Time",
+  "board": "Board",
+  "list": "List",
+  "modules": "Modules",
+  "rolesAndAssignments": "Roles and assignments",
+  "save": "Save",
+  "onlyParticipations": "Only to project participants",
+  "entireWorkspace": "For the entire workspace",
+  "publicAccess": "Public access",
+  "descriptionSettings": "Basic information and availability of the project"
 }

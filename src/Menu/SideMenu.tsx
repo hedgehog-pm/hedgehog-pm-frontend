@@ -33,7 +33,7 @@ const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme }) => {
       { key: "/requests", label: t("requestsAndSuggestions") },
       { key: "/roles", label: t("rolesAndAccess") },
       { key: "/invitations", label: t("invitations") },
-      { key: "/settings", label: t("settings") },
+      { key: "/project_settings", label: t("settings") },
       {
         type: "group",
         label: <span className="groupLabel">{t("projects")}</span>,
@@ -53,63 +53,61 @@ const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme }) => {
   };
 
   return (
-    <Layout>
-      <Sider theme={isDark ? "dark" : "light"} width={275} className="sider">
-        <div className="container">
-          <div className="title">Hedgehog PM</div>
-          <div className="workspace">
-            <div className="workspaceLabel">{t("workspace")}</div>
-            <div className="workspaceTitle">Название рабочего пространства</div>
-          </div>
+    <Sider theme={isDark ? "dark" : "light"} width={275} className="sider">
+      <div className="container">
+        <div className="title">Hedgehog PM</div>
+        <div className="workspace">
+          <div className="workspaceLabel">{t("workspace")}</div>
+          <div className="workspaceTitle">Название рабочего пространства</div>
+        </div>
 
-          <div className="menuWrapper">
-            <Menu
-              theme={isDark ? "dark" : "light"}
-              mode="inline"
-              selectedKeys={[location.pathname]}
-              defaultSelectedKeys={["home"]}
-              defaultOpenKeys={["users"]}
-              items={items}
-              onClick={handleMenuClick}
-            />
+        <div className="menuWrapper">
+          <Menu
+            theme={isDark ? "dark" : "light"}
+            mode="inline"
+            selectedKeys={[location.pathname]}
+            defaultSelectedKeys={["home"]}
+            defaultOpenKeys={["users"]}
+            items={items}
+            onClick={handleMenuClick}
+          />
+          <Menu mode="inline" theme={isDark ? "dark" : "light"} />
+
+          <div>
             <Menu mode="inline" theme={isDark ? "dark" : "light"} />
+          </div>
+        </div>
 
-            <div>
-              <Menu mode="inline" theme={isDark ? "dark" : "light"} />
-            </div>
+        <div className="footer">
+          <div onClick={onToggleTheme} className="actionRow">
+            {isDark ? <MoonOutlined /> : <SunOutlined />}
+            <span>
+              {isDark
+                ? t("darkTheme", "Темная тема")
+                : t("lightTheme", "Светлая тема")}
+            </span>
           </div>
 
-          <div className="footer">
-            <div onClick={onToggleTheme} className="actionRow">
-              {isDark ? <MoonOutlined /> : <SunOutlined />}
-              <span>
-                {isDark
-                  ? t("darkTheme", "Темная тема")
-                  : t("lightTheme", "Светлая тема")}
-              </span>
-            </div>
+          <div className="actionRow" onClick={functions.changeLanguage}>
+            <GlobalOutlined />
+            <span>{state.currentLanguage}</span>
+          </div>
 
-            <div className="actionRow" onClick={functions.changeLanguage}>
-              <GlobalOutlined />
-              <span>{state.currentLanguage}</span>
+          <div className="profileRow">
+            <div className="profileInfo">
+              <Avatar size={40} className="avatar" />
+              <div className="userDetails">
+                <div className="userName">Анна Смирнова</div>
+                <Text className="userRole">Администратор пространства</Text>
+              </div>
             </div>
-
-            <div className="profileRow">
-              <div className="profileInfo">
-                <Avatar size={40} className="avatar" />
-                <div className="userDetails">
-                  <div className="userName">Анна Смирнова</div>
-                  <Text className="userRole">Администратор пространства</Text>
-                </div>
-              </div>
-              <div onClick={functions.logout} className="logoutButton">
-                {t("logout")}
-              </div>
+            <div onClick={functions.logout} className="logoutButton">
+              {t("logout")}
             </div>
           </div>
         </div>
-      </Sider>
-    </Layout>
+      </div>
+    </Sider>
   );
 };
 

@@ -12,5 +12,20 @@
   "darkTheme": "Тёмная тема",
   "language": "Русский",
   "workspace": "Рабочее пространство",
-  "logout": "Выйти"
+  "logout": "Выйти",
+  "projectSettings": "Настройки проекта",
+  "name": "Название",
+  "description": "Описание",
+  "visibility": "Видимость",
+  "deleteProject": "Удалить проект",
+  "time": "Время",
+  "board": "Доска",
+  "list": "Список",
+  "modules": "Модули",
+  "rolesAndAssignments": "Роли и назначения",
+  "save": "Сохранить",
+  "onlyParticipations": "Только участникам проекта",
+  "entireWorkspace": "Всему рабочему пространству",
+  "publicAccess": "Публичный доступ",
+  "descriptionSettings": "Основные сведения и доступность проекта"
 }

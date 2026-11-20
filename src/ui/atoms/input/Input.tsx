@@ -1,19 +1,17 @@
 import React, {
-  ChangeEvent, ReactElement, ReactNode, useState, FocusEventHandler,
+  type ChangeEvent, type ReactElement, type ReactNode, useState, type FocusEventHandler,
 } from 'react';
-import { InputProps, Input as CuiInput } from 'antd';
+import { type InputProps, Input as CuiInput } from 'antd';
 import clsx from 'clsx';
-import { TextAreaProps } from 'antd/es/input';
-
-import ShowIcon from 'ui/atoms/icons/new/Show';
-import HideIcon from 'ui/atoms/icons/new/Hide';
-import Paragraph from 'ui/atoms/typography/Paragraph';
-import Collapse from 'ui/animations/collapseHidden/Collapse';
-import ClearIcon from 'ui/atoms/icons/new/Clear';
-
-import { sleep } from 'utils/asyncHelpers';
+import { type TextAreaProps } from 'antd/es/input';
 
 import classes from './Input.module.scss';
+import Collapse from '../../animations/collapseHidden/Collapse';
+import Paragraph from '../typography/Paragraph';
+import ShowIcon from '../icons/new/Show';
+import HideIcon from '../icons/new/Hide';
+import { sleep } from '../../../utils/asyncHelpers';
+import ClearIcon from '../icons/new/Clear';
 
 export type TInputProps = Omit<InputProps & TextAreaProps, 'onChange' | 'prefix'> & {
   dropdown?: ReactElement;

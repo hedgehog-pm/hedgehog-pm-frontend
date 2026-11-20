@@ -1,6 +1,9 @@
 import type React from "react";
 import { Route, Routes } from "react-router";
 import SideMenu from "../Menu/SideMenu";
+import ProjectSettingsPage from "../ProjectPages/ProjectSettingsPage/ProjectSettingsPage";
+import { Layout } from "antd";
+const { Content } = Layout;
 
 interface RouterProps {
   onToggleTheme: () => void;
@@ -9,10 +12,22 @@ interface RouterProps {
 
 const Router: React.FC<RouterProps> = ({ onToggleTheme, isDark }) => {
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
+    <Layout style={{ minHeight: "100vh" }}>
       <SideMenu onToggleTheme={onToggleTheme} isDark={isDark} />
-      <Routes></Routes>
-    </div>
+      <Layout>
+        <Content style={{ padding: 0 }}>
+          <Routes>
+            <Route path="/project_settings" element={<ProjectSettingsPage />} />
+            <Route path="/project_settings" element={<ProjectSettingsPage />} />
+            <Route path="/project_settings" element={<ProjectSettingsPage />} />
+            <Route path="/project_settings" element={<ProjectSettingsPage />} />
+            <Route path="/project_settings" element={<ProjectSettingsPage />} />
+            <Route path="/project_settings" element={<ProjectSettingsPage />} />
+            <Route path="/project_settings" element={<ProjectSettingsPage />} />
+          </Routes>
+        </Content>
+      </Layout>
+    </Layout>
   );
 };
 

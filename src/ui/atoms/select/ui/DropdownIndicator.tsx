@@ -1,8 +1,8 @@
 import React from 'react';
 import clsx from 'clsx';
 
-import ChevronUpIcon from 'ui/atoms/icons/new/ChevronUp';
-import classes from 'ui/atoms/select/Select.module.scss';
+import classes from '../Select.module.scss';
+import ChevronUpIcon from '../../icons/new/ChevronUp';
 
 type TProps = {
   menuIsOpen: boolean;

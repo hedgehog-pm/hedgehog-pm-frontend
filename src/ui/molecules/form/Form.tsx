@@ -1,6 +1,6 @@
-import React, { PropsWithChildren } from 'react';
+import React, { type PropsWithChildren } from 'react';
 import {
-  FieldValues, FormProvider, SubmitHandler, UseFormReturn,
+  type FieldValues, FormProvider, type SubmitHandler, type UseFormReturn,
 } from 'react-hook-form';
 
 type TProps<T extends FieldValues> = {
