@@ -27,5 +27,14 @@
   "onlyParticipations": "Только участникам проекта",
   "entireWorkspace": "Всему рабочему пространству",
   "publicAccess": "Публичный доступ",
-  "descriptionSettings": "Основные сведения и доступность проекта"
+  "descriptionSettings": "Основные сведения и доступность проекта",
+  "projectMembers": "Участники проекта",
+  "descriptionProjectMembers": "Роли действуют только в этом проекте",
+  "addParticipant": "Добавить участника",
+  "participant": "Участник",
+  "roleInProject": "Роль в проекте",
+  "roleInWorkspace": "Роль в пространстве",
+  "configure": "Настроить",
+  "projectRoles": "Проектные роли",
+  "invitationsToTheProject": "Приглашения в проект"
 }

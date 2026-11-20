@@ -27,5 +27,14 @@
   "onlyParticipations": "Only to project participants",
   "entireWorkspace": "For the entire workspace",
   "publicAccess": "Public access",
-  "descriptionSettings": "Basic information and availability of the project"
+  "descriptionSettings": "Basic information and availability of the project",
+  "projectMembers": "Project members",
+  "descriptionProjectMembers": "Roles are valid only in this project",
+  "addParticipant": "Add a participant",
+  "participant": "Participant",
+  "roleInProject": "Role in the project",
+  "roleInWorkspace": "Role in workspace",
+  "configure": "Configure",
+  "projectRoles": "Project roles",
+  "invitationsToTheProject": "Invitations to the project"
 }

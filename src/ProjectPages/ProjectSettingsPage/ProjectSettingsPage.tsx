@@ -21,7 +21,7 @@ const ProjectSettingsPage = () => {
       <main className="mainContent">
         <Form methods={state.methods} onSubmit={functions.handleSaveProject}>
           <div className="titleRow">
-            <div>
+            <div className="titleColumn">
               <Title level={2} className="pageTitle">
                 {t("projectSettings")}
               </Title>
