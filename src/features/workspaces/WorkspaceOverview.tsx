@@ -35,7 +35,7 @@ export const WorkspaceOverview = observer(function WorkspaceOverview({ name }: {
   ]
   return <Layout className={styles.shell}>
     <SideMenu isDark={themeStore.isDarkMode} onToggleTheme={themeStore.onToggleTheme}
-      overview={{ name, projects: data.list ?? [], open, showAll: () => setAll(true) }} />
+      overview={{ name, projects: data.list ?? [], open, showAll: () => { setQuery(''); setAll(true) } }} />
     <main className={styles.main}>
       <header className={styles.top}><span><Link to="/workspaces">{name}</Link> / {t('ws.title')}</span>
         <Input aria-label={t('ws.search')} placeholder={t('ws.search')} allowClear value={query} onChange={e => setQuery(e.target.value)} /></header>
@@ -48,14 +48,14 @@ export const WorkspaceOverview = observer(function WorkspaceOverview({ name }: {
         </section>)}</div>
         <div className={styles.columns}><section><h2>{t('ws.active')}</h2>
           <div className={styles.scroll}><table><thead><tr><th>{t('ws.project')}</th><th>{t('ws.progressLabel')}</th><th>{t('ws.access')}</th></tr></thead>
-          <tbody>{(all ? filtered : filtered.slice(0, 3)).map(project => {
+          <tbody>{filtered.slice(0, 3).map(project => {
             const stats = summaries.get(project.id)
             return <tr key={project.id}><td><button onClick={() => open(project.id)}>{project.name}</button><small>{project.key}</small></td>
               <td>{stats ? t('ws.progress', { done: stats.done, total: stats.tasks.length }) : pending}</td>
               <td title={t('ws.unavailable')}>—</td></tr>
           })}</tbody></table></div>
           {!filtered.length && <p role="status">{data.list ? t(query ? 'ws.noMatch' : 'ws.empty') : t(data.failed ? 'ws.unavailable' : 'ws.loading')}</p>}
-          {filtered.length > 3 && <Button onClick={() => setAll(!all)}>{t(all ? 'ws.collapse' : 'ws.all')}</Button>}
+          {!!filtered.length && <Button onClick={() => setAll(true)}>{t('ws.all')}</Button>}
         </section><aside className={styles.activity}><h2>{t('ws.recent')}</h2>
           {recent.map(({ project, task }) => <button key={task.key} onClick={() => open(project.id)}>
             {task.key} · {task.title}<small>{new Date(task.updated_at).toLocaleString(i18n.language)} · {project.name}</small></button>)}
@@ -70,6 +70,12 @@ export const WorkspaceOverview = observer(function WorkspaceOverview({ name }: {
       setAll(true)
       reload(value => value + 1)
     }} />}
+    <Drawer open={all && !creating} title={t('projects')} onClose={() => setAll(false)}>
+      {filtered.map(project => <Button key={project.id} onClick={() => { setAll(false); open(project.id) }}>
+        {project.key} · {project.name}
+      </Button>)}
+      {!filtered.length && <p>{t(data.list ? 'ws.empty' : data.failed ? 'ws.unavailable' : 'ws.loading')}</p>}
+    </Drawer>
     <Drawer open={!!selected} title={selected?.name} onClose={() => open(undefined)}>
       <p>{selected?.key}</p>
       {selected && (summaries.get(selected.id)?.tasks.map(task => <p key={task.id}>{task.key} · {task.title}</p>))}

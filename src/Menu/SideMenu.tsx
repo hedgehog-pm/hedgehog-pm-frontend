@@ -78,9 +78,9 @@ const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme, overview }) 
             defaultSelectedKeys={["home"]}
             defaultOpenKeys={["users"]}
             items={overview ? [
-              ...items.filter(item => item && item.type !== "group").map(item => ({
-                ...item, disabled: !["/overview", "/projects", "/project_settings"].includes(String(item?.key))
-              })),
+              ...items.flatMap(item => item && item.type !== "group" && item.type !== "divider" ? [{
+                ...item, disabled: !["/overview", "/projects", "/project_settings"].includes(String(item.key))
+              }] : []),
               { type: "group", label: t("projects"), children: overview.projects.map(p => ({ key: "project:" + p.id, label: p.name })) }
             ] : items}
             onClick={handleMenuClick}
