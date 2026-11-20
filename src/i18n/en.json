@@ -138,6 +138,11 @@
       "projects": "Could not load projects",
       "activity": "Could not load tasks or statuses",
       "time": "Could not load worklogs"
-    }
+    },
+    "create": "Create project",
+    "key": "Project key",
+    "invalidProject": "Enter a name and a key of at least two uppercase letters or digits, starting with a letter.",
+    "conflict": "This key is already in use. Choose another.",
+    "createFailed": "Could not create project"
   }
 }

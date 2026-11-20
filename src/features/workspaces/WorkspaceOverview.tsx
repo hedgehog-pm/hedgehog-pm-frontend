@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import SideMenu from '../../Menu/SideMenu'
 import { useStore } from '../../stores/MobxStoreProvider'
 import Button from '../../ui/atoms/button/Button'
+import { CreateProjectDialog } from './CreateProjectDialog'
 import { useOverview } from './useOverview'
 import styles from './WorkspaceOverview.module.scss'
 
@@ -15,6 +16,7 @@ export const WorkspaceOverview = observer(function WorkspaceOverview({ name }: {
   const [revision, reload] = useState(0)
   const data = useOverview(revision)
   const [query, setQuery] = useState('')
+  const [creating, setCreating] = useState(false)
   const [all, setAll] = useState(false)
   const [projectId, open] = useState<number>()
   const selected = data.list?.find(project => project.id === projectId)
@@ -38,7 +40,8 @@ export const WorkspaceOverview = observer(function WorkspaceOverview({ name }: {
       <header className={styles.top}><span><Link to="/workspaces">{name}</Link> / {t('ws.title')}</span>
         <Input aria-label={t('ws.search')} placeholder={t('ws.search')} allowClear value={query} onChange={e => setQuery(e.target.value)} /></header>
       <section className={styles.body}>
-        <div className={styles.heading}><div><h1>{t('ws.title')}</h1><p>{t('ws.subtitle', { name })}</p></div></div>
+        <div className={styles.heading}><div><h1>{t('ws.title')}</h1><p>{t('ws.subtitle', { name })}</p></div>
+          <Button variant="accent" onClick={() => setCreating(true)}>{t('ws.create')}</Button></div>
         {data.failed && <div role="alert">{t('ws.fail.' + data.failed)} <Button onClick={() => reload(x => x + 1)}>{t('ws.retry')}</Button></div>}
         <div className={styles.cards}>{cards.map(([label, value]) => <section key={label}>
           <span>{label}</span><strong>{value}</strong>{value === '—' && <small>{t('ws.unavailable')}</small>}
@@ -61,6 +64,12 @@ export const WorkspaceOverview = observer(function WorkspaceOverview({ name }: {
         <aside className={styles.note}><strong>{t('ws.teamAccess')}</strong><p>{t('ws.accessHint')}</p></aside>
       </section>
     </main>
+    {creating && <CreateProjectDialog close={() => setCreating(false)} created={() => {
+      setCreating(false)
+      setQuery('')
+      setAll(true)
+      reload(value => value + 1)
+    }} />}
     <Drawer open={!!selected} title={selected?.name} onClose={() => open(undefined)}>
       <p>{selected?.key}</p>
       {selected && (summaries.get(selected.id)?.tasks.map(task => <p key={task.id}>{task.key} · {task.title}</p>))}
