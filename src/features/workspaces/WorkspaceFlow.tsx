@@ -1,10 +1,12 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router'
+import { Navigate, Outlet, Route, Routes, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../ui/atoms/button/Button'
 import { FormField as Input } from '../../ui/molecules/formField/FormField'
 import { LinkRouter as Link } from '../../ui/atoms/link/LinkRouter'
 import styles from './WorkspaceFlow.module.scss'
+
+import { WorkspaceOverview } from './WorkspaceOverview'
 
 type Workspace = { id: string; name: string; description: string }
 const storageKey = 'hedgehog.demo.workspaces'
@@ -106,15 +108,7 @@ function SelectedWorkspace({ spaces, step }: { spaces: Workspace[]; step: 'open'
       <Button onClick={() => navigate(url)}>{t('openSpace')}</Button>
     </Panel>
   )
-  return (
-    <Panel title={space.name}>
-      {space.description && <p>{space.description}</p>}
-      <p className={styles.muted}>{t('demoWorkspace')}</p>
-      <Link to="/project_settings">{t('projectSettings')}</Link>
-      <Link to="/workspaces">{t('allSpaces')}</Link>
-      <Link to="/sign-in">{t('backToSignIn')}</Link>
-    </Panel>
-  )
+  return <WorkspaceOverview key={space.id} name={space.name} />
 }
 
 export function WorkspaceFlow() {
@@ -134,9 +128,9 @@ export function WorkspaceFlow() {
     navigate('/workspaces/' + space.id + '/ready', { replace: true })
   }
   return (
-    <main className={styles.page}>
-      <header>Hedgehog PM</header>
-      <Routes>
+    <Routes>
+        <Route path=":id" element={<SelectedWorkspace spaces={spaces} step="open" />} />
+        <Route element={<main className={styles.page}><header>Hedgehog PM</header><Outlet /></main>}>
         <Route index element={
           <Panel title={t('workspaces')}>
             <p className={styles.muted}>{t('pickSpace')}</p>
@@ -152,9 +146,8 @@ export function WorkspaceFlow() {
         <Route path="new" element={<CreateWorkspace onCreate={create} />} />
         <Route path=":id/ready" element={<SelectedWorkspace spaces={spaces} step="ready" />} />
         <Route path=":id/invite" element={<SelectedWorkspace spaces={spaces} step="invite" />} />
-        <Route path=":id" element={<SelectedWorkspace spaces={spaces} step="open" />} />
         <Route path="*" element={<Navigate to="/workspaces" replace />} />
-      </Routes>
-    </main>
+        </Route>
+    </Routes>
   )
 }

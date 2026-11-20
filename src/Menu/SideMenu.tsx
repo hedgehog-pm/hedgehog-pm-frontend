@@ -13,11 +13,17 @@ const { Text } = Typography;
 type MenuItem = Required<MenuProps>["items"][number];
 
 interface SideMenuProps {
+  overview?: {
+    name: string;
+    projects: { id: number; name: string }[];
+    open: (id: number) => void;
+    showAll: () => void;
+  };
   isDark: boolean;
   onToggleTheme: () => void;
 }
 
-const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme }) => {
+const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme, overview }) => {
   const { state, functions } = useSideMenu();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -49,26 +55,34 @@ const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme }) => {
   );
 
   const handleMenuClick: MenuProps["onClick"] = (e) => {
+    if (overview && e.key === "/overview") return;
+    if (overview && e.key === "/projects") return overview.showAll();
+    if (overview && e.key.startsWith("project:")) return overview.open(Number(e.key.slice(8)));
     navigate(e.key);
   };
 
   return (
-    <Sider theme={isDark ? "dark" : "light"} width={275} className="sider">
+    <Sider theme={isDark ? "dark" : "light"} width={overview ? 288 : 275} className="sider">
       <div className="container">
         <div className="title">Hedgehog PM</div>
         <div className="workspace">
           <div className="workspaceLabel">{t("workspace")}</div>
-          <div className="workspaceTitle">Название рабочего пространства</div>
+          <div className="workspaceTitle">{overview?.name ?? "Название рабочего пространства"}</div>
         </div>
 
         <div className="menuWrapper">
           <Menu
             theme={isDark ? "dark" : "light"}
             mode="inline"
-            selectedKeys={[location.pathname]}
+            selectedKeys={[overview ? "/overview" : location.pathname]}
             defaultSelectedKeys={["home"]}
             defaultOpenKeys={["users"]}
-            items={items}
+            items={overview ? [
+              ...items.filter(item => item && item.type !== "group").map(item => ({
+                ...item, disabled: !["/overview", "/projects", "/project_settings"].includes(String(item?.key))
+              })),
+              { type: "group", label: t("projects"), children: overview.projects.map(p => ({ key: "project:" + p.id, label: p.name })) }
+            ] : items}
             onClick={handleMenuClick}
           />
           <Menu mode="inline" theme={isDark ? "dark" : "light"} />

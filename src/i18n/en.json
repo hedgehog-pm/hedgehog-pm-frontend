@@ -110,5 +110,34 @@
   "onlyParticipations": "Only to project participants",
   "entireWorkspace": "For the entire workspace",
   "publicAccess": "Public access",
-  "descriptionSettings": "Basic information and availability of the project"
+  "descriptionSettings": "Basic information and availability of the project",
+  "ws": {
+    "title": "Workspace overview",
+    "subtitle": "{{name}} · your team at a glance",
+    "search": "Search workspace",
+    "week": "Logged this week",
+    "hours": "{{n}} h",
+    "unavailable": "No data",
+    "active": "Active projects",
+    "project": "Project",
+    "progressLabel": "Progress",
+    "access": "Access",
+    "progress": "{{done}} of {{total}} tasks",
+    "all": "View all projects",
+    "collapse": "Show fewer",
+    "recent": "Recent changes",
+    "noChanges": "No changes found",
+    "teamAccess": "Team access",
+    "accessHint": "Workspace and project roles are managed separately. Members receive only the permissions assigned to them.",
+    "empty": "No projects yet",
+    "noMatch": "No matches",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "noTasks": "No tasks yet",
+    "fail": {
+      "projects": "Could not load projects",
+      "activity": "Could not load tasks or statuses",
+      "time": "Could not load worklogs"
+    }
+  }
 }

@@ -20,6 +20,7 @@ const App = observer(function App() {
             <Route path="forgot-password" element={<AuthForm key="reset" mode="reset" />} />
             <Route path="invite" element={<AuthForm key="invite" mode="invite" />} />
           </Route>
+          <Route path="overview" element={<Navigate to="/workspaces" replace />} />
           <Route path="workspaces/*" element={<WorkspaceFlow />} />
           <Route path="*" element={<Router onToggleTheme={themeStore.onToggleTheme} isDark={themeStore.isDarkMode} />} />
         </Routes>
