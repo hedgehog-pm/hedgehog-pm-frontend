@@ -1,19 +1,19 @@
-import React, { HtmlHTMLAttributes, useRef, useState } from 'react';
+import React, { type HtmlHTMLAttributes, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 
-import HideIcon from 'ui/atoms/icons/new/Hide';
-import ShowIcon from 'ui/atoms/icons/new/Show';
-import Tooltip from 'ui/atoms/tooltip/Tooltip';
-import ButtonNonUi from 'ui/atoms/button/ButtonNonUi';
-import CopyIcon from 'ui/atoms/icons/new/Copy';
-import Flex from 'ui/atoms/flex/Flex';
-import classes from 'ui/atoms/typography/Paragraph.module.scss';
+import classes from './Paragraph.module.scss';
 
-import useFlag from 'utils/hooks/useFlag';
-import { ns } from 'utils/locales';
-import { copyText } from 'utils/copy';
-import { sleep } from 'utils/asyncHelpers';
+import ButtonNonUi from '../button/ButtonNonUi';
+import CopyIcon from '../icons/new/Copy';
+import HideIcon from '../icons/new/Hide';
+import ShowIcon from '../icons/new/Show';
+import useFlag from '../../../utils/hooks/useFlag';
+import { copyText } from '../../../utils/copy';
+import { sleep } from '../../../utils/asyncHelpers';
+import { ns } from '../../../utils/locales';
+import Flex from '../flex/Flex';
+import Tooltip from '../tooltip/Tooltip';
 
 export type TParagraphColor = 'primary' | 'secondary' | 'accent' | 'success' | 'error' | 'orange';
 

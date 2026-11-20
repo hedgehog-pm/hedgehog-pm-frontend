@@ -13,7 +13,7 @@ export type TButtonVariant = 'secondary' | 'accent' | 'success' | 'error' | 'pur
 
 const noBgVariants: TButtonVariant[] = ['no-bg', 'no-bg-success', 'no-bg-error'];
 
-type TProps = Omit<ButtonProps, 'type'> & {
+type TProps = Omit<ButtonProps, 'type' | 'variant'> & {
   variant?: TButtonVariant;
 };
 

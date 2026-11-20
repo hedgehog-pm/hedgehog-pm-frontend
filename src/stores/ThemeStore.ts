@@ -17,7 +17,7 @@ export class ThemeStore {
     }
   }
 
-  toggleTheme = () => {
+  onToggleTheme = () => {
     this.isDarkMode = !this.isDarkMode;
     localStorage.setItem('isDarkMode', JSON.stringify(this.isDarkMode));
   };
