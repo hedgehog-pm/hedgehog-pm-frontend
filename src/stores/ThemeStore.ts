@@ -10,20 +10,23 @@ export class ThemeStore {
 
   private initTheme() {
     const saved = localStorage.getItem('isDarkMode');
-    if (saved !== null) {
-      this.isDarkMode = JSON.parse(saved);
+    const authTheme = localStorage.getItem('hedgehog.theme');
+    if (saved === 'true' || saved === 'false') {
+      this.isDarkMode = saved === 'true';
+    } else if (authTheme === 'dark' || authTheme === 'light') {
+      this.isDarkMode = authTheme === 'dark';
     } else {
       this.isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
   }
 
   onToggleTheme = () => {
-    this.isDarkMode = !this.isDarkMode;
-    localStorage.setItem('isDarkMode', JSON.stringify(this.isDarkMode));
+    this.setDarkMode(!this.isDarkMode);
   };
 
   setDarkMode = (value: boolean) => {
     this.isDarkMode = value;
     localStorage.setItem('isDarkMode', JSON.stringify(value));
+    localStorage.setItem('hedgehog.theme', value ? 'dark' : 'light');
   };
 }

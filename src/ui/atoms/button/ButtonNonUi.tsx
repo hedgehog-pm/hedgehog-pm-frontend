@@ -1,23 +1,9 @@
-import React, { type HTMLAttributes } from 'react';
-import clsx from 'clsx';
+import type { ButtonHTMLAttributes } from 'react'
+import classes from './ButtonNonUi.module.scss'
 
-import classes from './ButtonNonUi.module.scss';
-
-type TProps = HTMLAttributes<HTMLButtonElement> & {
-  disabled?: boolean;
-};
-
-export default function ButtonNonUi(props: TProps) {
-  const { className, disabled, ...rest } = props;
-
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      className={clsx(className, classes.button_non_ui, {
-        [classes.button_non_ui_disabled]: disabled,
-      })}
-      {...rest}
-    />
-  );
+export function ButtonNonUi({ className, disabled, type = 'button', ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  const names = [className, classes.button_non_ui, disabled && classes.button_non_ui_disabled]
+  return <button type={type} disabled={disabled} className={names.filter(Boolean).join(' ')} {...rest} />
 }
+
+export default ButtonNonUi

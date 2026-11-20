@@ -18,12 +18,6 @@ const Router: React.FC<RouterProps> = ({ onToggleTheme, isDark }) => {
         <Content style={{ padding: 0 }}>
           <Routes>
             <Route path="/project_settings" element={<ProjectSettingsPage />} />
-            <Route path="/project_settings" element={<ProjectSettingsPage />} />
-            <Route path="/project_settings" element={<ProjectSettingsPage />} />
-            <Route path="/project_settings" element={<ProjectSettingsPage />} />
-            <Route path="/project_settings" element={<ProjectSettingsPage />} />
-            <Route path="/project_settings" element={<ProjectSettingsPage />} />
-            <Route path="/project_settings" element={<ProjectSettingsPage />} />
           </Routes>
         </Content>
       </Layout>

@@ -1,12 +1,12 @@
 .input {
-  height: 40px;
+  height: var(--field-height, 40px);
   background-color: var(--surface-secondary);
-  border-radius: 5px;
+  border-radius: var(--field-radius, 5px);
   border: 1px solid transparent;
   transition: .2s border-color;
   padding: 8px 16px;
 
-  font-size: 16px;
+  font-size: var(--field-font-size, 16px);
   line-height: 16px;
   color: var(--on-surface-primary);
 
@@ -87,3 +87,5 @@
   padding-top: 8px;
   padding-bottom: 2px;
 }
+
+.input > input { color: inherit; }

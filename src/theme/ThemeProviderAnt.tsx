@@ -10,11 +10,13 @@ interface ThemeProviderProps {
   children: React.ReactNode;
 }
 
-function ThemeColorVariables({ children }: ThemeProviderProps) {
+const ThemeColorVariables = observer(function ThemeColorVariables({ children }: ThemeProviderProps) {
   const { token } = theme.useToken();
   const { themeStore } = useStore();
 
   useLayoutEffect(() => {
+    document.documentElement.dataset.theme = themeStore.isDarkMode ? 'dark' : 'light';
+    document.body.classList.toggle('dark', themeStore.isDarkMode);
     const variables = {
       '--app-color-primary': token.colorPrimary,
       '--app-color-text': token.colorText,
@@ -41,7 +43,7 @@ function ThemeColorVariables({ children }: ThemeProviderProps) {
   }, [token, themeStore.isDarkMode]);
 
   return <>{children}</>;
-}
+});
 
 const ThemeProviderAnt: React.FC<ThemeProviderProps> = ({ children }) => {
   const { themeStore } = useStore();
