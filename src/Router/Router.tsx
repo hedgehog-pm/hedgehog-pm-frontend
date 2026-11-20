@@ -4,6 +4,7 @@ import SideMenu from "../Menu/SideMenu";
 import ProjectSettingsPage from "../ProjectPages/ProjectSettingsPage/ProjectSettingsPage";
 import { Layout } from "antd";
 import ProjectMembersPage from "../ProjectPages/ProjectMembersPage/ProjectMembersPage";
+import ProjectWikiPage from "../ProjectPages/ProjectWikiPage/ProjectWikiPage";
 const { Content } = Layout;
 
 interface RouterProps {
@@ -20,7 +21,7 @@ const Router: React.FC<RouterProps> = ({ onToggleTheme, isDark }) => {
           <Routes>
             <Route path="/project_settings" element={<ProjectSettingsPage />} />
             <Route path="/members" element={<ProjectMembersPage />} />
-            <Route path="/project_settings" element={<ProjectSettingsPage />} />
+            <Route path="/wiki" element={<ProjectWikiPage />} />
             <Route path="/project_settings" element={<ProjectSettingsPage />} />
             <Route path="/project_settings" element={<ProjectSettingsPage />} />
             <Route path="/project_settings" element={<ProjectSettingsPage />} />

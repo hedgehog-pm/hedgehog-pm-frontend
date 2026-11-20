@@ -1,0 +1,117 @@
+.pageWrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--ant-color-bg-layout);
+  color: var(--ant-color-text);
+  text-align: left;
+  width: 100%;
+}
+
+.mainContent {
+  padding: 32px 48px;
+  width: 100%;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.titleColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pageTitle {
+  margin: 0 0 4px 0 !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  color: var(--ant-color-text) !important;
+}
+
+.pageSubtitle {
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+}
+
+.editButton {
+  background-color: var(--ant-color-fill-secondary) !important;
+  color: var(--ant-color-primary) !important;
+  font-weight: 500;
+  font-size: 16px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  border: none !important;
+
+  &:hover {
+    background-color: var(--ant-color-fill) !important;
+  }
+}
+
+.tabsNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.tabItem {
+  border: none;
+  background-color: var(--ant-color-fill-secondary);
+  color: var(--ant-color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+
+  &:hover {
+    background-color: var(--ant-color-fill);
+    color: var(--ant-color-text);
+  }
+}
+
+.tabItemActive {
+  background-color: var(--ant-color-bg-container);
+  color: var(--ant-color-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  &:hover {
+    background-color: var(--ant-color-bg-container);
+  }
+}
+
+.formCard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: var(--ant-color-bg-container);
+  border-radius: 10px;
+  padding: 32px;
+  border: 1px solid var(--ant-color-border-secondary);
+}
+
+.wikiTitle {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  color: var(--ant-color-text) !important;
+}
+
+.wikiText {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  color: var(--ant-color-text) !important;
+}
+
+.wikiBlock{
+  display: flex;
+  flex-direction: column;
+}

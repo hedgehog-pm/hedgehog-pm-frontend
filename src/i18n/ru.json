@@ -36,5 +36,8 @@
   "roleInWorkspace": "Роль в пространстве",
   "configure": "Настроить",
   "projectRoles": "Проектные роли",
-  "invitationsToTheProject": "Приглашения в проект"
+  "invitationsToTheProject": "Приглашения в проект",
+  "edit": "Редактировать",
+  "descriptionWiki": "Документы и договоренности команды проекта",
+  "aboutProject": "О проекте"
 }

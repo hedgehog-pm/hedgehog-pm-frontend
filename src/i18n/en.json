@@ -36,5 +36,8 @@
   "roleInWorkspace": "Role in workspace",
   "configure": "Configure",
   "projectRoles": "Project roles",
-  "invitationsToTheProject": "Invitations to the project"
+  "invitationsToTheProject": "Invitations to the project",
+  "edit": "Edit",
+  "descriptionWiki": "Project team documents and agreements",
+  "aboutProject": "About project"
 }
