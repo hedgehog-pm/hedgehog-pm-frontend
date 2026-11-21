@@ -22,7 +22,7 @@ const ProjectWikiPage = () => {
             </Title>
             <span className="pageSubtitle">{t("descriptionWiki")}</span>
           </div>
-          <Button variant="secondary" htmlType="submit" className="editButton">
+          <Button variant="secondary" htmlType="submit" className="editWikiButton">
             {t("edit")}
           </Button>
         </div>

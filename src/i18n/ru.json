@@ -39,5 +39,9 @@
   "invitationsToTheProject": "Приглашения в проект",
   "edit": "Редактировать",
   "descriptionWiki": "Документы и договоренности команды проекта",
-  "aboutProject": "О проекте"
+  "aboutProject": "О проекте",
+  "createModule": "Создать модуль",
+  "descriptionModule": "Группируйте задачи по этапам и направлениям",
+  "projectModules": "Модули проекта",
+  "openTasks": "Открыть задачи"
 }

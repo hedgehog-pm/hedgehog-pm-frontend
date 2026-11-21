@@ -39,5 +39,9 @@
   "invitationsToTheProject": "Invitations to the project",
   "edit": "Edit",
   "descriptionWiki": "Project team documents and agreements",
-  "aboutProject": "About project"
+  "aboutProject": "About project",
+  "createModule": "Create module",
+  "descriptionModule": "Group tasks by stages and directions",
+  "projectModules": "Project modules",
+  "openTasks": "Open tasks"
 }
