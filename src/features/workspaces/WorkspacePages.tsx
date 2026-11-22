@@ -42,7 +42,9 @@ export const WorkspacePages = observer(function WorkspacePages({ space, save, re
   const data = useOverview(revision, section === 'overview' ? 'overview' : section === 'projects' && !inProject || section === 'my-tasks' || selectedId || query.trim().length >= 2 ? 'tasks' : 'projects')
   const selected = data.list?.find(p => p.id === selectedId)
   const summary = data.summaries?.find(s => s.project.id === selectedId)
-  const open = (id: number) => navigate(base + '/projects/' + id + '/overview')
+  const requestedTab = params.get('tab') ?? ''
+  const projectTab = ['overview','board','list','modules','wiki','time','members','settings'].includes(requestedTab) ? requestedTab : 'overview'
+  const open = (id: number) => navigate(base + '/projects/' + id + '/' + projectTab)
   const directory = { local, update, projects: data.list ?? [], query, base }
   const destinations = [
     ...Object.entries(sections).map(([slug,key]) => ({ label: slug === 'requests' ? l('Заявки') : slug === 'proposals' ? l('Предложения') : t(key), value: base + '/' + slug })),

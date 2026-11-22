@@ -1,3 +1,4 @@
+import { ProjectRedirect } from './features/project/ProjectRedirect'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthLayout } from './features/auth/AuthLayout'
 import { AuthForm } from './features/auth/AuthForm'
@@ -19,7 +20,7 @@ function App() {
           </Route>
           <Route path="overview" element={<Navigate to="/workspaces" replace />} />
           <Route path="workspaces/*" element={<WorkspaceFlow />} />
-          <Route path="*" element={<Navigate to="/workspaces" replace />} />
+          <Route path="*" element={<ProjectRedirect />} />
         </Routes>
       </BrowserRouter>
     </ThemeProviderAnt>

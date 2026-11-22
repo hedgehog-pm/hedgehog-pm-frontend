@@ -1,4 +1,5 @@
-import { useCallback } from 'react'
+import { recentProjectKey } from './ProjectRedirect'
+import { useCallback, useEffect } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import ProjectDetail from '../../ProjectPages/ProjectDetailPage/ProjectDetailPage'
 import ProjectBoard from '../../ProjectPages/ProjectTaskBoardPage/ProjectTaskBoardPage'
@@ -27,6 +28,9 @@ export function ProjectArea({ id,tab,fullId,workspace,query,local,update,changed
   const navigate=useNavigate()
   const base=workspace+'/projects/'+id
   const data=load.value
+  useEffect(()=>{
+    if (data) sessionStorage.setItem(recentProjectKey,base)
+  },[base,data])
   if (!data) return <section role={load.error?'alert':'status'}>{load.error || l('Загрузка…')} {load.error && <><Button onClick={load.refresh}>{l('Повторить')}</Button> <Link to={workspace+'/projects'}>{l('Проекты')}</Link></>}</section>
   const View=views[tab as keyof typeof views]
   if (!View && tab!=='task') return <Navigate to={base+'/overview'} replace/>
