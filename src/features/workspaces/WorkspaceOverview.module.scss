@@ -39,3 +39,16 @@
 .tabs [aria-current=page], .tabs [aria-pressed=true] { background: var(--background-primary); color: var(--text-accent); }
 
 .badge { display: inline-block; color: var(--text-accent); background: var(--surface-accent); border-radius: 6px; padding: 4px 8px; }
+
+.heading { margin-bottom: 24px; }
+.heading h1 { line-height: 1.4; font-weight: 600; margin: 0 0 8px; }
+.heading p { margin: 0; font-size: 14px; line-height: 20px; }
+.tools { gap: 16px; }
+.tools select, .tools :global(.ant-input-affix-wrapper), .top :global(.ant-input-affix-wrapper), .panel :global(.ant-input) { background: var(--surface-secondary); border-color: transparent; min-height: 40px; border-radius: 5px; }
+.tools select { width: min(230px,100%); }
+.scroll table { overflow: hidden; border-radius: 8px; }
+.body th { font-size: 12px; font-weight: 600; }
+.body td button { cursor: pointer; }
+.panel .form { max-width: 680px; }
+.panel .tabs { margin-bottom: 0; }
+.danger { margin: 24px 0; background: var(--surface-accent-red, #ffe9ee); color: var(--text-primary); border-radius: 10px; padding: 20px; }

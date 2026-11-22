@@ -5,7 +5,7 @@ import styles from './WorkspaceOverview.module.scss'
 
 export function useText() {
   const { t } = useTranslation('workspace')
-  return (label: string) => t(label, { defaultValue: label, keySeparator: false })
+  return (label: string) => label && t(label, { defaultValue: label, keySeparator: false })
 }
 
 export function Heading({ title, subtitle, action, onAction }: { title: string; subtitle: string; action?: string; onAction?: () => void }) {

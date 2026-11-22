@@ -3,9 +3,9 @@ import { Modal } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../ui/molecules/formField/FormField'
 import Button from '../../ui/atoms/button/Button'
-import { createProject, TrackerError } from './tracker'
+import { createProject, TrackerError, type Project } from './tracker'
 
-export function CreateProjectDialog({ close, created }: { close: () => void; created: () => void }) {
+export function CreateProjectDialog({ close, created }: { close: () => void; created: (project: Project) => void }) {
   const { t } = useTranslation()
   const submitting = useRef(false)
   const [busy, setBusy] = useState(false)
@@ -24,8 +24,7 @@ export function CreateProjectDialog({ close, created }: { close: () => void; cre
     setBusy(true)
     setError('')
     try {
-      await createProject(key, name)
-      created()
+      created(await createProject(key, name))
     } catch (cause) {
       setError(cause instanceof TrackerError && cause.statusCode === 409 ? 'ws.conflict' : 'ws.createFailed')
     } finally {

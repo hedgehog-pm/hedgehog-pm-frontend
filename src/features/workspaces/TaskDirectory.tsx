@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Drawer, Input, Modal } from 'antd'
+import { Drawer, Input, Modal, Pagination } from 'antd'
 import Button from '../../ui/atoms/button/Button'
 import { createTask, mapLimited, taskOptions, type Option, type Project } from './tracker'
 import { DataTable, Heading, matches, useText } from './SectionUI'
@@ -12,7 +12,8 @@ const views = ['Назначены мне', 'Созданы мной', 'Набл
 
 function NewTask({ projects, local, close, created }: { projects: Project[]; local: WorkspaceData; close: () => void; created: (key: string, assignee: string) => void }) {
   const l = useText()
-  const [project, setProject] = useState(projects[0]?.id ?? 0)
+  const [chosen, setProject] = useState<number>()
+  const project = chosen ?? projects[0]?.id ?? 0
   const [options, setOptions] = useState<Option[]>([])
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -55,6 +56,7 @@ export function TaskDirectory({ data, local, update, query, reload }: Props) {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [person, setPerson] = useState('')
+  const [page, setPage] = useState(1)
   const [selected, select] = useState('')
   const [creating, create] = useState(false)
   const [priorities, setPriorities] = useState<Record<number,Option[]>>({})
@@ -75,21 +77,24 @@ export function TaskDirectory({ data, local, update, query, reload }: Props) {
   const visible = rows.filter(r => [r.link.assignee === selfId, r.link.created, r.link.watching, true][view]
     && (!status || r.statusName === status) && (!person || r.link.assignee === person)
     && [query, search].every(q => matches(q, r.project.name, r.task.key, r.task.title)))
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(visible.length / 5)))
+  const pageRows = visible.slice((currentPage-1)*5, currentPage*5)
   const row = rows.find(r => r.task.key === selected)
   function patch(key: string, fields: Partial<WorkspaceData['taskLinks'][string]>) {
     update(d => ({ ...d, taskLinks: { ...d.taskLinks, [key]: { ...d.taskLinks[key], ...fields } } }))
   }
   return <><Heading title={l('Мои задачи')} subtitle={l('Задачи, назначенные вам в доступных проектах')} action={l('Создать задачу')} onAction={() => create(true)} />
-    <div className={styles.tabs}>{views.map((label, i) => <button key={label} aria-pressed={i === view} onClick={() => setView(i)}>{l(label)}</button>)}</div>
+    <div className={styles.tabs}>{views.map((label, i) => <button key={label} aria-pressed={i === view} onClick={() => { setPage(1); setView(i) }}>{l(label)}</button>)}</div>
     <div className={styles.tools}><Input allowClear placeholder={l('Поиск задач')} aria-label={l('Поиск задач')} value={search} onChange={e => setSearch(e.target.value)} />
       <select aria-label={l('Все статусы')} value={status} onChange={e => setStatus(e.target.value)}><option value="">{l('Все статусы')}</option>{[...new Set(rows.map(r => r.statusName))].map(s => <option key={s}>{s}</option>)}</select>
       <select aria-label={l('Исполнитель')} value={person} onChange={e => setPerson(e.target.value)}><option value="">{l('Исполнитель')}</option>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
     </div>
     {(data.failed || priorityError) && <p role="alert">{l('Ошибка загрузки данных')} <Button onClick={reload}>{l('Повторить')}</Button></p>}
     <DataTable headers={['Ключ','Задача','Статус','Приоритет','Исполнитель','Срок'].map(l)} empty={!visible.length ? l(data.summaries || data.failed ? 'Нет подходящих задач' : 'Загрузка…') : undefined}>
-      {visible.map(r => <tr key={r.task.key}><td>{r.task.key}</td><td><button onClick={() => select(r.task.key)}>{r.task.title}</button></td>
+      {pageRows.map(r => <tr key={r.task.key}><td>{r.task.key}</td><td><button onClick={() => select(r.task.key)}>{r.task.title}</button></td>
         <td><span className={styles.badge}>{r.statusName}</span></td><td>{r.priority}</td><td>{local.members.find(m => m.id === r.link.assignee)?.name ?? '—'}</td><td>{r.task.due_date ?? '—'}</td></tr>)}
-    </DataTable><small>{l('Показано задач')} · {visible.length}</small>
+    </DataTable><small>{l('Показано задач')} · {pageRows.length} / {visible.length}</small>
+    {visible.length > 5 && <Pagination current={currentPage} total={visible.length} pageSize={5} showSizeChanger={false} onChange={setPage} />}
     {creating && <NewTask projects={data.list ?? []} local={local} close={() => create(false)} created={(key, assignee) => {
       patch(key, { created: true, assignee }); create(false); setView(1); setStatus(''); setPerson(''); setSearch(''); reload()
     }} />}
