@@ -17,7 +17,8 @@ interface SideMenuProps {
     name: string;
     projects: { id: number; name: string }[];
     open: (id: number) => void;
-    showAll: () => void;
+    base: string;
+    section: string;
   };
   isDark: boolean;
   onToggleTheme: () => void;
@@ -55,10 +56,10 @@ const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme, overview }) 
   );
 
   const handleMenuClick: MenuProps["onClick"] = (e) => {
-    if (overview && e.key === "/overview") return;
-    if (overview && e.key === "/projects") return overview.showAll();
-    if (overview && e.key.startsWith("project:")) return overview.open(Number(e.key.slice(8)));
-    navigate(e.key);
+    if (!overview) return navigate(e.key);
+    if (e.key.startsWith("project:")) return overview.open(Number(e.key.slice(8)));
+    const path = e.key === "/project_settings" ? "/settings" : e.key;
+    navigate(overview.base + (path === "/overview" ? "" : path));
   };
 
   return (
@@ -74,13 +75,11 @@ const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme, overview }) 
           <Menu
             theme={isDark ? "dark" : "light"}
             mode="inline"
-            selectedKeys={[overview ? "/overview" : location.pathname]}
+            selectedKeys={[overview ? ({ settings: "/project_settings", proposals: "/requests" }[overview.section] ?? "/" + overview.section) : location.pathname]}
             defaultSelectedKeys={["home"]}
             defaultOpenKeys={["users"]}
             items={overview ? [
-              ...items.flatMap(item => item && item.type !== "group" && item.type !== "divider" ? [{
-                ...item, disabled: !["/overview", "/projects", "/project_settings"].includes(String(item.key))
-              }] : []),
+              ...items.filter(item => item?.type !== "group"),
               { type: "group", label: t("projects"), children: overview.projects.map(p => ({ key: "project:" + p.id, label: p.name })) }
             ] : items}
             onClick={handleMenuClick}

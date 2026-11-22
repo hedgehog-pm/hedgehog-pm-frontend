@@ -25,3 +25,15 @@
 .note p { margin-top: 6px; }
 @media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, 1fr); } .columns { grid-template-columns: 1fr; } .body { padding: 20px; } }
 @media (max-width: 640px) { .shell { flex-direction: column !important; } .shell > aside { width: 100% !important; max-width: none !important; min-width: 0 !important; flex: auto !important; height: auto; position: static !important; } .shell :global(.menuWrapper) { max-height: 100px; } .top { min-height: 72px; } .heading { flex-wrap: wrap; } .cards { gap: 8px; } .cards section { padding: 14px; min-height: 110px; } }
+
+.tools, .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0; }
+.tools > * { max-width: 100%; }
+.tools > :global(.ant-input-affix-wrapper), .tools > :global(.ant-input) { width: min(340px, 100%); }
+.tools select, .form select { color: var(--text-primary); background: var(--background-primary); border: 1px solid var(--surface-secondary); border-radius: 6px; padding: 8px 12px; }
+.directory { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px,100%),1fr)); gap: 16px; }
+.directory article, .panel { padding: 24px; border-radius: 10px; background: var(--background-primary); }
+.directory h2 { margin: 10px 0; }
+.form { display: grid; gap: 16px; max-width: 640px; }
+.form label { display: grid; gap: 6px; color: var(--text-primary); }
+.tabs a, .tabs button { border: 0; padding: 8px 14px; border-radius: 6px; background: var(--surface-secondary); color: var(--text-primary); cursor: pointer; }
+.tabs [aria-current=page], .tabs [aria-pressed=true] { background: var(--background-primary); color: var(--text-accent); }

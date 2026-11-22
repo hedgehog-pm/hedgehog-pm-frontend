@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { mapLimited, projects, projectSummary, weeklyTime, type Project, type Summary } from './tracker'
 
-type Snapshot = {
+export type Snapshot = {
   list?: Project[]
   summaries?: Summary[]
   hours?: number
   failed?: 'projects' | 'activity' | 'time'
 }
 
-export function useOverview(revision: number) {
+export function useOverview(revision: number, scope: 'projects' | 'tasks' | 'overview' = 'overview') {
   const [snapshot, setSnapshot] = useState<Snapshot>({})
   useEffect(() => {
     const controller = new AbortController()
@@ -24,10 +24,12 @@ export function useOverview(revision: number) {
         const list = await projects(signal)
         state = { list }
         update(state)
+        if (scope === 'projects') return
         stage = 'activity'
         const summaries = await mapLimited(list, p => projectSummary(p, signal), signal)
         state = { list, summaries }
         update(state)
+        if (scope !== 'overview') return
         stage = 'time'
         const now = new Date()
         const monday = new Date(now)
@@ -43,6 +45,6 @@ export function useOverview(revision: number) {
     }
     void load()
     return () => controller.abort()
-  }, [revision])
+  }, [revision, scope])
   return snapshot
 }

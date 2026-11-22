@@ -6,9 +6,9 @@ import { FormField as Input } from '../../ui/molecules/formField/FormField'
 import { LinkRouter as Link } from '../../ui/atoms/link/LinkRouter'
 import styles from './WorkspaceFlow.module.scss'
 
-import { WorkspaceOverview } from './WorkspaceOverview'
+import { WorkspacePages } from './WorkspacePages'
 
-type Workspace = { id: string; name: string; description: string }
+export type Workspace = { id: string; name: string; description: string }
 const storageKey = 'hedgehog.demo.workspaces'
 
 function loadWorkspaces(): Workspace[] {
@@ -108,7 +108,7 @@ function SelectedWorkspace({ spaces, step }: { spaces: Workspace[]; step: 'open'
       <Button onClick={() => navigate(url)}>{t('openSpace')}</Button>
     </Panel>
   )
-  return <WorkspaceOverview key={space.id} name={space.name} />
+  return <WorkspacePages key={space.id} space={space} />
 }
 
 export function WorkspaceFlow() {
@@ -129,7 +129,7 @@ export function WorkspaceFlow() {
   }
   return (
     <Routes>
-        <Route path=":id" element={<SelectedWorkspace spaces={spaces} step="open" />} />
+        <Route path=":id/*" element={<SelectedWorkspace spaces={spaces} step="open" />} />
         <Route element={<main className={styles.page}><header>Hedgehog PM</header><Outlet /></main>}>
         <Route index element={
           <Panel title={t('workspaces')}>
