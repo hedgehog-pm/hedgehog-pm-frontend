@@ -1,0 +1,15 @@
+.form, .form fieldset, .form label, .stack { display: grid; gap: 16px; }
+.form fieldset { padding: 0; margin: 12px 0; border: 0; min-width: 0; }
+.form label { gap: 6px; }
+.form input, .form textarea, .form select, .control { background: var(--surface-secondary); color: var(--text-primary); min-height: 40px; padding: 8px 12px; border: 1px solid transparent; border-radius: 5px; font: inherit; }
+.pair, .summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.actions, .tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.tabs { margin: 20px 0; }
+.tabs a { padding: 8px 12px; border-radius: 5px; background: var(--surface-secondary); color: var(--text-primary); }
+.tabs a[aria-current=page] { background: var(--background-primary); color: var(--text-accent); }
+.panel, .column { padding: 20px; background: var(--background-primary); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
+.board { display: flex; gap: 16px; overflow-x: auto; align-items: flex-start; padding-bottom: 12px; }
+.column { flex: 1 0 225px; background: var(--surface-secondary); }
+.card { width: 100%; display: grid; gap: 8px; text-align: start; margin: 12px 0; padding: 16px; border: 0; border-radius: 8px; background: var(--background-primary); color: var(--text-primary); cursor: pointer; }
+.detail { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media(max-width:720px) { .pair,.summary { grid-template-columns: 1fr; } }
