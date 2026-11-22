@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react'
+import { Drawer, Input, Modal } from 'antd'
+import Button from '../../ui/atoms/button/Button'
+import { createTask, mapLimited, taskOptions, type Option, type Project } from './tracker'
+import { DataTable, Heading, matches, useText } from './SectionUI'
+import { selfId, type UpdateData, type WorkspaceData } from './workspaceData'
+import type { Snapshot } from './useOverview'
+import styles from './WorkspaceOverview.module.scss'
+
+type Props = { data: Snapshot; local: WorkspaceData; update: UpdateData; query: string; reload: () => void }
+const views = ['Назначены мне', 'Созданы мной', 'Наблюдаю', 'Все доступные'] as const
+
+function NewTask({ projects, local, close, created }: { projects: Project[]; local: WorkspaceData; close: () => void; created: (key: string, assignee: string) => void }) {
+  const l = useText()
+  const [project, setProject] = useState(projects[0]?.id ?? 0)
+  const [options, setOptions] = useState<Option[]>([])
+  const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const ctrl = new AbortController()
+    setOptions([]); setError('')
+    if (project) taskOptions(project, 'task-types', ctrl.signal).then(r => { if (!ctrl.signal.aborted) setOptions(r.items) })
+      .catch(() => { if (!ctrl.signal.aborted) setError('Ошибка загрузки данных') })
+    return () => ctrl.abort()
+  }, [project, retry])
+  return <Modal open title={l('Создать задачу')} footer={null} onCancel={busy ? undefined : close} closable={!busy} maskClosable={!busy}>
+    <form className={styles.form} onSubmit={async e => {
+      e.preventDefault()
+      const form = new FormData(e.currentTarget)
+      const title = String(form.get('title')).trim()
+      if (!title || busy) return
+      setBusy(true); setError('')
+      try {
+        const task = await createTask(project, { title, description: String(form.get('description')), task_type_id: Number(form.get('type')), due_date: String(form.get('due')) || null })
+        created(task.key, String(form.get('assignee')))
+      } catch { setError('Не удалось создать задачу'); setBusy(false) }
+    }}>
+      <label>{l('Проект')}<select value={project} disabled={busy} onChange={e => setProject(Number(e.target.value))}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <label>{l('Название')}<Input name="title" required pattern=".*\S.*" autoFocus /></label>
+      <label>{l('Описание')}<Input.TextArea name="description" /></label>
+      <label>{l('Тип задачи')}<select name="type" required>{options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+      <label>{l('Исполнитель')}<select name="assignee" defaultValue={selfId}>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+      <label>{l('Срок')}<input type="date" name="due" /></label>
+      {error && <p role="alert">{l(error)} {!options.length && <Button onClick={() => setRetry(n => n+1)}>{l('Повторить')}</Button>}</p>}
+      {!project && <p>{l('Сначала создайте проект')}</p>}
+      <Button variant="accent" htmlType="submit" disabled={busy || !options.length}>{l('Создать задачу')}</Button>
+    </form>
+  </Modal>
+}
+
+export function TaskDirectory({ data, local, update, query, reload }: Props) {
+  const l = useText()
+  const [view, setView] = useState<number>(0)
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState('')
+  const [person, setPerson] = useState('')
+  const [selected, select] = useState('')
+  const [creating, create] = useState(false)
+  const [priorities, setPriorities] = useState<Record<number,Option[]>>({})
+  const [priorityError, setPriorityError] = useState(false)
+  useEffect(() => {
+    const ctrl = new AbortController()
+    setPriorityError(false)
+    if (data.list) mapLimited(data.list, async p => [p.id, (await taskOptions(p.id,'priorities',ctrl.signal)).items] as const, ctrl.signal)
+      .then(items => { if (!ctrl.signal.aborted) setPriorities(Object.fromEntries(items)) })
+      .catch(() => { if (!ctrl.signal.aborted) setPriorityError(true) })
+    return () => ctrl.abort()
+  }, [data.list])
+  const rows = (data.summaries ?? []).flatMap(s => s.tasks.map(task => ({
+    task, project: s.project, statusName: s.statuses.find(i => i.id === task.status_id)?.name ?? '—',
+    priority: priorities[s.project.id]?.find(i => i.id === task.priority_id)?.name ?? '—',
+    link: local.taskLinks[task.key] ?? {},
+  })))
+  const visible = rows.filter(r => [r.link.assignee === selfId, r.link.created, r.link.watching, true][view]
+    && (!status || r.statusName === status) && (!person || r.link.assignee === person)
+    && [query, search].every(q => matches(q, r.project.name, r.task.key, r.task.title)))
+  const row = rows.find(r => r.task.key === selected)
+  function patch(key: string, fields: Partial<WorkspaceData['taskLinks'][string]>) {
+    update(d => ({ ...d, taskLinks: { ...d.taskLinks, [key]: { ...d.taskLinks[key], ...fields } } }))
+  }
+  return <><Heading title={l('Мои задачи')} subtitle={l('Задачи, назначенные вам в доступных проектах')} action={l('Создать задачу')} onAction={() => create(true)} />
+    <div className={styles.tabs}>{views.map((label, i) => <button key={label} aria-pressed={i === view} onClick={() => setView(i)}>{l(label)}</button>)}</div>
+    <div className={styles.tools}><Input allowClear placeholder={l('Поиск задач')} aria-label={l('Поиск задач')} value={search} onChange={e => setSearch(e.target.value)} />
+      <select aria-label={l('Все статусы')} value={status} onChange={e => setStatus(e.target.value)}><option value="">{l('Все статусы')}</option>{[...new Set(rows.map(r => r.statusName))].map(s => <option key={s}>{s}</option>)}</select>
+      <select aria-label={l('Исполнитель')} value={person} onChange={e => setPerson(e.target.value)}><option value="">{l('Исполнитель')}</option>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+    </div>
+    {(data.failed || priorityError) && <p role="alert">{l('Ошибка загрузки данных')} <Button onClick={reload}>{l('Повторить')}</Button></p>}
+    <DataTable headers={['Ключ','Задача','Статус','Приоритет','Исполнитель','Срок'].map(l)} empty={!visible.length ? l(data.summaries || data.failed ? 'Нет подходящих задач' : 'Загрузка…') : undefined}>
+      {visible.map(r => <tr key={r.task.key}><td>{r.task.key}</td><td><button onClick={() => select(r.task.key)}>{r.task.title}</button></td>
+        <td><span className={styles.badge}>{r.statusName}</span></td><td>{r.priority}</td><td>{local.members.find(m => m.id === r.link.assignee)?.name ?? '—'}</td><td>{r.task.due_date ?? '—'}</td></tr>)}
+    </DataTable><small>{l('Показано задач')} · {visible.length}</small>
+    {creating && <NewTask projects={data.list ?? []} local={local} close={() => create(false)} created={(key, assignee) => {
+      patch(key, { created: true, assignee }); create(false); setView(1); setStatus(''); setPerson(''); setSearch(''); reload()
+    }} />}
+    <Drawer open={!!row} title={row?.task.key} onClose={() => select('')}>{row && <div className={styles.form}>
+      <h2>{row.task.title}</h2><p>{row.task.description}</p><p>{row.project.name} · {row.statusName}</p>
+      <label>{l('Исполнитель')}<select value={row.link.assignee ?? ''} onChange={e => patch(selected,{ assignee: e.target.value })}><option value="">—</option>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+      <Button onClick={() => patch(selected,{ watching: !row.link.watching })}>{l(row.link.watching ? 'Перестать наблюдать' : 'Наблюдать')}</Button>
+    </div>}</Drawer>
+  </>
+}

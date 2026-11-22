@@ -37,3 +37,5 @@
 .form label { display: grid; gap: 6px; color: var(--text-primary); }
 .tabs a, .tabs button { border: 0; padding: 8px 14px; border-radius: 6px; background: var(--surface-secondary); color: var(--text-primary); cursor: pointer; }
 .tabs [aria-current=page], .tabs [aria-pressed=true] { background: var(--background-primary); color: var(--text-accent); }
+
+.badge { display: inline-block; color: var(--text-accent); background: var(--surface-accent); border-radius: 6px; padding: 4px 8px; }

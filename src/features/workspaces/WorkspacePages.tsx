@@ -12,11 +12,15 @@ import { ProjectDirectory } from './ProjectDirectory'
 import { useOverview } from './useOverview'
 import styles from './WorkspaceOverview.module.scss'
 
-const sections: Record<string, string> = { overview: 'ws.title', projects: 'projects' }
+import { TaskDirectory } from './TaskDirectory'
+import { useWorkspaceData } from './workspaceData'
+
+const sections: Record<string, string> = { overview: 'ws.title', projects: 'projects', 'my-tasks': 'myTasks' }
 
 export const WorkspacePages = observer(function WorkspacePages({ space }: { space: Workspace }) {
   const section = useParams()['*'] || 'overview'
   const base = '/workspaces/' + space.id
+  const [local, update] = useWorkspaceData(space.id)
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const { t } = useTranslation()
@@ -27,7 +31,7 @@ export const WorkspacePages = observer(function WorkspacePages({ space }: { spac
   const [search, setSearch] = useState({ section, value: '' })
   const query = search.section === section ? search.value : ''
   const selectedId = Number(params.get('project'))
-  const data = useOverview(revision, section === 'overview' ? 'overview' : section === 'projects' || selectedId ? 'tasks' : 'projects')
+  const data = useOverview(revision, section === 'overview' ? 'overview' : section === 'projects' || section === 'my-tasks' || selectedId ? 'tasks' : 'projects')
   const selected = data.list?.find(p => p.id === selectedId)
   const summary = data.summaries?.find(s => s.project.id === selectedId)
   const open = (id: number) => navigate(base + '/projects?project=' + id)
@@ -42,6 +46,7 @@ export const WorkspacePages = observer(function WorkspacePages({ space }: { spac
       <section className={styles.body}>
         {section === 'overview' && <WorkspaceOverview name={space.name} query={query} data={data} create={() => setCreating(true)}
           reload={reload} open={open} directory={() => navigate(base + '/projects')} />}
+        {section === 'my-tasks' && <TaskDirectory local={local} update={update} data={data} query={query} reload={reload} />}
         {section === 'projects' && <ProjectDirectory data={data} query={query} open={open} create={() => setCreating(true)} reload={reload} />}
       </section>
     </main>

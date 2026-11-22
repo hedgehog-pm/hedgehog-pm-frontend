@@ -1,6 +1,6 @@
 export type Project = { id: number; key: string; name: string }
-export type Task = { id: number; key: string; title: string; status_id: number; updated_at: string }
-type Status = { id: number; category: 'todo' | 'in_progress' | 'done' }
+export type Task = { id: number; key: string; title: string; status_id: number; priority_id: number; due_date: string | null; description: string; updated_at: string }
+type Status = { id: number; name: string; category: 'todo' | 'in_progress' | 'done' }
 type Worklog = { started_at: string; time_spent_seconds: number }
 type Page<T> = { items: T[]; limit: number; offset: number }
 
@@ -50,7 +50,7 @@ export async function projectSummary(project: Project, signal: AbortSignal) {
     request<{ items: Status[] }>(path + '/statuses', { signal }),
   ])
   const finished = new Set(statuses.items.filter(item => item.category === 'done').map(item => item.id))
-  return { project, tasks, done: tasks.filter(task => finished.has(task.status_id)).length }
+  return { project, tasks, statuses: statuses.items, done: tasks.filter(task => finished.has(task.status_id)).length }
 }
 export type Summary = Awaited<ReturnType<typeof projectSummary>>
 
@@ -77,3 +77,12 @@ export async function mapLimited<T, R>(items: T[], read: (item: T) => Promise<R>
   return results
 }
 
+export type Option = { id: number; name: string }
+export function taskOptions(projectId: number, kind: 'priorities' | 'task-types', signal: AbortSignal) {
+  return request<{ items: Option[] }>('/projects/' + projectId + '/' + kind, { signal })
+}
+export function createTask(projectId: number, input: { title: string; task_type_id: number; description: string; due_date: string | null }) {
+  return request<Task>('/projects/' + projectId + '/tasks', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+  })
+}
