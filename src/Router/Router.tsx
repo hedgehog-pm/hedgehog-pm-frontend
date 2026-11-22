@@ -3,6 +3,13 @@ import { Route, Routes } from "react-router";
 import SideMenu from "../Menu/SideMenu";
 import ProjectSettingsPage from "../ProjectPages/ProjectSettingsPage/ProjectSettingsPage";
 import { Layout } from "antd";
+import ProjectMembersPage from "../ProjectPages/ProjectMembersPage/ProjectMembersPage";
+import ProjectWikiPage from "../ProjectPages/ProjectWikiPage/ProjectWikiPage";
+import ProjectModulesPage from "../ProjectPages/ProjectModulesPage/ProjectModulesPage";
+import ProjectDetailPage from "../ProjectPages/ProjectDetailPage/ProjectDetailPage";
+import ProjectTasksPage from "../ProjectPages/ProjectTasksPage/ProjectTasksPage";
+import ProjectTimePage from "../ProjectPages/ProjectTimePage/ProjectTimePage";
+import ProjectTaskBoardPage from "../ProjectPages/ProjectTaskBoardPage/ProjectTaskBoardPage";
 const { Content } = Layout;
 
 interface RouterProps {
@@ -12,12 +19,19 @@ interface RouterProps {
 
 const Router: React.FC<RouterProps> = ({ onToggleTheme, isDark }) => {
   return (
-    <Layout style={{ minHeight: "100vh" }}>
+    <Layout style={{ minHeight: "100vh", width: "100%" }}>
       <SideMenu onToggleTheme={onToggleTheme} isDark={isDark} />
       <Layout>
         <Content style={{ padding: 0 }}>
           <Routes>
             <Route path="/project_settings" element={<ProjectSettingsPage />} />
+            <Route path="/members" element={<ProjectMembersPage />} />
+            <Route path="/wiki" element={<ProjectWikiPage />} />
+            <Route path="/list" element={<ProjectTasksPage />} />
+            <Route path="/modules" element={<ProjectModulesPage />} />
+            <Route path="/overview" element={<ProjectDetailPage />} />
+            <Route path="/board" element={<ProjectTaskBoardPage />} />
+            <Route path="/time" element={<ProjectTimePage />} />
           </Routes>
         </Content>
       </Layout>
