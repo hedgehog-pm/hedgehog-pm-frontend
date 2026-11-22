@@ -1,95 +1,4 @@
-.pageWrapper {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background-color: var(--ant-color-bg-layout);
-  color: var(--ant-color-text);
-  text-align: left;
-  width: 100%;
-}
-
-.mainContent {
-  padding: 32px 48px;
-  width: 100%;
-}
-
-.titleRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
-
-.titleColumn {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.pageTitle {
-  margin: 0 0 4px 0 !important;
-  font-size: 32px !important;
-  font-weight: 600 !important;
-  color: var(--ant-color-text) !important;
-}
-
-.pageSubtitle {
-  font-size: 14px;
-  color: var(--ant-color-text-secondary);
-}
-
-.recordTimeButton {
-  background-color: var(--ant-color-fill-secondary) !important;
-  color: var(--ant-color-primary) !important;
-  font-weight: 500;
-  font-size: 16px;
-  padding: 12px 16px;
-  border-radius: 6px;
-  border: none !important;
-
-  &:hover {
-    background-color: var(--ant-color-fill) !important;
-  }
-}
-
-.tabsNav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
-
-.tabItem {
-  border: none;
-  background-color: var(--ant-color-fill-secondary);
-  color: var(--ant-color-text-secondary);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-
-  &:hover {
-    background-color: var(--ant-color-fill);
-    color: var(--ant-color-text);
-  }
-}
-
-.tabItemActive {
-  background-color: var(--ant-color-bg-container);
-  color: var(--ant-color-text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-
-  &:hover {
-    background-color: var(--ant-color-bg-container);
-  }
-}
-
-.statsGrid {
+:where(.projectTime) .statsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
@@ -100,9 +9,9 @@
   }
 }
 
-.statCard {
-  background-color: var(--ant-color-bg-container);
-  border: 1px solid var(--ant-color-border-secondary);
+:where(.projectTime) .statCard {
+  background-color: var(--background-primary);
+  border: 1px solid var(--surface-secondary);
   border-radius: 10px;
   padding: 20px 24px;
   display: flex;
@@ -110,59 +19,32 @@
   gap: 10px;
 }
 
-.statLabel {
+:where(.projectTime) .statLabel {
   font-size: 14px;
   font-weight: 400;
-  color: var(--ant-color-text-secondary);
+  color: var(--text-secondary);
 }
 
-.statValue {
+:where(.projectTime) .statValue {
   font-size: 32px;
   font-weight: 600;
-  color: var(--ant-color-primary) !important;
+  color: var(--text-accent) !important;
   line-height: 1.2;
 }
 
-.statSubtext {
+:where(.projectTime) .statSubtext {
   font-size: 12px;
   font-weight: 400;
-  color: var(--ant-color-text-tertiary);
+  color: var(--text-secondary);
 }
 
-.filtersRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
 
-.searchInput {
-  width: 240px !important;
-  height: 38px;
-  border-radius: 6px;
-  background-color: var(--ant-color-fill-tertiary) !important;
-  color: var(--ant-color-text) !important;
-  font-size: 13px;
-  padding: 4px 14px;
 
-  &::placeholder {
-    color: var(--ant-color-text-secondary);
-  }
-}
 
-.filterSelect {
-  min-width: 190px;
 
-  > div {
-    border-radius: 6px !important;
-    background-color: var(--ant-color-fill-tertiary) !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-}
 
-.tableTimeWrapper {
+
+:where(.projectTime) .tableTimeWrapper {
   width: 100%;
   overflow-x: auto;
   margin-bottom: 24px;
@@ -177,36 +59,36 @@
   min-width: 760px;
 }
 
-.tableTimeHeader {
+:where(.projectTime) .tableTimeHeader {
   @include timeGridColumns;
   padding-bottom: 10px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--ant-color-text-secondary);
+  color: var(--text-secondary);
 }
 
-.tableTimeBody {
+:where(.projectTime) .tableTimeBody {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.tableTimeRow {
+:where(.projectTime) .tableTimeRow {
   @include timeGridColumns;
   min-height: 48px;
   padding-block: 10px;
-  background-color: var(--ant-color-bg-container);
-  border: 1px solid var(--ant-color-border-secondary);
+  background-color: var(--background-primary);
+  border: 1px solid var(--surface-secondary);
   border-radius: 8px;
   transition: border-color 0.2s;
 
   &:hover {
-    border-color: var(--ant-color-primary-border);
+    border-color: var(--text-accent);
   }
 }
 
-.cellText {
+:where(.projectTime) .cellText {
   font-weight: 400;
   font-size: 14px;
-  color: var(--ant-color-text);
+  color: var(--text-primary);
 }

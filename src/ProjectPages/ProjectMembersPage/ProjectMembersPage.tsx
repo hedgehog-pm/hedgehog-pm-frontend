@@ -20,7 +20,7 @@ const ProjectMembersPage = () => {
   const members=ctx.local.members.filter(m=>m.access[key])
   const choices=ctx.local.members.filter(m=>editing?m.id===editing:!m.access[key])
   return (
-    <div className="pageWrapper">
+    <div className="pageWrapper projectScreen projectMembers">
       <main className="mainContent">
         <div className="titleRow">
           <div className="titleColumn">

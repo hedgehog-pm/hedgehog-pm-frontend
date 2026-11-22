@@ -34,7 +34,7 @@ const ProjectDetailPage = () => {
   ]
   const upcoming=[...data.tasks].sort((a,b)=>(a.due_date??'9999').localeCompare(b.due_date??'9999')).slice(0,5).map(row)
   return (
-    <div className="pageWrapper">
+    <div className="pageWrapper projectScreen projectDetail">
       <main className="mainContent">
         <div className="titleRow">
           <div className="titleColumn">

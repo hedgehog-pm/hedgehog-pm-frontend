@@ -7,16 +7,13 @@ import Select from "../../ui/atoms/select/Select";
 import Title from "../../ui/atoms/typography/Title";
 import { useTaskRows } from '../../features/project/useTaskRows'
 import { Boards } from '../../features/project/Boards'
-import "./ProjectTaskBoardPage.scss";
-
-
 const ProjectTaskBoardPage = () => {
   const { t } = useTranslation();
   const { state, functions } = useTaskRows();
   const ctx = useProject();
 
   return (
-    <div className="pageWrapper">
+    <div className="pageWrapper projectScreen projectTaskBoard">
       <main className="mainContent">
         <div className="titleRow">
           <div className="titleColumn">
@@ -32,9 +29,10 @@ const ProjectTaskBoardPage = () => {
 
         <ProjectTabs />
 
-        <section className="filtersRow">
+        <div className="boardArea"><section className="filtersRow">
           <Input
-            placeholder="Поиск задач"
+            placeholder={t('Поиск задач',{ns:'workspace',defaultValue:'Поиск задач'})}
+            inputContainerClassName="projectSearch"
             value={state.searchQuery}
             onChange={functions.setSearchQuery}
             className="searchInput"
@@ -64,7 +62,7 @@ const ProjectTaskBoardPage = () => {
           />
         </section>
 
-        <Boards visible={state.filteredTasks.map(t=>t.id)} />
+        <Boards visible={state.filteredTasks.map(t=>t.id)} /></div>
       </main>
     </div>
   );

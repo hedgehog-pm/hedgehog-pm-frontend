@@ -27,3 +27,8 @@
 .notice { margin:0 0 12px; color:var(--text-primary); }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media(max-width:650px){.board { grid-auto-columns:min(82vw,300px); }}
+
+.settings { height:40px; min-width:40px; background:var(--surface-secondary); color:var(--text-primary); border:0; border-radius:5px; font-size:20px; }
+.toolbar select { max-width:min(180px,50vw); }
+
+.add:disabled { opacity:.65; }

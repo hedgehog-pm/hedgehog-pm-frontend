@@ -21,7 +21,7 @@ const ProjectTimePage = () => {
   const [entry,setEntry]=useState<Worklog>()
   const [deleting,remove]=useState(false)
   return (
-    <div className="pageWrapper">
+    <div className="pageWrapper projectScreen projectTime">
       <main className="mainContent">
         <div className="titleRow">
           <div className="titleColumn">
@@ -53,7 +53,8 @@ const ProjectTimePage = () => {
 
         <section className="filtersRow">
           <Input
-            placeholder="Поиск задач"
+            placeholder={t('Поиск задач',{ns:'workspace',defaultValue:'Поиск задач'})}
+            inputContainerClassName="projectSearch"
             value={state.searchQuery}
             onChange={functions.setSearchQuery}
             className="searchInput"

@@ -1,110 +1,19 @@
-.pageWrapper {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background-color: var(--ant-color-bg-layout);
-  color: var(--ant-color-text);
-  text-align: left;
-  width: 100%;
-}
-
-.mainContent {
-  padding: 32px 48px;
-  width: 100%;
-}
-
-.titleRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
-
-.titleColumn {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.pageTitle {
-  margin: 0 0 4px 0 !important;
-  font-size: 32px !important;
-  font-weight: 600 !important;
-  color: var(--ant-color-text) !important;
-}
-
-.pageSubtitle {
-  font-size: 14px;
-  color: var(--ant-color-text-secondary);
-}
-
-.createTaskButton {
-  background-color: var(--ant-color-fill-secondary) !important;
-  color: var(--ant-color-primary) !important;
-  font-weight: 500;
-  font-size: 16px;
-  padding: 12px 16px;
-  border-radius: 6px;
-  border: none !important;
-
-  &:hover {
-    background-color: var(--ant-color-fill) !important;
-  }
-}
-
-.tabsNav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
-
-.tabItem {
-  border: none;
-  background-color: var(--ant-color-fill-secondary);
-  color: var(--ant-color-text-secondary);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-
-  &:hover {
-    background-color: var(--ant-color-fill);
-    color: var(--ant-color-text);
-  }
-}
-
-.tabItemActive {
-  background-color: var(--ant-color-bg-container);
-  color: var(--ant-color-text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-
-  &:hover {
-    background-color: var(--ant-color-bg-container);
-  }
-}
-
-.upcomingTasksTitle {
+:where(.projectDetail) .upcomingTasksTitle {
   margin: 0 0 4px 0 !important;
   font-size: 24px !important;
   font-weight: 600 !important;
-  color: var(--ant-color-text) !important;
+  color: var(--text-primary) !important;
   padding-bottom: 24px;
 }
 
-.projectDetailList {
+:where(.projectDetail) .projectDetailList {
   display: flex;
   flex-direction: row;
   gap: 20px;
   margin-bottom: 24px;
 }
 
-.projectDetailItem {
+:where(.projectDetail) .projectDetailItem {
   display: flex;
   flex-direction: column;
   border-radius: 10px;
@@ -112,28 +21,28 @@
   gap: 20px;
   flex: 1;
   min-width: 0;
-  background-color: var(--ant-color-bg-container);
+  background-color: var(--background-primary);
 }
 
-.projectDetailItemName {
+:where(.projectDetail) .projectDetailItemName {
   font-size: 14px;
   font-weight: 400;
-  color: var(--ant-color-text-secondary);
+  color: var(--text-secondary);
 }
 
-.projectDetailItemValue {
+:where(.projectDetail) .projectDetailItemValue {
   font-size: 32px;
   font-weight: 600;
-  color: var(--ant-color-primary) !important;
+  color: var(--text-accent) !important;
 }
 
-.projectDetailItemDescription {
+:where(.projectDetail) .projectDetailItemDescription {
   font-size: 12px;
   font-weight: 400;
-  color: var(--ant-color-text-secondary);
+  color: var(--text-secondary);
 }
 
-.tableTasksHeader {
+:where(.projectDetail) .tableTasksHeader {
   display: grid;
   grid-template-columns: 2fr 1.5fr 1.5fr 120px;
   align-items: center;
@@ -142,21 +51,21 @@
   padding-bottom: 10px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--ant-color-text-secondary);
+  color: var(--text-secondary);
 }
 
-.tasksSection {
+:where(.projectDetail) .tasksSection {
   margin-bottom: 24px;
 }
 
-.sectionTitle {
+:where(.projectDetail) .sectionTitle {
   font-size: 18px;
   font-weight: 600;
-  color: var(--ant-color-text);
+  color: var(--text-primary);
   margin: 0 0 14px 0;
 }
 
-.tableTaskWrapper {
+:where(.projectDetail) .tableTaskWrapper {
   width: 100%;
   overflow-x: auto;
   margin-bottom: 24px;
@@ -171,41 +80,41 @@
   min-width: 760px;
 }
 
-.tableTaskHeader {
+:where(.projectDetail) .tableTaskHeader {
   @include taskGridColumns;
   padding-bottom: 10px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--ant-color-text-secondary);
+  color: var(--text-secondary);
 }
 
-.tableTaskBody {
+:where(.projectDetail) .tableTaskBody {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.tableTaskRow {
+:where(.projectDetail) .tableTaskRow {
   @include taskGridColumns;
   min-height: 48px;
   padding-block: 10px;
-  background-color: var(--ant-color-bg-container);
-  border: 1px solid var(--ant-color-border-secondary);
+  background-color: var(--background-primary);
+  border: 1px solid var(--surface-secondary);
   border-radius: 8px;
   transition: border-color 0.2s;
 
   &:hover {
-    border-color: var(--ant-color-primary-border);
+    border-color: var(--text-accent);
   }
 }
 
-.cellText {
+:where(.projectDetail) .cellText {
   font-weight: 400;
   font-size: 14px;
-  color: var(--ant-color-text);
+  color: var(--text-primary);
 }
 
-.statusBadge {
+:where(.projectDetail) .statusBadge {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
@@ -215,16 +124,16 @@
   line-height: 1.2;
 }
 
-.statusInProgress,
-.statusPlanned,
-.statusCreated {
-  background-color: var(--ant-color-primary-bg);
-  color: var(--ant-color-primary);
+:where(.projectDetail) .statusInProgress,
+:where(.projectDetail) .statusPlanned,
+:where(.projectDetail) .statusCreated {
+  background-color: var(--surface-accent);
+  color: var(--text-accent);
 }
 
-.openBoardBtn {
-  background-color: var(--ant-color-fill-secondary) !important;
-  color: var(--ant-color-primary) !important;
+:where(.projectDetail) .openBoardBtn {
+  background-color: var(--surface-secondary) !important;
+  color: var(--text-accent) !important;
   font-weight: 500;
   font-size: 16px;
   padding: 12px 16px;
@@ -232,13 +141,13 @@
   border: none !important;
 
   &:hover {
-    background-color: var(--ant-color-fill) !important;
+    background-color: var(--surface-secondary-alt) !important;
   }
 }
 
-.accessControlBtn {
-  background-color: var(--ant-color-fill-secondary) !important;
-  color: var(--ant-color-text) !important;
+:where(.projectDetail) .accessControlBtn {
+  background-color: var(--surface-secondary) !important;
+  color: var(--text-primary) !important;
   font-size: 16px;
   font-weight: 500;
   padding: 12px 16px;
@@ -247,6 +156,6 @@
   width: fit-content;
 
   &:hover {
-    background-color: var(--ant-color-fill) !important;
+    background-color: var(--surface-secondary-alt) !important;
   }
 }

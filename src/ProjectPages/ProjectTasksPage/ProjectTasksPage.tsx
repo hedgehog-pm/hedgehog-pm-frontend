@@ -15,7 +15,7 @@ const ProjectTasksPage = () => {
   const ctx = useProject();
 
   return (
-    <div className="pageWrapper">
+    <div className="pageWrapper projectScreen projectTasks">
       <main className="mainContent">
         <div className="titleRow">
           <div className="titleColumn">
@@ -33,7 +33,8 @@ const ProjectTasksPage = () => {
 
         <section className="filtersRow">
           <Input
-            placeholder="Поиск задач"
+            placeholder={t('Поиск задач',{ns:'workspace',defaultValue:'Поиск задач'})}
+            inputContainerClassName="projectSearch"
             value={state.searchQuery}
             onChange={functions.setSearchQuery}
             className="searchInput"

@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import "../ProjectTaskBoardPage.scss";
 import clsx from "clsx";
 
 type TaskStatus =

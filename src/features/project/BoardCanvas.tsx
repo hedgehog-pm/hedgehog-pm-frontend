@@ -118,6 +118,7 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, a
       show({ task, dest: { column: col.id, before: cards[cards.findIndex(t=>t.id===task.id)+1]?.id } })
       return
     }
+    if (e.key==='Tab' && current) { stop(); return }
     if (!current?.dest || !e.key.startsWith('Arrow')) return
     e.preventDefault()
     const index = columns.findIndex(c=>c.id===current.dest!.column)
@@ -134,11 +135,12 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, a
   const targetName = columns.find(c=>c.id===drag?.dest?.column)?.name
   return <><div ref={root} className={styles.board} onPointerMove={pointerMove}
     onPointerUp={()=>{ if(active.current?.pointer) stop(true); else start.current=null }}
-    onPointerCancel={()=>stop()} onLostPointerCapture={()=>{if(active.current?.pointer) stop()}}
-    onClickCapture={e=>{if(suppressClick.current){e.stopPropagation();e.preventDefault();suppressClick.current=false}}}>
+    onPointerCancel={()=>stop()} onLostPointerCapture={e=>{if(e.target===e.currentTarget && active.current?.pointer) stop()}}
+    onClickCapture={e=>{if(suppressClick.current && e.detail!==0){e.stopPropagation();e.preventDefault();suppressClick.current=false}}}>
     {columns.map(col=>{
       const cards = col.tasks.filter(t=>seen.has(t.id))
       const over = drag?.dest?.column===col.id
+      const canAdd = data.tasks.some(t=>!col.status_ids.includes(t.status_id))
       return <section key={col.id} data-lane={col.id} className={styles.lane} data-over={over || undefined} aria-label={col.name}>
         <header><strong>{col.name}</strong><span>{cards.length}</span><Dropdown trigger={['click']} menu={{items:[
           {key:'edit',label:l('Настроить колонку'),onClick:()=>configure(col)},
@@ -153,7 +155,7 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, a
           <div className={styles.meta}>{label(data.types.find(t=>t.id===task.task_type_id)?.name)} · {label(data.priorities.find(p=>p.id===task.priority_id)?.name)}</div>
           <small>{local.members.find(m=>m.id===local.taskLinks[task.key]?.assignee)?.name ?? '—'} · {task.due_date??'—'}</small>
         </article>)}
-        <footer data-line={over && !drag?.dest?.before || undefined}><button className={styles.add} onClick={()=>add(col)}>{l('Добавить')}</button></footer>
+        <footer data-line={over && !drag?.dest?.before || undefined}><button className={styles.add} disabled={!canAdd || busy} onClick={()=>add(col)}>{l('Добавить')}</button></footer>
       </section>
     })}
   </div>

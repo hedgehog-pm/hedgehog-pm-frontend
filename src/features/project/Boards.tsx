@@ -21,19 +21,18 @@ export function Boards({visible}:{visible:number[]}){
   const [chosen,choose]=useState(0)
   const [newBoard,create]=useState(false)
   const id=list.value?.find(b=>b.id===chosen)?.id ?? list.value?.[0]?.id
-  const picker=<><select aria-label={l('Доска')} className={styles.control} value={id??''} onChange={e=>choose(Number(e.target.value))}>
+  const picker=<select aria-label={l('Доска')} className={styles.control} value={id??''} onChange={e=>choose(Number(e.target.value))}>
     {list.value?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select>
-    <Button onClick={()=>create(true)}>{l('Создать доску')}</Button></>
-  return <>{!id && <div className={layout.toolbar}>{picker}</div>}
+  return <>{!id && <div className={layout.toolbar} data-board-tools>{picker}<Button onClick={()=>create(true)}>{l('Создать доску')}</Button></div>}
     {list.error && <p role="alert">{list.error} <Button onClick={list.refresh}>{l('Повторить')}</Button></p>}
-    {id ? <BoardView picker={picker} key={id} id={id} visible={visible} changed={list.refresh}/> : <p>{l(list.pending?'Загрузка…':'Досок пока нет')}</p>}
+    {id ? <BoardView create={()=>create(true)} picker={picker} key={id} id={id} visible={visible} changed={list.refresh}/> : <p>{l(list.pending?'Загрузка…':'Досок пока нет')}</p>}
     {newBoard && <ProjectDialog title={l('Создать доску')} submit={l('Создать')} close={()=>create(false)} onSave={async f=>{
       const board=await save<Option>(url,'POST',{name:requiredText(f,'name',l('Введите название'))});choose(board.id);list.refresh()
     }}><label>{l('Название')}<Input name="name" autoFocus required/></label></ProjectDialog>}
   </>
 }
 type Action = { kind:'rename'|'delete'|'column'|'remove-column'; column?:Column }
-function BoardView({id,visible,changed,picker}:{picker:ReactNode;id:number;visible:number[];changed:()=>void}){
+function BoardView({id,visible,changed,picker,create}:{create:()=>void;picker:ReactNode;id:number;visible:number[];changed:()=>void}){
   const {data,refresh}=useProject(), label=useTrackerLabel()
   const l=useText()
   const pid=data.project.id,url=pathFor(pid)+'/boards/'+id
@@ -75,12 +74,13 @@ function BoardView({id,visible,changed,picker}:{picker:ReactNode;id:number;visib
   if (!board) return <p>{loaded.error || l('Загрузка…')} {loaded.error && <Button onClick={loaded.refresh}>{l('Повторить')}</Button>}</p>
   const available=data.statuses.filter(s=>!board.columns.some(c=>c.id!==action?.column?.id && c.status_ids.includes(s.id)))
   const canAdd=data.statuses.some(s=>!board.columns.some(c=>c.status_ids.includes(s.id)))
-  return <><div className={layout.toolbar}>{picker}
+  return <><div className={layout.toolbar} data-board-tools>{picker}
     <Dropdown trigger={['click']} menu={{items:[
-      {key:'column',label:l('Добавить колонку'),onClick:()=>setAction({kind:'column'})},
+      {key:'create',label:l('Создать доску'),onClick:create},
+      {key:'column',label:l('Добавить колонку'),onClick:()=>canAdd ? setAction({kind:'column'}) : setNotice(l('Все статусы проекта уже распределены. Каждой колонке нужен хотя бы один отдельный статус. Чтобы добавить колонку, освободите статус в другой колонке или расширьте рабочий процесс проекта.'))},
       {key:'rename',label:l(labels.rename),onClick:()=>setAction({kind:'rename'})},
       {key:'delete',label:l(labels.delete),danger:true,onClick:()=>setAction({kind:'delete'})},
-    ]}}><Button>{l('Настройки доски')} ⋯</Button></Dropdown></div>
+    ]}}><button disabled={busy || loaded.pending} className={layout.settings} aria-label={l('Настройки доски')} title={l('Настройки доски')}>⋯</button></Dropdown></div>
     {notice && <p role="status" className={layout.notice}>{notice}</p>}
     <BoardCanvas columns={board.columns} visible={visible} busy={busy || loaded.pending} move={drop}
       configure={column=>setAction({kind:'column',column})} remove={column=>setAction({kind:'remove-column',column})}
@@ -89,11 +89,7 @@ function BoardView({id,visible,changed,picker}:{picker:ReactNode;id:number;visib
       const task=data.tasks.find(t=>t.id===Number(f.get('task')))
       if(task)await drop(task,{column:adding.id})
     }}><label>{l('Задача')}<select required name="task" defaultValue=""><option value="" disabled>—</option>{data.tasks.filter(t=>!adding.status_ids.includes(t.status_id)).map(t=><option key={t.id} value={t.id}>{t.key} · {t.title}</option>)}</select></label></ProjectDialog>}
-    {action?.kind==='column' && !action.column && !canAdd
-      ? <ProjectDialog title={l('Добавить колонку')} close={()=>setAction(undefined)} submit={l('Закрыть')} onSave={async()=>{}}>
-          <p>{l('Все статусы проекта уже распределены. Каждой колонке нужен хотя бы один отдельный статус. Чтобы добавить колонку, освободите статус в другой колонке или расширьте рабочий процесс проекта.')}</p>
-        </ProjectDialog>
-      : action && <ProjectDialog title={l(labels[action.kind])} danger={action.kind==='delete'||action.kind==='remove-column'} submit={l(action.kind.includes('delete')||action.kind==='remove-column'?'Удалить':'Сохранить')} close={()=>setAction(undefined)} onSave={async f=>{
+    {action && <ProjectDialog title={l(labels[action.kind])} danger={action.kind==='delete'||action.kind==='remove-column'} submit={l(action.kind.includes('delete')||action.kind==='remove-column'?'Удалить':'Сохранить')} close={()=>setAction(undefined)} onSave={async f=>{
       const c=action.column
       if(action.kind==='delete'){await save(url,'DELETE');changed();return}
       if(action.kind==='remove-column') await save(url+'/columns/'+c!.id,'DELETE')

@@ -1,177 +1,86 @@
-.pageWrapper {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background-color: var(--ant-color-bg-layout);
-  color: var(--ant-color-text);
-  text-align: left;
-  width: 100%;
-}
-
-.mainContent {
-  padding: 32px 48px;
-  width: 100%;
-}
-
-.titleRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
-
-.titleColumn {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.pageTitle {
-  margin: 0 0 4px 0 !important;
-  font-size: 26px !important;
-  font-weight: 600 !important;
-  color: var(--ant-color-text) !important;
-}
-
-.pageSubtitle {
-  font-size: 13px;
-  color: var(--ant-color-text-secondary);
-}
-
-.saveButton {
-  background-color: var(--ant-color-fill-secondary) !important;
-  color: var(--ant-color-primary) !important;
-  font-weight: 500;
-  font-size: 16px;
-  padding: 12px 16px;
-  border-radius: 6px;
-  border: none !important;
-
-  &:hover {
-    background-color: var(--ant-color-fill) !important;
-  }
-}
-
-.tabsNav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
-
-.tabItem {
-  border: none;
-  background-color: var(--ant-color-fill-secondary);
-  color: var(--ant-color-text-secondary);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-
-  &:hover {
-    background-color: var(--ant-color-fill);
-    color: var(--ant-color-text);
-  }
-}
-
-.tabItemActive {
-  background-color: var(--ant-color-bg-container);
-  color: var(--ant-color-text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-
-  &:hover {
-    background-color: var(--ant-color-bg-container);
-  }
-}
-
-.formCard {
-  background-color: var(--ant-color-bg-container);
+:where(.projectSettings) .formCard {
+  background-color: var(--background-primary);
   border-radius: 10px;
   padding: 24px 28px;
   margin-bottom: 28px;
-  border: 1px solid var(--ant-color-border-secondary);
+  border: 1px solid var(--surface-secondary);
 }
 
-.form {
+:where(.projectSettings) .form {
   max-width: 680px;
 }
 
-.formItem {
+:where(.projectSettings) .formItem {
   margin-bottom: 18px;
 }
 
-.formItemLast {
+:where(.projectSettings) .formItemLast {
   margin-bottom: 0;
 }
 
-.fieldLabel {
+:where(.projectSettings) .fieldLabel {
   font-size: 14px;
   font-weight: 500;
-  color: var(--ant-color-text-secondary);
+  color: var(--text-secondary);
 }
 
-.filledInput {
+:where(.projectSettings) .filledInput {
   height: 40px;
   border-radius: 6px;
-  background-color: var(--ant-color-fill-tertiary) !important;
+  background-color: var(--surface-secondary) !important;
   padding: 8px 14px;
   font-size: 14px;
-  color: var(--ant-color-text);
+  color: var(--text-primary);
 }
 
-.filledSelect {
+:where(.projectSettings) .filledSelect {
   width: 100%;
 
   .react-select__control,
   > div {
     min-height: 40px;
     border-radius: 6px;
-    background-color: var(--ant-color-fill-tertiary) !important;
+    background-color: var(--surface-secondary) !important;
     border: none !important;
     box-shadow: none !important;
   }
 }
 
-.selectOption {
+:where(.projectSettings) .selectOption {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 14px;
 }
 
-.selectIcon {
+:where(.projectSettings) .selectIcon {
   font-size: 15px;
-  color: var(--ant-color-text-secondary);
+  color: var(--text-secondary);
 }
 
-.rolesSection {
+:where(.projectSettings) .rolesSection {
   padding-left: 16px;
   margin-bottom: 28px;
 }
 
-.rolesTitle {
+:where(.projectSettings) .rolesTitle {
   font-size: 16px;
   font-weight: 600;
-  color: var(--ant-color-text);
+  color: var(--text-primary);
   margin-bottom: 6px;
 }
 
-.rolesDescription {
+:where(.projectSettings) .rolesDescription {
   font-size: 13px;
-  color: var(--ant-color-text-secondary);
+  color: var(--text-secondary);
 }
 
-.dangerZone {
+:where(.projectSettings) .dangerZone {
   padding-left: 8px;
 
   .deleteButton {
-    background-color: var(--ant-color-error-bg) !important;
-    color: var(--ant-color-error) !important;
+    background-color: var(--surface-accent-red) !important;
+    color: var(--text-accent-red) !important;
     border: none !important;
     border-radius: 6px;
     font-weight: 500;
@@ -179,7 +88,7 @@
     padding: 12px 16px;
 
     &:hover {
-      background-color: var(--ant-color-error-bg-hover) !important;
+      background-color: var(--surface-accent-red-alt) !important;
     }
   }
 }

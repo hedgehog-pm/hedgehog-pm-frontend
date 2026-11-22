@@ -22,7 +22,7 @@ const ProjectModulesPage = () => {
   const module=ctx.data.modules.find(m=>m.id===editing)
   const url=pathFor(ctx.data.project.id)+'/modules'+(module?'/'+module.id:'')
   return (
-    <div className="pageWrapper">
+    <div className="pageWrapper projectScreen projectModules">
       <main className="mainContent">
         <div className="titleRow">
           <div className="titleColumn">

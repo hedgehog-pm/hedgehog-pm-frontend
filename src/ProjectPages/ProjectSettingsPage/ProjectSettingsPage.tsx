@@ -22,7 +22,7 @@ const ProjectSettingsPage = () => {
   const [deleting,remove]=useState(false);
 
   return (
-    <div className="pageWrapper">
+    <div className="pageWrapper projectScreen projectSettings">
       <main className="mainContent">
         <Form methods={state.methods} onSubmit={functions.handleSaveProject}>
           <div className="titleRow">

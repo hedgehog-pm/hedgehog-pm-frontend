@@ -19,7 +19,7 @@ const ProjectWikiPage = () => {
   const wiki=ctx.local.projectNotes?.[id]?.wiki??{}
   const value=wiki[page]??''
   return (
-    <div className="pageWrapper">
+    <div className="pageWrapper projectScreen projectWiki">
       <main className="mainContent">
         <div className="titleRow">
           <div className="titleColumn">

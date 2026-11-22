@@ -136,3 +136,11 @@
   color: var(--ant-color-error, rgba(203, 30, 71, 1));
   cursor: pointer;
 }
+
+.sider.ant-layout-sider { background:var(--background-primary); }
+.sider .title,.sider .groupLabel { color:var(--text-accent); }
+.sider .workspace { background:var(--surface-accent); }
+.sider .workspaceLabel,.sider .userRole { color:var(--text-secondary); }
+.sider .workspaceTitle,.sider .actionRow,.sider .userName,.sider .ant-menu-item { color:var(--text-primary); }
+.sider .ant-menu { background:transparent; }
+.sider .ant-menu-item-selected { color:var(--text-accent); background:var(--surface-accent); }
