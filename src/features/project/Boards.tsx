@@ -1,3 +1,4 @@
+import { useTrackerLabel } from '../workspaces/trackerLabel'
 import { useCallback,useState } from 'react'
 import { Input } from 'antd'
 import Button from '../../ui/atoms/button/Button'
@@ -29,7 +30,7 @@ export function Boards({visible}:{visible:number[]}){
 }
 type Action = { kind:'rename'|'delete'|'column'|'remove-column'; column?:Column }
 function BoardView({id,visible,changed}:{id:number;visible:number[];changed:()=>void}){
-  const {data,local,openTask,refresh}=useProject()
+  const {data,local,openTask,refresh}=useProject(), label=useTrackerLabel()
   const l=useText()
   const pid=data.project.id,url=pathFor(pid)+'/boards/'+id
   const loaded=useLoad(useCallback(s=>boardData(pid,id,s),[pid,id,data]))
@@ -46,7 +47,7 @@ function BoardView({id,visible,changed}:{id:number;visible:number[];changed:()=>
       {c.tasks.filter(t=>visible.includes(t.id)).map(task=><article className="taskCard" key={task.id} draggable onDragStart={e=>e.dataTransfer.setData('text/plain',String(task.id))}
         onDrop={e=>{e.preventDefault();e.stopPropagation();const source=data.tasks.find(t=>t.id===Number(e.dataTransfer.getData('text/plain')));if(source && source.id!==task.id)setMove({task:source,column:c,before:task.id})}}>
         <div className="taskKey">{task.key}</div><button className="taskLink taskTitle" onClick={()=>openTask(task.id)}>{task.title}</button>
-        <div className="taskMeta">{data.types.find(t=>t.id===task.task_type_id)?.name} · {data.priorities.find(p=>p.id===task.priority_id)?.name}</div>
+        <div className="taskMeta">{label(data.types.find(t=>t.id===task.task_type_id)?.name)} · {label(data.priorities.find(p=>p.id===task.priority_id)?.name)}</div>
         <div className="taskFooter">{local.members.find(m=>m.id===local.taskLinks[task.key]?.assignee)?.name ?? '—'} · {task.due_date??'—'}</div>
         <Button onClick={()=>setMove({task})}>{l('Переместить')}</Button></article>)}
       {data.tasks.some(task=>!c.tasks.some(t=>t.id===task.id)) && <label>{l('Добавить задачу')} <select className={styles.control} value="" onChange={e=>{
@@ -65,13 +66,13 @@ function BoardView({id,visible,changed}:{id:number;visible:number[];changed:()=>
     }}>
       {action.kind==='delete' || action.kind==='remove-column' ? <p>{action.column?.name??board.name}</p> : <label>{l('Название')}<Input name="name" required defaultValue={action.kind==='rename'?board.name:action.column?.name}/></label>}
       {action.kind==='column' && <><label>{l('Позиция')}<input name="position" type="number" min="0" defaultValue={action.column?.position??board.columns.length} required/></label>
-        <label>{l('Статусы')}<select required name="statuses" multiple defaultValue={action.column?.status_ids.map(String)??[]}>{data.statuses.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label></>}
+        <label>{l('Статусы')}<select required name="statuses" multiple defaultValue={action.column?.status_ids.map(String)??[]}>{data.statuses.map(s=><option key={s.id} value={s.id}>{label(s.name)}</option>)}</select></label></>}
     </ProjectDialog>}
     {move && <MoveTask task={move.task} columns={board.columns} target={move.column?.id} before={move.before} url={url} close={()=>setMove(undefined)} done={()=>{refresh();loaded.refresh()}}/>}
   </>
 }
 function MoveTask({task,columns,target,before,url,close,done}:{task:Task;columns:Column[];target?:number;before?:number;url:string;close:()=>void;done:()=>void}){
-  const {data}=useProject(),l=useText()
+  const {data}=useProject(),l=useText(),label=useTrackerLabel()
   const [column,setColumn]=useState(target??columns[0]?.id)
   const transitions=useLoad(useCallback(s=>taskTransitions(data.project.id,task.id,s),[data.project.id,task.id]))
   const col=columns.find(c=>c.id===column)
@@ -80,7 +81,7 @@ function MoveTask({task,columns,target,before,url,close,done}:{task:Task;columns
   return <ProjectDialog title={l('Переместить задачу')} subtitle={task.key+' · '+task.title} submit={l('Переместить')} close={close} onSave={async f=>{
     await save(url+'/tasks/'+task.id+'/move','POST',{column_id:column,before_task_id:column===target?before??null:null,transition_id:same?null:Number(f.get('transition'))});done()
   }}><label>{l('Колонка')}<select value={column} onChange={e=>setColumn(Number(e.target.value))}>{columns.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-    {!same&&<label>{l('Выберите переход')}<select required name="transition" key={column}><option value="">—</option>{options?.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
+    {!same&&<label>{l('Выберите переход')}<select required name="transition" key={column}><option value="">—</option>{options?.map(t=><option key={t.id} value={t.id}>{label(t.name)}</option>)}</select></label>}
     {transitions.error && <p>{transitions.error} <Button onClick={transitions.refresh}>{l('Повторить')}</Button></p>}
   </ProjectDialog>
 }

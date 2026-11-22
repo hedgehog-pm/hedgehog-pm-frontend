@@ -1,10 +1,11 @@
+import { useTrackerLabel } from './trackerLabel'
 import { useEffect, useState } from 'react'
 import Button from '../../ui/atoms/button/Button'
 import { changeTaskStatus, taskTransitions, type Transition } from './tracker'
 import { useText } from './SectionUI'
 
 export function TaskTransitions({ project, task, changed }: { project: number; task: number; changed: () => void }) {
-  const l = useText()
+  const l = useText(), label=useTrackerLabel()
   const [list, setList] = useState<Transition[]>([])
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -21,8 +22,8 @@ export function TaskTransitions({ project, task, changed }: { project: number; t
   return <label>{l('Изменить статус')}<select value="" disabled={busy} onChange={async e => {
     const transition = Number(e.target.value)
     setBusy(true)
-    try { await changeTaskStatus(project,task,transition); changed() }
+    try { await changeTaskStatus(project,task,transition); refresh(n=>n+1); changed() }
     catch { setError(true) }
     finally { setBusy(false) }
-  }}><option value="" disabled>{l('Выберите переход')}</option>{list.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+  }}><option value="" disabled>{l('Выберите переход')}</option>{list.map(t => <option key={t.id} value={t.id}>{label(t.name)}</option>)}</select></label>
 }

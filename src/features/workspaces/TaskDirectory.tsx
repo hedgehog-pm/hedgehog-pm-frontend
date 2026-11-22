@@ -1,3 +1,4 @@
+import { useTrackerLabel } from './trackerLabel'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { TaskTransitions } from './TaskTransitions'
@@ -13,7 +14,7 @@ type Props = { data: Snapshot; local: WorkspaceData; update: UpdateData; query: 
 const views = ['Назначены мне', 'Созданы мной', 'Наблюдаю', 'Все доступные'] as const
 
 function NewTask({ projects, local, close, created }: { projects: Project[]; local: WorkspaceData; close: () => void; created: (key: string, assignee: string) => void }) {
-  const l = useText()
+  const l = useText(), label=useTrackerLabel()
   const [chosen, setProject] = useState<number>()
   const project = chosen ?? projects[0]?.id ?? 0
   const [options, setOptions] = useState<Option[]>([])
@@ -42,7 +43,7 @@ function NewTask({ projects, local, close, created }: { projects: Project[]; loc
       <label>{l('Проект')}<select value={project} disabled={busy} onChange={e => setProject(Number(e.target.value))}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       <label>{l('Название')}<Input name="title" required pattern=".*\S.*" autoFocus /></label>
       <label>{l('Описание')}<Input.TextArea name="description" /></label>
-      <label>{l('Тип задачи')}<select name="type" required>{options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+      <label>{l('Тип задачи')}<select name="type" required>{options.map(o => <option key={o.id} value={o.id}>{label(o.name)}</option>)}</select></label>
       <label>{l('Исполнитель')}<select name="assignee" defaultValue={selfId}>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       <label>{l('Срок')}<input type="date" name="due" /></label>
       {error && <p role="alert">{l(error)} {!options.length && <Button onClick={() => setRetry(n => n+1)}>{l('Повторить')}</Button>}</p>}
@@ -53,7 +54,7 @@ function NewTask({ projects, local, close, created }: { projects: Project[]; loc
 }
 
 export function TaskDirectory({ data, local, update, query, reload }: Props) {
-  const l = useText()
+  const l = useText(), label=useTrackerLabel()
   const [view, setView] = useState<number>(0)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
@@ -91,20 +92,20 @@ export function TaskDirectory({ data, local, update, query, reload }: Props) {
   return <><Heading title={l('Мои задачи')} subtitle={l('Задачи, назначенные вам в доступных проектах')} action={l('Создать задачу')} onAction={() => create(true)} />
     <div className={styles.tabs}>{views.map((label, i) => <button key={label} aria-pressed={i === view} onClick={() => { setPage(1); setView(i) }}>{l(label)}</button>)}</div>
     <div className={styles.tools}><Input allowClear placeholder={l('Поиск задач')} aria-label={l('Поиск задач')} value={search} onChange={e => setSearch(e.target.value)} />
-      <select aria-label={l('Все статусы')} value={status} onChange={e => setStatus(e.target.value)}><option value="">{l('Все статусы')}</option>{[...new Set(rows.map(r => r.statusName))].map(s => <option key={s}>{s}</option>)}</select>
+      <select aria-label={l('Все статусы')} value={status} onChange={e => setStatus(e.target.value)}><option value="">{l('Все статусы')}</option>{[...new Set(rows.map(r => r.statusName))].map(s => <option key={s} value={s}>{label(s)}</option>)}</select>
       <select aria-label={l('Исполнитель')} value={person} onChange={e => setPerson(e.target.value)}><option value="">{l('Исполнитель')}</option>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
     </div>
     {(data.failed || priorityError) && <p role="alert">{l('Ошибка загрузки данных')} <Button onClick={reload}>{l('Повторить')}</Button></p>}
     <DataTable headers={['Ключ','Задача','Статус','Приоритет','Исполнитель','Срок'].map(l)} empty={!visible.length ? l(data.summaries || data.failed ? 'Нет подходящих задач' : 'Загрузка…') : undefined}>
       {pageRows.map(r => <tr key={r.task.key}><td>{r.task.key}</td><td><button onClick={() => select(r.task.key)}>{r.task.title}</button></td>
-        <td><span className={styles.badge}>{r.statusName}</span></td><td>{r.priority}</td><td>{local.members.find(m => m.id === r.link.assignee)?.name ?? '—'}</td><td>{r.task.due_date ?? '—'}</td></tr>)}
+        <td><span className={styles.badge}>{label(r.statusName)}</span></td><td>{label(r.priority)}</td><td>{local.members.find(m => m.id === r.link.assignee)?.name ?? '—'}</td><td>{r.task.due_date ?? '—'}</td></tr>)}
     </DataTable><small>{l('Показано задач')} · {pageRows.length} / {visible.length}</small>
     {visible.length > 5 && <Pagination current={currentPage} total={visible.length} pageSize={5} showSizeChanger={false} onChange={setPage} />}
     {creating && <NewTask projects={data.list ?? []} local={local} close={() => create(false)} created={(key, assignee) => {
       patch(key, { created: true, assignee }); create(false); setView(1); setStatus(''); setPerson(''); setSearch(''); reload()
     }} />}
     <Drawer open={!!row} title={row?.task.key} onClose={() => select('')}>{row && <div className={styles.form}>
-      <h2>{row.task.title}</h2><p>{row.task.description}</p><p>{row.project.name} · {row.statusName}</p>
+      <h2>{row.task.title}</h2><p>{row.task.description}</p><p>{row.project.name} · {label(row.statusName)}</p>
       <label>{l('Исполнитель')}<select value={row.link.assignee ?? ''} onChange={e => patch(selected,{ assignee: e.target.value })}><option value="">—</option>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       <Link to={'/workspaces/'+workspaceId+'/projects/'+row.project.id+'/task/'+row.task.id}>{l('Открыть полную страницу')}</Link>
       <TaskTransitions key={selected} project={row.project.id} task={row.task.id} changed={reload} />
