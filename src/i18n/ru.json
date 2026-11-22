@@ -53,5 +53,7 @@
   "status": "Статус",
   "priority": "Приоритет",
   "executor": "Исполнитель",
-  "deadline": "Срок"
+  "deadline": "Срок",
+  "projectTasks": "Задачи проекта",
+  "descriptionTasksPage": "Все задачи и их текущие состояния"
 }

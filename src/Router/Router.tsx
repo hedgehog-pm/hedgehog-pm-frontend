@@ -7,6 +7,7 @@ import ProjectMembersPage from "../ProjectPages/ProjectMembersPage/ProjectMember
 import ProjectWikiPage from "../ProjectPages/ProjectWikiPage/ProjectWikiPage";
 import ProjectModulesPage from "../ProjectPages/ProjectModulesPage/ProjectModulesPage";
 import ProjectDetailPage from "../ProjectPages/ProjectDetailPage/ProjectDetailPage";
+import ProjectTasksPage from "../ProjectPages/ProjectTasksPage/ProjectTasksPage";
 const { Content } = Layout;
 
 interface RouterProps {
@@ -24,7 +25,7 @@ const Router: React.FC<RouterProps> = ({ onToggleTheme, isDark }) => {
             <Route path="/project_settings" element={<ProjectSettingsPage />} />
             <Route path="/members" element={<ProjectMembersPage />} />
             <Route path="/wiki" element={<ProjectWikiPage />} />
-            <Route path="/list" element={<ProjectSettingsPage />} />
+            <Route path="/list" element={<ProjectTasksPage />} />
             <Route path="/modules" element={<ProjectModulesPage />} />
             <Route path="/overview" element={<ProjectDetailPage />} />
             <Route path="/board" element={<ProjectSettingsPage />} />

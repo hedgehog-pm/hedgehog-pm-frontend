@@ -53,5 +53,7 @@
   "status": "Status",
   "priority": "Priority",
   "executor": "Executor",
-  "deadline": "Deadline"
+  "deadline": "Deadline",
+  "projectTasks": "Project tasks",
+  "descriptionTasksPage": "All tasks and their current states"
 }
