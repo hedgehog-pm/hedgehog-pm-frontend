@@ -1,4 +1,3 @@
-import React from 'react';
 import { Tooltip as CuiTooltip, type TooltipProps } from 'antd';
 import clsx from 'clsx';
 

@@ -1,4 +1,4 @@
-import React, { type HTMLAttributes, type ReactNode } from 'react';
+import { type HTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
 
 import classes from './Title.module.scss';

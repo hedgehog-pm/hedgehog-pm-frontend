@@ -1,4 +1,4 @@
-import React, { type HtmlHTMLAttributes, useRef, useState } from 'react';
+import { type HtmlHTMLAttributes, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 

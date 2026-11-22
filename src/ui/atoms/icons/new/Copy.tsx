@@ -1,8 +1,7 @@
-import React from 'react';
 
 import type { IconProps } from '../types/iconProps';
 
-export default function CopyIcon(props: IconProps) {
+export default function CopyIcon(_props: IconProps) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path

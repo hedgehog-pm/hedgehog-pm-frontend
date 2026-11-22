@@ -1,4 +1,4 @@
-import React, { type ReactNode, useCallback, useRef } from 'react';
+import { type ReactNode, useCallback, useRef } from 'react';
 import CuiSelect, {
   type ActionMeta, components, type MultiValue, type Props, type SelectInstance, type SingleValue,
 } from 'react-select';
