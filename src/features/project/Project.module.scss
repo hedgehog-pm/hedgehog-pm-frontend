@@ -7,9 +7,42 @@
 .tabs { margin: 20px 0; }
 .tabs a { padding: 8px 12px; border-radius: 5px; background: var(--surface-secondary); color: var(--text-primary); }
 .tabs a[aria-current=page] { background: var(--background-primary); color: var(--text-accent); }
-.panel, .column { padding: 20px; background: var(--background-primary); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
-.board { display: flex; gap: 16px; overflow-x: auto; align-items: flex-start; padding-bottom: 12px; }
-.column { flex: 1 0 225px; background: var(--surface-secondary); }
+.panel { padding: 20px; background: var(--background-primary); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
+
+
 .card { width: 100%; display: grid; gap: 8px; text-align: start; margin: 12px 0; padding: 16px; border: 0; border-radius: 8px; background: var(--background-primary); color: var(--text-primary); cursor: pointer; }
 .detail { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media(max-width:720px) { .pair,.summary { grid-template-columns: 1fr; } }
+
+.dialog :global(.ant-modal-container), .drawer :global(.ant-drawer-section), .workspaceDrawer :global(.ant-drawer-section) {
+  color:var(--text-primary); background:var(--background-primary); border-radius:12px;
+}
+.dialog :global(.ant-modal-container) { padding:clamp(20px,4vw,40px); }
+.dialog :global(.ant-modal-header) { background:transparent; margin-bottom:20px; padding-inline-end:28px; }
+.dialog :global(.ant-modal-title),.preview h2 { color:var(--text-primary); font-size:clamp(24px,3vw,32px); font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+.dialog :global(.ant-modal-close) { color:var(--text-secondary); }
+.dialog .form { gap:24px; }
+.dialog .form fieldset { margin:0; gap:20px; }
+.dialog label,.pair label,.stack label { min-width:0; display:grid; gap:8px; font-size:14px; }
+.form input,.form select,.form textarea,.pair select { min-width:0; width:100%; }
+.form textarea { min-height:88px; resize:vertical; }
+.form > button { justify-self:start; }
+.drawer :global(.ant-drawer-header) { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; padding:0; }
+.drawer :global(.ant-drawer-body),.workspaceDrawer :global(.ant-drawer-body) { padding:clamp(20px,4vw,40px); }
+.preview { display:flex; flex-direction:column; align-items:flex-start; gap:24px; color:var(--text-primary); text-align:start; }
+.preview h2,.preview p { margin:0; }
+.preview .pair { align-self:stretch; }
+.pair select { color:var(--text-primary); background:var(--surface-secondary); border:0; border-radius:5px; min-height:40px; padding:8px 12px; }
+.subtitle { color:var(--text-secondary); font-size:14px; margin:0 0 24px; }
+.meta { font-size:14px; color:var(--text-secondary); }
+.detail { line-height:1.55; }
+.badge,.primaryLink { border-radius:5px; background:var(--surface-accent); color:var(--text-accent); padding:4px 10px; }
+.primaryLink { padding:10px 16px; font-weight:600; }
+.stack small { display:block; color:var(--text-secondary); margin-bottom:4px; }
+.stack > button,.stack > a { justify-self:start; }
+
+.dialog .form :global(.ant-input),.dialog .form :global(.ant-input):focus { background:var(--surface-secondary); color:var(--text-primary); }
+.dialog .form :global(.ant-input)::placeholder { color:var(--text-secondary); }
+
+.dialog :global(.ant-modal-mask),.drawer :global(.ant-drawer-mask) { background:rgb(0 0 0 / 20%); }
+:global([data-theme='dark']) .dialog :global(.ant-modal-mask),:global([data-theme='dark']) .drawer :global(.ant-drawer-mask) { background:rgb(0 0 0 / 40%); }

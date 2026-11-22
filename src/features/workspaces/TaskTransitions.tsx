@@ -4,7 +4,7 @@ import Button from '../../ui/atoms/button/Button'
 import { changeTaskStatus, taskTransitions, type Transition } from './tracker'
 import { useText } from './SectionUI'
 
-export function TaskTransitions({ project, task, changed }: { project: number; task: number; changed: () => void }) {
+export function TaskTransitions({ project, task, changed, current }: { project: number; task: number; changed: () => void; current?:string }) {
   const l = useText(), label=useTrackerLabel()
   const [list, setList] = useState<Transition[]>([])
   const [error, setError] = useState(false)
@@ -18,12 +18,12 @@ export function TaskTransitions({ project, task, changed }: { project: number; t
     return () => ctrl.abort()
   }, [project,task,revision])
   if (error) return <p role="alert">{l('Не удалось обновить переходы')} <Button onClick={() => refresh(n => n+1)}>{l('Повторить')}</Button></p>
-  if (!list.length) return null
-  return <label>{l('Изменить статус')}<select value="" disabled={busy} onChange={async e => {
+  if (!list.length && !current) return null
+  return <label>{l(current?'Статус':'Изменить статус')}<select value="" disabled={busy || !list.length} onChange={async e => {
     const transition = Number(e.target.value)
     setBusy(true)
     try { await changeTaskStatus(project,task,transition); refresh(n=>n+1); changed() }
     catch { setError(true) }
     finally { setBusy(false) }
-  }}><option value="" disabled>{l('Выберите переход')}</option>{list.map(t => <option key={t.id} value={t.id}>{label(t.name)}</option>)}</select></label>
+  }}><option value="" disabled>{current ?? l('Выберите переход')}</option>{list.map(t => <option key={t.id} value={t.id}>{label(t.name)}</option>)}</select></label>
 }

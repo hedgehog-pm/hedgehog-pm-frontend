@@ -4,14 +4,14 @@ import Button from '../../ui/atoms/button/Button'
 import { useText } from '../workspaces/SectionUI'
 import styles from './Project.module.scss'
 
-type Props = { title:string; subtitle?:string; submit:string; danger?:boolean; close:()=>void; onSave:(fields:FormData)=>Promise<void>; children:ReactNode }
-export function ProjectDialog({ title,subtitle,submit,danger,close,onSave,children }:Props) {
+type Props = { title:string; subtitle?:string; submit:string; danger?:boolean; width?:number; close:()=>void; onSave:(fields:FormData)=>Promise<void>; children:ReactNode }
+export function ProjectDialog({ title,subtitle,submit,danger,width=760,close,onSave,children }:Props) {
   const l = useText()
   const lock = useRef(false)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
-  return <Modal open centered title={title} width={760} footer={null} closable={!busy} keyboard={!busy} maskClosable={!busy} onCancel={close}>
-    {subtitle && <p>{subtitle}</p>}
+  return <Modal open centered title={title} width={width} rootClassName={styles.dialog} footer={null} closable={!busy} keyboard={!busy} maskClosable={!busy} onCancel={close}>
+    {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
     <form className={styles.form} onSubmit={async e=>{
       e.preventDefault()
       if (lock.current) return

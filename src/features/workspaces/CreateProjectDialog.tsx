@@ -1,3 +1,4 @@
+import styles from '../project/Project.module.scss'
 import { useRef, useState, type FormEvent } from 'react'
 import { Modal } from 'antd'
 import { useTranslation } from 'react-i18next'
@@ -32,9 +33,9 @@ export function CreateProjectDialog({ space, close, created }: { space:string; c
       setBusy(false)
     }
   }
-  return <Modal open centered width={760} title={t('ws.create')} footer={null} onCancel={close} closable={!busy} keyboard={!busy} maskClosable={!busy}>
-    <form onSubmit={submit} style={{ display: 'grid', gap: 16 }}>
-      <p>{space}</p>
+  return <Modal open centered rootClassName={styles.dialog} width={760} title={t('ws.create')} footer={null} onCancel={close} closable={!busy} keyboard={!busy} maskClosable={!busy}>
+    <form onSubmit={submit} className={styles.form}>
+      <p className={styles.subtitle}>{space}</p>
       <FormField label={t('name')} name="name" autoFocus required disabled={busy} />
       <FormField label={t('ws.key')} name="key" placeholder="WEB" required disabled={busy} />
       <FormField label={t('description')} name="description" disabled={busy} />

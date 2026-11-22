@@ -11,7 +11,7 @@ type Props = { data:ProjectData; task?:Task; local:WorkspaceData; update:UpdateD
 export function TaskEditor({ data,task,local,update,close,saved }:Props) {
   const l=useText(), label=useTrackerLabel()
   const options=(items:{ id:number; name:string }[], catalog=false)=>items.map(o=><option key={o.id} value={o.id}>{catalog?label(o.name):o.name}</option>)
-  return <ProjectDialog title={l(task?'Редактировать задачу':'Новая задача')} subtitle={data.project.name} submit={l(task?'Сохранить':'Создать задачу')} close={close} onSave={async fields=>{
+  return <ProjectDialog width={920} title={l(task?'Редактировать задачу':'Новая задача')} subtitle={data.project.name} submit={l(task?'Сохранить':'Создать задачу')} close={close} onSave={async fields=>{
     const estimate=String(fields.get('estimate')??'')
     const values={ title:requiredText(fields,'title',l('Введите название')),description:String(fields.get('description')??''),
       module_id:Number(fields.get('module')) || null,priority_id:Number(fields.get('priority')),due_date:String(fields.get('due')) || null,

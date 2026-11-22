@@ -1,3 +1,4 @@
+import projectStyles from '../project/Project.module.scss'
 import { useTrackerLabel } from './trackerLabel'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -28,8 +29,8 @@ function NewTask({ projects, local, close, created }: { projects: Project[]; loc
       .catch(() => { if (!ctrl.signal.aborted) setError('Ошибка загрузки данных') })
     return () => ctrl.abort()
   }, [project, retry])
-  return <Modal open title={l('Создать задачу')} footer={null} onCancel={busy ? undefined : close} closable={!busy} maskClosable={!busy}>
-    <form className={styles.form} onSubmit={async e => {
+  return <Modal open centered width={920} rootClassName={projectStyles.dialog} title={l('Создать задачу')} footer={null} onCancel={busy ? undefined : close} closable={!busy} maskClosable={!busy}>
+    <form className={projectStyles.form} onSubmit={async e => {
       e.preventDefault()
       const form = new FormData(e.currentTarget)
       const title = String(form.get('title')).trim()
@@ -104,7 +105,7 @@ export function TaskDirectory({ data, local, update, query, reload }: Props) {
     {creating && <NewTask projects={data.list ?? []} local={local} close={() => create(false)} created={(key, assignee) => {
       patch(key, { created: true, assignee }); create(false); setView(1); setStatus(''); setPerson(''); setSearch(''); reload()
     }} />}
-    <Drawer open={!!row} title={row?.task.key} onClose={() => select('')}>{row && <div className={styles.form}>
+    <Drawer rootClassName={projectStyles.workspaceDrawer} width="min(920px,100vw)" open={!!row} title={row?.task.key} onClose={() => select('')}>{row && <div className={styles.form}>
       <h2>{row.task.title}</h2><p>{row.task.description}</p><p>{row.project.name} · {label(row.statusName)}</p>
       <label>{l('Исполнитель')}<select value={row.link.assignee ?? ''} onChange={e => patch(selected,{ assignee: e.target.value })}><option value="">—</option>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       <Link to={'/workspaces/'+workspaceId+'/projects/'+row.project.id+'/task/'+row.task.id}>{l('Открыть полную страницу')}</Link>
