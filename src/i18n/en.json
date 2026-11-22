@@ -55,5 +55,10 @@
   "executor": "Executor",
   "deadline": "Deadline",
   "projectTasks": "Project tasks",
-  "descriptionTasksPage": "All tasks and their current states"
+  "descriptionTasksPage": "All tasks and their current states",
+  "date": "Date",
+  "comment": "Comment",
+  "recordTime": "Record time",
+  "timeTracking": "Time tracking",
+  "descriptionTimeTracking": "Team effort by project tasks"
 }

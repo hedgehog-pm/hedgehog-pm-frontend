@@ -55,5 +55,10 @@
   "executor": "Исполнитель",
   "deadline": "Срок",
   "projectTasks": "Задачи проекта",
-  "descriptionTasksPage": "Все задачи и их текущие состояния"
+  "descriptionTasksPage": "Все задачи и их текущие состояния",
+  "date": "Дата",
+  "comment": "Комментарий",
+  "recordTime": "Записать время",
+  "timeTracking": "Учёт времени",
+  "descriptionTimeTracking": "Трудозатраты команды по задачам проекта"
 }
