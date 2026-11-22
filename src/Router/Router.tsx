@@ -9,6 +9,7 @@ import ProjectModulesPage from "../ProjectPages/ProjectModulesPage/ProjectModule
 import ProjectDetailPage from "../ProjectPages/ProjectDetailPage/ProjectDetailPage";
 import ProjectTasksPage from "../ProjectPages/ProjectTasksPage/ProjectTasksPage";
 import ProjectTimePage from "../ProjectPages/ProjectTimePage/ProjectTimePage";
+import ProjectTaskBoardPage from "../ProjectPages/ProjectTaskBoardPage/ProjectTaskBoardPage";
 const { Content } = Layout;
 
 interface RouterProps {
@@ -29,7 +30,7 @@ const Router: React.FC<RouterProps> = ({ onToggleTheme, isDark }) => {
             <Route path="/list" element={<ProjectTasksPage />} />
             <Route path="/modules" element={<ProjectModulesPage />} />
             <Route path="/overview" element={<ProjectDetailPage />} />
-            <Route path="/board" element={<ProjectSettingsPage />} />
+            <Route path="/board" element={<ProjectTaskBoardPage />} />
             <Route path="/time" element={<ProjectTimePage />} />
           </Routes>
         </Content>

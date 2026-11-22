@@ -60,5 +60,7 @@
   "comment": "Comment",
   "recordTime": "Record time",
   "timeTracking": "Time tracking",
-  "descriptionTimeTracking": "Team effort by project tasks"
+  "descriptionTimeTracking": "Team effort by project tasks",
+  "taskBoard": "Task board",
+  "add": "Add"
 }

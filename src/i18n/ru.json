@@ -60,5 +60,7 @@
   "comment": "Комментарий",
   "recordTime": "Записать время",
   "timeTracking": "Учёт времени",
-  "descriptionTimeTracking": "Трудозатраты команды по задачам проекта"
+  "descriptionTimeTracking": "Трудозатраты команды по задачам проекта",
+  "taskBoard": "Доска задач",
+  "add": "Добавить"
 }
