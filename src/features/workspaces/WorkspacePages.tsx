@@ -15,7 +15,9 @@ import styles from './WorkspaceOverview.module.scss'
 import { TaskDirectory } from './TaskDirectory'
 import { useWorkspaceData } from './workspaceData'
 
-const sections: Record<string, string> = { overview: 'ws.title', projects: 'projects', 'my-tasks': 'myTasks' }
+import { People, Teams } from './PeopleDirectory'
+
+const sections: Record<string, string> = { overview: 'ws.title', projects: 'projects', 'my-tasks': 'myTasks', teams: 'teams', members: 'members', roles: 'rolesAndAccess', invitations: 'invitations' }
 
 export const WorkspacePages = observer(function WorkspacePages({ space }: { space: Workspace }) {
   const section = useParams()['*'] || 'overview'
@@ -35,6 +37,7 @@ export const WorkspacePages = observer(function WorkspacePages({ space }: { spac
   const selected = data.list?.find(p => p.id === selectedId)
   const summary = data.summaries?.find(s => s.project.id === selectedId)
   const open = (id: number) => navigate(base + '/projects?project=' + id)
+  const directory = { local, update, projects: data.list ?? [], query, base }
   if (!(section in sections)) return <Navigate to={base} replace />
   return <Layout className={styles.shell}>
     <SideMenu isDark={themeStore.isDarkMode} onToggleTheme={themeStore.onToggleTheme}
@@ -46,6 +49,8 @@ export const WorkspacePages = observer(function WorkspacePages({ space }: { spac
       <section className={styles.body}>
         {section === 'overview' && <WorkspaceOverview name={space.name} query={query} data={data} create={() => setCreating(true)}
           reload={reload} open={open} directory={() => navigate(base + '/projects')} />}
+        {section === 'teams' && <Teams {...directory} />}
+        {['members','roles','invitations'].includes(section) && <People key={section} {...directory} section={section} />}
         {section === 'my-tasks' && <TaskDirectory local={local} update={update} data={data} query={query} reload={reload} />}
         {section === 'projects' && <ProjectDirectory data={data} query={query} open={open} create={() => setCreating(true)} reload={reload} />}
       </section>
