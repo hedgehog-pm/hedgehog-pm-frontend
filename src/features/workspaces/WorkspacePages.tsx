@@ -19,9 +19,11 @@ import { People, Teams } from './PeopleDirectory'
 
 import { FeedbackPages } from './FeedbackPages'
 
-const sections: Record<string, string> = { overview: 'ws.title', projects: 'projects', 'my-tasks': 'myTasks', teams: 'teams', members: 'members', roles: 'rolesAndAccess', invitations: 'invitations', requests: 'requestsAndSuggestions', proposals: 'requestsAndSuggestions' }
+import { WorkspaceSettings, type WorkspaceActions } from './WorkspaceSettings'
 
-export const WorkspacePages = observer(function WorkspacePages({ space }: { space: Workspace }) {
+const sections: Record<string, string> = { overview: 'ws.title', projects: 'projects', 'my-tasks': 'myTasks', teams: 'teams', members: 'members', roles: 'rolesAndAccess', invitations: 'invitations', requests: 'requestsAndSuggestions', proposals: 'requestsAndSuggestions', settings: 'settings' }
+
+export const WorkspacePages = observer(function WorkspacePages({ space, save, remove }: WorkspaceActions & { space: Workspace }) {
   const section = useParams()['*'] || 'overview'
   const base = '/workspaces/' + space.id
   const [local, update] = useWorkspaceData(space.id)
@@ -52,6 +54,7 @@ export const WorkspacePages = observer(function WorkspacePages({ space }: { spac
         {section === 'overview' && <WorkspaceOverview name={space.name} query={query} data={data} create={() => setCreating(true)}
           reload={reload} open={open} directory={() => navigate(base + '/projects')} />}
         {['requests','proposals'].includes(section) && <FeedbackPages key={section} {...directory} section={section} />}
+        {section === 'settings' && <WorkspaceSettings space={space} save={save} remove={remove} />}
         {section === 'teams' && <Teams {...directory} />}
         {['members','roles','invitations'].includes(section) && <People key={section} {...directory} section={section} />}
         {section === 'my-tasks' && <TaskDirectory local={local} update={update} data={data} query={query} reload={reload} />}
