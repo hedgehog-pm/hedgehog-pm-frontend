@@ -173,5 +173,11 @@
   "Выполнено": "Completed",
   "Исполнители": "Assignees",
   "Трудозатраты": "Time spent",
-  "Роли": "Roles"
+  "Роли": "Roles",
+  "Перетащить задачу": "Drag task",
+  "Настройки доски": "Board settings",
+  "Пробел — взять или положить, стрелки — выбрать позицию, Escape — отменить.": "Press Space to pick up or drop, arrow keys to choose a position, and Escape to cancel.",
+  "В конец колонки": "End of column",
+  "Нет доступного перехода в эту колонку": "No workflow transition to this column is available",
+  "Все статусы проекта уже распределены. Каждой колонке нужен хотя бы один отдельный статус. Чтобы добавить колонку, освободите статус в другой колонке или расширьте рабочий процесс проекта.": "All project statuses are assigned. Each column needs a separate status. Release a status from another column or extend the project workflow to add a column."
 }

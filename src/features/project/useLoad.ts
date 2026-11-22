@@ -13,5 +13,5 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>) {
     })
     return () => controller.abort()
   },[load,revision])
-  return { ...state, refresh:() => setRevision(n=>n+1) }
+  return { ...state, replace:(value:T)=>setState({value,pending:false}), refresh:() => setRevision(n=>n+1) }
 }

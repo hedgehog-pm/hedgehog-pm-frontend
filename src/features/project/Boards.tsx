@@ -1,6 +1,6 @@
 import { useTrackerLabel } from '../workspaces/trackerLabel'
-import { useCallback,useState } from 'react'
-import { Input } from 'antd'
+import { useCallback,useEffect,useRef,useState, type ReactNode } from 'react'
+import { Dropdown, Input } from 'antd'
 import Button from '../../ui/atoms/button/Button'
 import { pages,taskTransitions,type Option,type Task } from '../workspaces/tracker'
 import { useText } from '../workspaces/SectionUI'
@@ -8,6 +8,9 @@ import { useProject } from './context'
 import { boardData,pathFor,save,type Column } from './api'
 import { useLoad } from './useLoad'
 import { ProjectDialog,requiredText } from './ProjectDialog'
+import { BoardCanvas, type Destination } from './BoardCanvas'
+import { placeTask } from './boardOrder'
+import layout from './Board.module.scss'
 import styles from './Project.module.scss'
 
 export function Boards({visible}:{visible:number[]}){
@@ -18,45 +21,79 @@ export function Boards({visible}:{visible:number[]}){
   const [chosen,choose]=useState(0)
   const [newBoard,create]=useState(false)
   const id=list.value?.find(b=>b.id===chosen)?.id ?? list.value?.[0]?.id
-  return <><div className={styles.actions}><select aria-label={l('Доска')} className={styles.control} value={id??''} onChange={e=>choose(Number(e.target.value))}>
+  const picker=<><select aria-label={l('Доска')} className={styles.control} value={id??''} onChange={e=>choose(Number(e.target.value))}>
     {list.value?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select>
-    <Button onClick={()=>create(true)}>{l('Создать доску')}</Button></div>
+    <Button onClick={()=>create(true)}>{l('Создать доску')}</Button></>
+  return <>{!id && <div className={layout.toolbar}>{picker}</div>}
     {list.error && <p role="alert">{list.error} <Button onClick={list.refresh}>{l('Повторить')}</Button></p>}
-    {id ? <BoardView key={id} id={id} visible={visible} changed={list.refresh}/> : <p>{l(list.pending?'Загрузка…':'Досок пока нет')}</p>}
+    {id ? <BoardView picker={picker} key={id} id={id} visible={visible} changed={list.refresh}/> : <p>{l(list.pending?'Загрузка…':'Досок пока нет')}</p>}
     {newBoard && <ProjectDialog title={l('Создать доску')} submit={l('Создать')} close={()=>create(false)} onSave={async f=>{
       const board=await save<Option>(url,'POST',{name:requiredText(f,'name',l('Введите название'))});choose(board.id);list.refresh()
     }}><label>{l('Название')}<Input name="name" autoFocus required/></label></ProjectDialog>}
   </>
 }
 type Action = { kind:'rename'|'delete'|'column'|'remove-column'; column?:Column }
-function BoardView({id,visible,changed}:{id:number;visible:number[];changed:()=>void}){
-  const {data,local,openTask,refresh}=useProject(), label=useTrackerLabel()
+function BoardView({id,visible,changed,picker}:{picker:ReactNode;id:number;visible:number[];changed:()=>void}){
+  const {data,refresh}=useProject(), label=useTrackerLabel()
   const l=useText()
   const pid=data.project.id,url=pathFor(pid)+'/boards/'+id
   const loaded=useLoad(useCallback(s=>boardData(pid,id,s),[pid,id,data]))
   const board=loaded.value
   const [action,setAction]=useState<Action>()
   const [move,setMove]=useState<{task:Task;column?:Column;before?:number}>()
+  const [adding,setAdding]=useState<Column>()
+  const [busy,setBusy]=useState(false)
+  const [notice,setNotice]=useState('')
+  const lock=useRef(false)
+  const life=useRef<AbortController | undefined>(undefined)
+  useEffect(()=>{const ctrl=new AbortController();life.current=ctrl;return ()=>ctrl.abort()},[])
+  async function drop(task:Task,dest:Destination) {
+    if (!board || lock.current || loaded.pending) return
+    const next=placeTask(board.columns,task,dest)
+    if(next===board.columns) return
+    const column=board.columns.find(c=>c.id===dest.column)!
+    const signal=life.current!.signal
+    lock.current=true;setBusy(true);setNotice('')
+    try {
+      let transition:number|null=null
+      if(!column.status_ids.includes(task.status_id)) {
+        const available=await taskTransitions(pid,task.id,signal)
+        const choices=available.items.filter(t=>column.status_ids.includes(t.to.id))
+        if(!choices.length) throw new Error(l('Нет доступного перехода в эту колонку'))
+        if(choices.length>1) { setMove({task,column,before:dest.before});return }
+        transition=choices[0].id
+      }
+      if(signal.aborted) return
+      loaded.replace({...board,columns:next})
+      await save(url+'/tasks/'+task.id+'/move','POST',{column_id:column.id,before_task_id:dest.before??null,transition_id:transition})
+      if(!signal.aborted){setNotice(task.key+' · '+column.name);refresh();loaded.refresh()}
+    } catch(error) {
+      if(!signal.aborted){loaded.replace(board);setNotice(error instanceof Error?error.message:String(error));loaded.refresh()}
+    } finally {lock.current=false;if(!signal.aborted)setBusy(false)}
+  }
   const labels={rename:'Переименовать доску',delete:'Удалить доску',column:'Колонка','remove-column':'Удалить колонку'}
   if (!board) return <p>{loaded.error || l('Загрузка…')} {loaded.error && <Button onClick={loaded.refresh}>{l('Повторить')}</Button>}</p>
-  return <><div className={styles.actions}><Button onClick={()=>setAction({kind:'column'})}>{l('Добавить колонку')}</Button>
-    <Button onClick={()=>setAction({kind:'rename'})}>{l(labels.rename)}</Button><Button onClick={()=>setAction({kind:'delete'})}>{l(labels.delete)}</Button></div>
-    <div className={styles.board}>{board.columns.map(c=><section className={styles.column} key={c.id} onDragOver={e=>e.preventDefault()} onDrop={e=>{
-      e.preventDefault();const task=data.tasks.find(t=>t.id===Number(e.dataTransfer.getData('text/plain')));if(task)setMove({task,column:c})
-    }}><div className="columnHeader"><strong>{c.name}</strong><span>{c.tasks.filter(t=>visible.includes(t.id)).length}</span></div>
-      {c.tasks.filter(t=>visible.includes(t.id)).map(task=><article className="taskCard" key={task.id} draggable onDragStart={e=>e.dataTransfer.setData('text/plain',String(task.id))}
-        onDrop={e=>{e.preventDefault();e.stopPropagation();const source=data.tasks.find(t=>t.id===Number(e.dataTransfer.getData('text/plain')));if(source && source.id!==task.id)setMove({task:source,column:c,before:task.id})}}>
-        <div className="taskKey">{task.key}</div><button className="taskLink taskTitle" onClick={()=>openTask(task.id)}>{task.title}</button>
-        <div className="taskMeta">{label(data.types.find(t=>t.id===task.task_type_id)?.name)} · {label(data.priorities.find(p=>p.id===task.priority_id)?.name)}</div>
-        <div className="taskFooter">{local.members.find(m=>m.id===local.taskLinks[task.key]?.assignee)?.name ?? '—'} · {task.due_date??'—'}</div>
-        <Button onClick={()=>setMove({task})}>{l('Переместить')}</Button></article>)}
-      {data.tasks.some(task=>!c.tasks.some(t=>t.id===task.id)) && <label>{l('Добавить задачу')} <select className={styles.control} value="" onChange={e=>{
-        const task=data.tasks.find(t=>t.id===Number(e.target.value));if(task)setMove({task,column:c})
-      }}><option value="">—</option>{data.tasks.filter(task=>!c.tasks.some(t=>t.id===task.id)).map(t=><option key={t.id} value={t.id}>{t.key} · {t.title}</option>)}</select></label>}
-      <Button onClick={()=>setAction({kind:'column',column:c})}>{l('Настроить колонку')}</Button>
-      <Button onClick={()=>setAction({kind:'remove-column',column:c})}>{l('Удалить колонку')}</Button>
-    </section>)}</div>
-    {action && <ProjectDialog title={l(labels[action.kind])} submit={l(action.kind.includes('delete')||action.kind==='remove-column'?'Удалить':'Сохранить')} close={()=>setAction(undefined)} onSave={async f=>{
+  const available=data.statuses.filter(s=>!board.columns.some(c=>c.id!==action?.column?.id && c.status_ids.includes(s.id)))
+  const canAdd=data.statuses.some(s=>!board.columns.some(c=>c.status_ids.includes(s.id)))
+  return <><div className={layout.toolbar}>{picker}
+    <Dropdown trigger={['click']} menu={{items:[
+      {key:'column',label:l('Добавить колонку'),onClick:()=>setAction({kind:'column'})},
+      {key:'rename',label:l(labels.rename),onClick:()=>setAction({kind:'rename'})},
+      {key:'delete',label:l(labels.delete),danger:true,onClick:()=>setAction({kind:'delete'})},
+    ]}}><Button>{l('Настройки доски')} ⋯</Button></Dropdown></div>
+    {notice && <p role="status" className={layout.notice}>{notice}</p>}
+    <BoardCanvas columns={board.columns} visible={visible} busy={busy || loaded.pending} move={drop}
+      configure={column=>setAction({kind:'column',column})} remove={column=>setAction({kind:'remove-column',column})}
+      add={setAdding}/>
+    {adding && <ProjectDialog title={l('Добавить задачу')} subtitle={adding.name} submit={l('Добавить')} close={()=>setAdding(undefined)} onSave={async f=>{
+      const task=data.tasks.find(t=>t.id===Number(f.get('task')))
+      if(task)await drop(task,{column:adding.id})
+    }}><label>{l('Задача')}<select required name="task" defaultValue=""><option value="" disabled>—</option>{data.tasks.filter(t=>!adding.status_ids.includes(t.status_id)).map(t=><option key={t.id} value={t.id}>{t.key} · {t.title}</option>)}</select></label></ProjectDialog>}
+    {action?.kind==='column' && !action.column && !canAdd
+      ? <ProjectDialog title={l('Добавить колонку')} close={()=>setAction(undefined)} submit={l('Закрыть')} onSave={async()=>{}}>
+          <p>{l('Все статусы проекта уже распределены. Каждой колонке нужен хотя бы один отдельный статус. Чтобы добавить колонку, освободите статус в другой колонке или расширьте рабочий процесс проекта.')}</p>
+        </ProjectDialog>
+      : action && <ProjectDialog title={l(labels[action.kind])} danger={action.kind==='delete'||action.kind==='remove-column'} submit={l(action.kind.includes('delete')||action.kind==='remove-column'?'Удалить':'Сохранить')} close={()=>setAction(undefined)} onSave={async f=>{
       const c=action.column
       if(action.kind==='delete'){await save(url,'DELETE');changed();return}
       if(action.kind==='remove-column') await save(url+'/columns/'+c!.id,'DELETE')
@@ -66,7 +103,7 @@ function BoardView({id,visible,changed}:{id:number;visible:number[];changed:()=>
     }}>
       {action.kind==='delete' || action.kind==='remove-column' ? <p>{action.column?.name??board.name}</p> : <label>{l('Название')}<Input name="name" required defaultValue={action.kind==='rename'?board.name:action.column?.name}/></label>}
       {action.kind==='column' && <><label>{l('Позиция')}<input name="position" type="number" min="0" defaultValue={action.column?.position??board.columns.length} required/></label>
-        <label>{l('Статусы')}<select required name="statuses" multiple defaultValue={action.column?.status_ids.map(String)??[]}>{data.statuses.map(s=><option key={s.id} value={s.id}>{label(s.name)}</option>)}</select></label></>}
+        <label>{l('Статусы')}<select required name="statuses" multiple defaultValue={action.column?.status_ids.map(String)??[]}>{available.map(s=><option key={s.id} value={s.id}>{label(s.name)}</option>)}</select></label></>}
     </ProjectDialog>}
     {move && <MoveTask task={move.task} columns={board.columns} target={move.column?.id} before={move.before} url={url} close={()=>setMove(undefined)} done={()=>{refresh();loaded.refresh()}}/>}
   </>
