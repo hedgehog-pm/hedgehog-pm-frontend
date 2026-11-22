@@ -108,5 +108,8 @@
   "Участники и направления работы в пространстве": "Workspace members and areas of work",
   "Участники не найдены": "No matching members",
   "Участники пространства": "Workspace members",
-  "Этот адрес уже добавлен": "This email address has already been added"
+  "Этот адрес уже добавлен": "This email address has already been added",
+  "Изменить статус": "Change status",
+  "Выберите переход": "Choose a transition",
+  "Не удалось обновить переходы": "Could not refresh task transitions"
 }

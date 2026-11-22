@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createProject, createTask, projects, projectSummary, weeklyTime } from './tracker'
+import { changeTaskStatus, createProject, createTask, projects, projectSummary, weeklyTime } from './tracker'
 
 const signal = new AbortController().signal
 const project = { id: 7, key: 'WEB', name: 'Website' }
@@ -43,4 +43,12 @@ it('keeps workspace-only task ownership out of the Tracker request', async () =>
   await expect(createTask(7, input)).resolves.toMatchObject({ key: 'WEB-8' })
   expect(fetch.mock.calls[0][0]).toMatch(/\/projects\/7\/tasks$/)
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual(input)
+})
+
+it('submits the transition ID on the selected project task', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ id: 3, status_id: 8 }))
+  vi.stubGlobal('fetch', fetch)
+  await changeTaskStatus(2, 3, 18)
+  expect(fetch.mock.calls[0][0]).toMatch(/\/projects\/2\/tasks\/3\/transitions$/)
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ transition_id: 18 })
 })

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 export const useSideMenu = () => {
   const { i18n } = useTranslation();
 
-  const currentLanguage = i18n.language === "en" ? "English" : "Р СѓСЃСЃРєРёР№";
+  const currentLanguage = i18n.language === "en" ? "English" : "Русский";
 
   const navigate = useNavigate();
   const logout = () => navigate("/sign-in");

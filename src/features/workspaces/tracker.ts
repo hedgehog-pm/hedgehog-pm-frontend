@@ -86,3 +86,13 @@ export function createTask(projectId: number, input: { title: string; task_type_
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
   })
 }
+
+export type Transition = Option & { to: Status }
+export function taskTransitions(project: number, task: number, signal: AbortSignal) {
+  return request<{ items: Transition[] }>('/projects/' + project + '/tasks/' + task + '/transitions', { signal })
+}
+export function changeTaskStatus(project: number, task: number, transition: number) {
+  return request<Task>('/projects/' + project + '/tasks/' + task + '/transitions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transition_id: transition }),
+  })
+}

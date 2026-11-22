@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Drawer, Input, Layout } from 'antd'
+import { AutoComplete, Drawer, Input, Layout } from 'antd'
 import { observer } from 'mobx-react-lite'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -36,19 +36,26 @@ export const WorkspacePages = observer(function WorkspacePages({ space, save, re
   const [search, setSearch] = useState({ section, value: '' })
   const query = search.section === section ? search.value : ''
   const selectedId = Number(params.get('project'))
-  const data = useOverview(revision, section === 'overview' ? 'overview' : section === 'projects' || section === 'my-tasks' || selectedId ? 'tasks' : 'projects')
+  const data = useOverview(revision, section === 'overview' ? 'overview' : section === 'projects' || section === 'my-tasks' || selectedId || query.trim().length >= 2 ? 'tasks' : 'projects')
   const selected = data.list?.find(p => p.id === selectedId)
   const summary = data.summaries?.find(s => s.project.id === selectedId)
   const open = (id: number) => navigate(base + '/projects?project=' + id)
   const directory = { local, update, projects: data.list ?? [], query, base }
+  const destinations = [
+    ...Object.entries(sections).map(([slug,key]) => ({ label: slug === 'requests' ? l('Заявки') : slug === 'proposals' ? l('Предложения') : t(key), value: base + '/' + slug })),
+    ...(data.list ?? []).map(p => ({ label: p.key + ' · ' + p.name, value: base + '/projects?project=' + p.id })),
+    ...(data.summaries ?? []).flatMap(s => s.tasks.map(task => ({ label: task.key + ' · ' + task.title, value: base + '/my-tasks?task=' + encodeURIComponent(task.key) }))),
+  ]
+  const options = query.trim() ? destinations.filter(d => d.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0,12) : []
   if (!Object.hasOwn(sections, section)) return <Navigate to={base} replace />
   return <Layout className={styles.shell}>
     <SideMenu isDark={themeStore.isDarkMode} onToggleTheme={themeStore.onToggleTheme}
       overview={{ name: space.name, projects: data.list || [], open, base, section }} />
     <main className={styles.main}>
       <header className={styles.top}><span><Link to="/workspaces">{space.name}</Link> / {t(sections[section])}</span>
-        <Input aria-label={t('ws.search')} placeholder={t('ws.search')} allowClear value={query}
-          onChange={e => setSearch({ section, value: e.target.value })} /></header>
+        <AutoComplete value={query} options={options} onSearch={value => setSearch({ section, value })} onClear={() => setSearch({ section, value: '' })}
+          onSelect={path => { setSearch({ section, value: '' }); navigate(path) }} allowClear>
+          <Input aria-label={t('ws.search')} placeholder={t('ws.search')} /></AutoComplete></header>
       <section className={styles.body}>
         {section === 'overview' && <WorkspaceOverview local={local} name={space.name} query={query} data={data} create={() => setCreating(true)}
           reload={reload} open={open} directory={() => navigate(base + '/projects')} />}
