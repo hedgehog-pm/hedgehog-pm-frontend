@@ -13,11 +13,18 @@ const { Text } = Typography;
 type MenuItem = Required<MenuProps>["items"][number];
 
 interface SideMenuProps {
+  overview?: {
+    name: string;
+    projects: { id: number; name: string }[];
+    open: (id: number) => void;
+    base: string;
+    section: string;
+  };
   isDark: boolean;
   onToggleTheme: () => void;
 }
 
-const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme }) => {
+const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme, overview }) => {
   const { state, functions } = useSideMenu();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -49,26 +56,32 @@ const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme }) => {
   );
 
   const handleMenuClick: MenuProps["onClick"] = (e) => {
-    navigate(e.key);
+    if (!overview) return navigate(e.key);
+    if (e.key.startsWith("project:")) return overview.open(Number(e.key.slice(8)));
+    const path = e.key === "/project_settings" ? "/settings" : e.key;
+    navigate(overview.base + (path === "/overview" ? "" : path));
   };
 
   return (
-    <Sider theme={isDark ? "dark" : "light"} width={275} className="sider">
+    <Sider theme={isDark ? "dark" : "light"} width={overview ? 288 : 275} className="sider">
       <div className="container">
         <div className="title">Hedgehog PM</div>
         <div className="workspace">
           <div className="workspaceLabel">{t("workspace")}</div>
-          <div className="workspaceTitle">Название рабочего пространства</div>
+          <div className="workspaceTitle">{overview?.name ?? "Название рабочего пространства"}</div>
         </div>
 
         <div className="menuWrapper">
           <Menu
             theme={isDark ? "dark" : "light"}
             mode="inline"
-            selectedKeys={[location.pathname]}
+            selectedKeys={[overview ? ({ settings: "/project_settings", proposals: "/requests" }[overview.section] ?? "/" + overview.section) : location.pathname]}
             defaultSelectedKeys={["home"]}
             defaultOpenKeys={["users"]}
-            items={items}
+            items={overview ? [
+              ...items.filter(item => item?.type !== "group"),
+              { type: "group", label: t("projects"), children: overview.projects.map(p => ({ key: "project:" + p.id, label: p.name })) }
+            ] : items}
             onClick={handleMenuClick}
           />
           <Menu mode="inline" theme={isDark ? "dark" : "light"} />

@@ -1,0 +1,9 @@
+.field { display: grid; gap: 8px; min-width: 0; }
+.field > label { font-size: 13px; font-weight: 500; }
+.field :global(.ant-input-password-icon) {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}

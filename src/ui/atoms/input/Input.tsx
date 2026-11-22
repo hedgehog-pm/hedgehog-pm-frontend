@@ -1,8 +1,9 @@
-import React, {
+import {
   type ChangeEvent, type ReactElement, type ReactNode, useState, type FocusEventHandler,
 } from 'react';
 import { type InputProps, Input as CuiInput } from 'antd';
 import clsx from 'clsx';
+import type { PasswordProps } from 'antd/es/input/Password';
 import { type TextAreaProps } from 'antd/es/input';
 
 import classes from './Input.module.scss';
@@ -22,7 +23,8 @@ export type TInputProps = Omit<InputProps & TextAreaProps, 'onChange' | 'prefix'
   prefix?: ReactNode;
   inputContainerClassName?: string;
   onChange?: (value: string) => void;
-  iconRender?: () => void,
+  iconRender?: PasswordProps['iconRender'];
+  errorMessageId?: string;
 };
 
 const BLUR_DELAY_MS = 100;
@@ -38,6 +40,7 @@ export default function Input(props: TInputProps) {
     dropdownVisible = true,
     error = false,
     errorMessage,
+    errorMessageId,
     iconRender,
     onChange,
     onFocus,
@@ -84,12 +87,12 @@ export default function Input(props: TInputProps) {
         onFocus={handleFocus}
         onBlur={handleBlur}
         {...(props.type === 'password'
-          ? { iconRender: (visible) => (visible ? <ShowIcon /> : <HideIcon />) }
+          ? { iconRender: iconRender ?? ((visible: boolean) => (visible ? <ShowIcon /> : <HideIcon />)) }
           : {}
         )}
       />
       <Collapse isOpen={!!errorMessage}>
-        <Paragraph color="error" className={classes.error_message}>{errorMessage}</Paragraph>
+        <Paragraph id={errorMessageId} role={errorMessage ? "alert" : undefined} color="error" className={classes.error_message}>{errorMessage}</Paragraph>
       </Collapse>
     </div>
   );

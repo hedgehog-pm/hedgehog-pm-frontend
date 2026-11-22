@@ -1,4 +1,4 @@
-import React, { type PropsWithChildren, useRef } from 'react';
+import { type PropsWithChildren, useRef } from 'react';
 import { m, LazyMotion, domAnimation } from 'framer-motion';
 
 type TProps = PropsWithChildren & {
@@ -9,7 +9,7 @@ type TProps = PropsWithChildren & {
   onOpened?: (element: HTMLDivElement) => void;
 }
 
-export const COLLAPSE_DURATION_MS = 250;
+const COLLAPSE_DURATION_MS = 250;
 const COLLAPSE_DURATION_S = COLLAPSE_DURATION_MS / 1000;
 
 export default function Collapse(props: TProps) {
@@ -24,7 +24,7 @@ export default function Collapse(props: TProps) {
   };
 
   const animate = {
-    transition: { type: 'tween', duration: COLLAPSE_DURATION_S },
+    transition: { type: 'tween' as const, duration: COLLAPSE_DURATION_S },
     height: isOpen ? 'auto' : 0,
   };
 
@@ -34,7 +34,7 @@ export default function Collapse(props: TProps) {
         <m.div
           style={{ overflow: disableOverflowHidden ? 'unset' : 'hidden' }}
           initial={animateOnMount ? { height: 0, opacity: 1 } : false}
-          /*animate={animate}*/
+          animate={animate}
           exit={{ height: 0, opacity: 1 }}
           onAnimationComplete={handleAnimationComplete}
         >

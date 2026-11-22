@@ -1,5 +1,5 @@
-import classes from '../Button.module.scss';
 import type { TButtonVariant } from '../Button';
+import classes from '../Button.module.scss';
 
 export const getClassNameVariant = (type?: TButtonVariant): string => {
   if (!type || type === 'secondary') return '';

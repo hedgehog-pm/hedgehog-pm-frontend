@@ -1,5 +1,4 @@
-import React from 'react';
-import { Link, LinkProps } from 'react-router-dom';
+import { Link, type LinkProps } from 'react-router';
 import clsx from 'clsx';
 
 import classes from './LinkRouter.module.scss';
@@ -12,7 +11,7 @@ type TProps = Omit<LinkProps, 'to'> & {
   color?: TLinkColor;
 };
 
-export default function LinkRouter(props: TProps) {
+export function LinkRouter(props: TProps) {
   const {
     className, to, withHover, color, children, ...rest
   } = props;
@@ -33,3 +32,5 @@ export default function LinkRouter(props: TProps) {
     </Link>
   );
 }
+
+export default LinkRouter;

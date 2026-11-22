@@ -1,12 +1,9 @@
-import React from 'react';
-import { type ButtonProps, Button as CuiButton } from 'antd';
+import { type ButtonProps, Button as CuiButton, Flex } from 'antd';
 import clsx from 'clsx';
-
-import Flex from '../flex/Flex';
 
 import classes from './Button.module.scss';
 import { getClassNameVariant } from './helpers/getClassNameVariant';
-import ButtonNonUi from './ButtonNonUi';
+import { ButtonNonUi } from './ButtonNonUi';
 
 export type TButtonVariant = 'secondary' | 'accent' | 'success' | 'error' | 'purple' | 'accent-alt' | 'ghost'
   | 'no-bg' | 'no-bg-success' | 'no-bg-error';
@@ -17,12 +14,13 @@ type TProps = Omit<ButtonProps, 'type' | 'variant'> & {
   variant?: TButtonVariant;
 };
 
-export default function Button(props: TProps) {
+export function Button(props: TProps) {
   const {
     className, variant, size, children, icon, ...rest
   } = props;
 
   if (variant && noBgVariants.includes(variant)) {
+    const { htmlType, ...nativeProps } = rest;
     return (
       <ButtonNonUi
         className={clsx(classes.button_type_no_bg, {
@@ -30,7 +28,8 @@ export default function Button(props: TProps) {
           [classes.button_type_no_bg_success]: variant === 'no-bg-success',
           [classes.button_type_no_bg_error]: variant === 'no-bg-error',
         }, className)}
-        {...rest}
+        {...nativeProps}
+        type={htmlType}
       >
         <Flex align="center" gap={6}>
           {icon}
@@ -54,3 +53,5 @@ export default function Button(props: TProps) {
     </CuiButton>
   );
 }
+
+export default Button;

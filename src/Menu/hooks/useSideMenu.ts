@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
 export const useSideMenu = () => {
@@ -5,7 +6,8 @@ export const useSideMenu = () => {
 
   const currentLanguage = i18n.language === "en" ? "English" : "Русский";
 
-  const logout = () => {};
+  const navigate = useNavigate();
+  const logout = () => navigate("/sign-in");
   
   const changeLanguage = () => {
     if (i18n.language === "en") {
