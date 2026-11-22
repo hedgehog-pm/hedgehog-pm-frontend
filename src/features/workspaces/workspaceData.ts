@@ -54,3 +54,10 @@ export function useWorkspaceData(id: string): [WorkspaceData, UpdateData] {
   }
   return [data, update]
 }
+
+export function decideRequest(data: WorkspaceData, id: string, grant?: { key: string; role: string }): WorkspaceData {
+  const request = data.requests.find(r => r.id === id)
+  if (!request) return data
+  return { ...data, requests: data.requests.filter(r => r.id !== id),
+    members: grant ? data.members.map(m => m.id === request.member ? { ...m, access: { ...m.access,[grant.key]:grant.role } } : m) : data.members }
+}

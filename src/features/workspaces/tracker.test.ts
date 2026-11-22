@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createProject, projects, projectSummary, weeklyTime } from './tracker'
+import { createProject, createTask, projects, projectSummary, weeklyTime } from './tracker'
 
 const signal = new AbortController().signal
 const project = { id: 7, key: 'WEB', name: 'Website' }
@@ -34,4 +34,13 @@ it('posts exactly the documented fields and exposes conflicts to the form', asyn
   vi.stubGlobal('fetch', fetch)
   await expect(createProject('WEB', 'Website')).rejects.toMatchObject({ statusCode: 409 })
   expect(fetch.mock.calls[0][1]).toMatchObject({ method: 'POST', body: JSON.stringify({ key: 'WEB', name: 'Website' }) })
+})
+
+it('keeps workspace-only task ownership out of the Tracker request', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ id: 8, key: 'WEB-8' }, { status: 201 }))
+  vi.stubGlobal('fetch', fetch)
+  const input = { title: 'Review', description: '', task_type_id: 2, due_date: null }
+  await expect(createTask(7, input)).resolves.toMatchObject({ key: 'WEB-8' })
+  expect(fetch.mock.calls[0][0]).toMatch(/\/projects\/7\/tasks$/)
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual(input)
 })

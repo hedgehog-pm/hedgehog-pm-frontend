@@ -4,17 +4,10 @@ import { NavLink } from 'react-router'
 import Button from '../../ui/atoms/button/Button'
 import { DataTable, Heading, matches, useText } from './SectionUI'
 import type { DirectoryProps } from './PeopleDirectory'
-import { selfId, type Proposal, type WorkspaceData } from './workspaceData'
+import { decideRequest, selfId, type Proposal } from './workspaceData'
 import styles from './WorkspaceOverview.module.scss'
 
 const statuses = ['На рассмотрении','Запланировано','Принято','Отклонено']
-export function decideRequest(data: WorkspaceData, id: string, grant?: { key: string; role: string }): WorkspaceData {
-  const request = data.requests.find(r => r.id === id)
-  if (!request) return data
-  return { ...data, requests: data.requests.filter(r => r.id !== id),
-    members: grant ? data.members.map(m => m.id === request.member ? { ...m, access: { ...m.access,[grant.key]:grant.role } } : m) : data.members }
-}
-
 export function FeedbackPages({ local, update, projects, query, base, section }: DirectoryProps & { section: string }) {
   const l = useText()
   const proposals = section === 'proposals'
