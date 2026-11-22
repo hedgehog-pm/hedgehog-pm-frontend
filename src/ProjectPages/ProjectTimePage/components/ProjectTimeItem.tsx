@@ -16,7 +16,7 @@ interface ProjectTimeProps {
 
 const ProjectTimeItem: React.FC<ProjectTimeProps> = ({ time }) => {
   return (
-    <div key={time.id} className="tableRow">
+    <div key={time.id} className="tableTimeRow">
       <div className={"cellText"}>{time.taskTitle}</div>
       <div className={"cellText"}>{time.member}</div>
       <div className={"cellText"}>{time.date}</div>

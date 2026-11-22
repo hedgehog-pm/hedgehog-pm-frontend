@@ -46,7 +46,7 @@ const ProjectMembersPage = () => {
         </nav>
 
         <section className="membersSection">
-          <div className="tableHeader">
+          <div className="tableMemberHeader">
             <span>{t("participant")}</span>
             <span>{t("roleInProject")}</span>
             <span>{t("roleInWorkspace")}</span>

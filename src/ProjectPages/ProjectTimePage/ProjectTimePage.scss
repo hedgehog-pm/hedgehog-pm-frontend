@@ -162,13 +162,13 @@
   }
 }
 
-.tableWrapper {
+.tableTimeWrapper {
   width: 100%;
   overflow-x: auto;
   margin-bottom: 24px;
 }
 
-@mixin taskGridColumns {
+@mixin timeGridColumns {
   display: grid;
   grid-template-columns: 2.1fr 1.3fr 0.9fr 1fr 1.8fr;
   align-items: center;
@@ -177,22 +177,22 @@
   min-width: 760px;
 }
 
-.tableHeader {
-  @include taskGridColumns;
+.tableTimeHeader {
+  @include timeGridColumns;
   padding-bottom: 10px;
   font-size: 12px;
   font-weight: 500;
   color: var(--ant-color-text-secondary);
 }
 
-.tableBody {
+.tableTimeBody {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.tableRow {
-  @include taskGridColumns;
+.tableTimeRow {
+  @include timeGridColumns;
   min-height: 48px;
   padding-block: 10px;
   background-color: var(--ant-color-bg-container);

@@ -26,7 +26,7 @@ interface ProjectTaskProps {
 
 const ProjectTaskItem: React.FC<ProjectTaskProps> = ({ task }) => {
   return (
-    <div key={task.key} className="tableRow">
+    <div key={task.key} className="tableTaskRow">
       <div className={"cellText"}>{task.key}</div>
       <div className={"cellText"}>{task.title}</div>
       <div>

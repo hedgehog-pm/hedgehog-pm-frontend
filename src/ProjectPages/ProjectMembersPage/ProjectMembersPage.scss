@@ -93,7 +93,7 @@
   margin-bottom: 20px;
 }
 
-.tableHeader,
+.tableMemberHeader,
 .memberCard {
   display: grid;
   grid-template-columns: 2fr 1.5fr 1.5fr 120px;
@@ -102,7 +102,7 @@
   padding-inline: 24px;
 }
 
-.tableHeader {
+.tableMemberHeader {
   padding-bottom: 10px;
   font-size: 12px;
   font-weight: 600;

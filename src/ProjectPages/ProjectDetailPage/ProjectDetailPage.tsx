@@ -58,8 +58,8 @@ const ProjectDetailPage = () => {
 
         <div className="upcomingTasksTitle">{t("upcomingTasks")}</div>
 
-        <section className="tableWrapper">
-          <div className="tableHeader">
+        <section className="tableTaskWrapper">
+          <div className="tableTaskHeader">
             <span>{t("key")}</span>
             <span>{t("task")}</span>
             <span>{t("status")}</span>
@@ -68,7 +68,7 @@ const ProjectDetailPage = () => {
             <span>{t("deadline")}</span>
           </div>
 
-          <div className="tableBody">
+          <div className="tableTaskBody">
             {state.projectTasks.map((task) => (
               <ProjectTaskItem key={task.id} task={task} />
             ))}

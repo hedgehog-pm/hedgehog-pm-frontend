@@ -90,8 +90,8 @@ const ProjectTimePage = () => {
           />
         </section>
 
-        <section className="tableWrapper">
-          <div className="tableHeader">
+        <section className="tableTimeWrapper">
+          <div className="tableTimeHeader">
             <span>{t("task")}</span>
             <span>{t("participant")}</span>
             <span>{t("date")}</span>
@@ -99,7 +99,7 @@ const ProjectTimePage = () => {
             <span>{t("comment")}</span>
           </div>
 
-          <div className="tableBody">
+          <div className="tableTimeBody">
             {state.filteredLogs.map((time) => (
               <ProjectTimeItem key={time.id} time={time} />
             ))}
