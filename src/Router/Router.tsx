@@ -6,6 +6,7 @@ import { Layout } from "antd";
 import ProjectMembersPage from "../ProjectPages/ProjectMembersPage/ProjectMembersPage";
 import ProjectWikiPage from "../ProjectPages/ProjectWikiPage/ProjectWikiPage";
 import ProjectModulesPage from "../ProjectPages/ProjectModulesPage/ProjectModulesPage";
+import ProjectDetailPage from "../ProjectPages/ProjectDetailPage/ProjectDetailPage";
 const { Content } = Layout;
 
 interface RouterProps {
@@ -25,7 +26,7 @@ const Router: React.FC<RouterProps> = ({ onToggleTheme, isDark }) => {
             <Route path="/wiki" element={<ProjectWikiPage />} />
             <Route path="/list" element={<ProjectSettingsPage />} />
             <Route path="/modules" element={<ProjectModulesPage />} />
-            <Route path="/overview" element={<ProjectSettingsPage />} />
+            <Route path="/overview" element={<ProjectDetailPage />} />
             <Route path="/board" element={<ProjectSettingsPage />} />
             <Route path="/time" element={<ProjectSettingsPage />} />
           </Routes>

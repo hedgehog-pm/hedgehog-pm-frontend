@@ -43,5 +43,15 @@
   "createModule": "Создать модуль",
   "descriptionModule": "Группируйте задачи по этапам и направлениям",
   "projectModules": "Модули проекта",
-  "openTasks": "Открыть задачи"
+  "openTasks": "Открыть задачи",
+  "upcomingTasks": "Ближайшие задачи",
+  "createTask": "Создать задачу",
+  "openBoard": "Открыть доску",
+  "accessControl": "Управление доступом",
+  "key": "Ключ",
+  "task": "Задача",
+  "status": "Статус",
+  "priority": "Приоритет",
+  "executor": "Исполнитель",
+  "deadline": "Срок"
 }

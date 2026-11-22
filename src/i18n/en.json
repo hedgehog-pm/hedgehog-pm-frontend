@@ -43,5 +43,15 @@
   "createModule": "Create module",
   "descriptionModule": "Group tasks by stages and directions",
   "projectModules": "Project modules",
-  "openTasks": "Open tasks"
+  "openTasks": "Open tasks",
+  "upcomingTasks": "Upcoming tasks",
+  "createTask": "Create task",
+  "openBoard": "Open board",
+  "accessControl": "Access control",
+  "key": "Key",
+  "task": "Task",
+  "status": "Status",
+  "priority": "Priority",
+  "executor": "Executor",
+  "deadline": "Deadline"
 }
