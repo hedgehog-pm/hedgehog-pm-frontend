@@ -1,7 +1,7 @@
 export type Project = { id: number; key: string; name: string }
-export type Task = { id: number; key: string; title: string; status_id: number; priority_id: number; due_date: string | null; description: string; updated_at: string }
-type Status = { id: number; name: string; category: 'todo' | 'in_progress' | 'done' }
-type Worklog = { started_at: string; time_spent_seconds: number }
+export type Task = { id: number; key: string; title: string; module_id: number | null; task_type_id: number; estimate_seconds: number | null; status_id: number; priority_id: number; due_date: string | null; description: string; updated_at: string }
+export type Status = { id: number; name: string; category: 'todo' | 'in_progress' | 'done' }
+export type Worklog = { id: number; task_id: number; comment: string | null; started_at: string; time_spent_seconds: number }
 type Page<T> = { items: T[]; limit: number; offset: number }
 
 const base = (import.meta.env.VITE_TRACKER_API_URL ?? '/api').replace(/\/+$/, '')
@@ -14,16 +14,17 @@ export class TrackerError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit): Promise<T> {
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(base + path, options)
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}))
     throw new TrackerError(response.status, payload?.error ?? response.statusText)
   }
+  if (response.status === 204) return undefined as T
   return response.json()
 }
 
-async function pages<T>(path: string, signal: AbortSignal): Promise<T[]> {
+export async function pages<T>(path: string, signal: AbortSignal): Promise<T[]> {
   const result: T[] = []
   let offset = 0
   for (;;) {
