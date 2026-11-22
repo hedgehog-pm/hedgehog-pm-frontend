@@ -1,18 +1,26 @@
+import { ProjectTabs } from '../../features/project/ProjectTabs'
+import { useProject } from '../../features/project/context'
 import { useTranslation } from "react-i18next";
 import "./ProjectModulesPage.scss";
-import { useProjectModulePage } from "./hooks/useProjectModulsPage";
-import { useLocation, useNavigate } from "react-router";
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { Input } from 'antd'
+import { ProjectDialog,requiredText } from '../../features/project/ProjectDialog'
+import { pathFor,save } from '../../features/project/api'
+import { useText } from '../../features/workspaces/SectionUI'
 import Title from "../../ui/atoms/typography/Title";
 import Button from "../../ui/atoms/button/Button";
-import clsx from "clsx";
 import ProjectModuleItem from "./components/ProjectModuleItem";
 
 const ProjectModulesPage = () => {
   const { t } = useTranslation();
-  const { state } = useProjectModulePage();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const l=useText(), navigate=useNavigate()
+  const [editing,edit]=useState<number>()
+  const [deleting,remove]=useState(false)
+  const ctx = useProject();
 
+  const module=ctx.data.modules.find(m=>m.id===editing)
+  const url=pathFor(ctx.data.project.id)+'/modules'+(module?'/'+module.id:'')
   return (
     <div className="pageWrapper">
       <main className="mainContent">
@@ -26,36 +34,25 @@ const ProjectModulesPage = () => {
           <Button
             variant="secondary"
             htmlType="submit"
-            className="createButton"
+            className="createButton" onClick={()=>edit(0)}
           >
             {t("createModule")}
           </Button>
         </div>
-        <nav className="tabsNav">
-          {state.PROJECT_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => navigate(tab.key)}
-              className={clsx("tabItem", {
-                ["tabItemActive"]: location.pathname === tab.key,
-              })}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
+        <ProjectTabs />
         <div className="modulesList">
-          {state.projectModules.map((module) => (
-            <ProjectModuleItem key={module.id} module={module} />
+          {ctx.data.modules.map((module) => (
+            <ProjectModuleItem key={module.id} module={{id:String(module.id),name:module.name,description:'',tasks:String(ctx.data.tasks.filter(t=>t.module_id===module.id).length)+' '+l('Задач')}} open={()=>navigate(ctx.base+'/list?module='+module.id)} edit={()=>edit(module.id)} />
           ))}
         </div>
-        <section className="rolesSection">
-          <div className="rolesTitle">В работе: запуск MVP</div>
-          <div className="rolesDescription">
-            Срок этапа - 20 октября. Ответственный - Анна Смирнова.
-          </div>
-        </section>
+        {!ctx.data.modules.length && <p>{l('Модулей пока нет')}</p>}
+        {editing!==undefined && <ProjectDialog title={l(deleting?'Удалить модуль':module?'Редактировать модуль':'Создать модуль')} submit={l(deleting?'Удалить':'Сохранить')} close={()=>{edit(undefined);remove(false)}} onSave={async f=>{
+          if(deleting) await save(url,'DELETE')
+          else await save(url,module?'PUT':'POST',{name:requiredText(f,'name',l('Введите название'))})
+          ctx.refresh()
+        }}>{deleting?<p>{module?.name}</p>:<label>{l('Название')}<Input name="name" required defaultValue={module?.name}/></label>}
+          {module&&!deleting&&<Button variant="error" onClick={()=>remove(true)}>{l('Удалить модуль')}</Button>}
+        </ProjectDialog>}
       </main>
     </div>
   );

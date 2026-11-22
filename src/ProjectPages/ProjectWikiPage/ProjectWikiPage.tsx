@@ -1,17 +1,23 @@
+import { ProjectTabs } from '../../features/project/ProjectTabs'
+import { useProject } from '../../features/project/context'
 import { useTranslation } from "react-i18next";
 import "./ProjectWikiPage.scss";
-import { useLocation, useNavigate } from "react-router";
-import { useProjectMembersPage } from "../ProjectMembersPage/hooks/useProjectMembersPage";
+import { useState } from 'react'
+import { Input } from 'antd'
+import { ProjectDialog } from '../../features/project/ProjectDialog'
+import { useText } from '../../features/workspaces/SectionUI'
 import Title from "../../ui/atoms/typography/Title";
 import Button from "../../ui/atoms/button/Button";
-import clsx from "clsx";
-
 const ProjectWikiPage = () => {
   const { t } = useTranslation();
-  const { state } = useProjectMembersPage();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const l=useText()
+  const [page,select]=useState('О проекте')
+  const [editing,edit]=useState(false)
+  const ctx = useProject();
 
+  const {id,name}=ctx.data.project
+  const wiki=ctx.local.projectNotes?.[id]?.wiki??{}
+  const value=wiki[page]??''
   return (
     <div className="pageWrapper">
       <main className="mainContent">
@@ -22,51 +28,18 @@ const ProjectWikiPage = () => {
             </Title>
             <span className="pageSubtitle">{t("descriptionWiki")}</span>
           </div>
-          <Button variant="secondary" htmlType="submit" className="editWikiButton">
+          <Button variant="secondary" htmlType="submit" className="editWikiButton" onClick={()=>edit(true)}>
             {t("edit")}
           </Button>
         </div>
 
-        <nav className="tabsNav">
-          {state.PROJECT_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => navigate(tab.key)}
-              className={clsx("tabItem", {
-                ["tabItemActive"]: location.pathname === tab.key,
-              })}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
+        <ProjectTabs />
 
-        <section className="formCard">
-          <Title level={2} className="pageTitle">
-            {t("aboutProject")}
-          </Title>
-          <span className="wikiTitle">Перезапуск публичного сайта</span>
-          <span className="wikiText">
-            Создаём понятный интерфейс для совместной работы: проекты, задачи,
-            роли и приглашения.
-          </span>
-          <span className="wikiTitle">Цели релиза</span>
-          <div className="wikiBlock">
-            <span className="wikiText">
-              • Упростить вход и создание пространства
-            </span>
-            <span className="wikiText">
-              • Настроить прозрачный ролевой доступ
-            </span>
-            <span className="wikiText">• Сократить время поиска задач</span>
-          </div>
-          <span className="wikiTitle">Критерии готовности</span>
-          <span className="wikiText">
-            Сценарии проверены командой. Каждый участник видит только доступные
-            ему действия.
-          </span>
-        </section>
+        <div className="tabsNav">{['О проекте','Сценарии авторизации','Роли и разрешения','Критерии готовности'].map(p=><Button key={p} onClick={()=>select(p)} aria-pressed={page===p}>{l(p)}</Button>)}</div>
+        <section className="formCard"><Title level={2}>{l(page)}</Title><p style={{whiteSpace:'pre-wrap'}}>{value||l('Страница пока пуста')}</p></section>
+        {editing && <ProjectDialog title={l('Редактировать')} subtitle={name+' · '+l(page)} submit={l('Сохранить')} close={()=>edit(false)} onSave={async f=>{
+          ctx.update(d=>({...d,projectNotes:{...d.projectNotes,[id]:{...d.projectNotes?.[id],wiki:{...d.projectNotes?.[id]?.wiki,[page]:String(f.get('text')??'')}}}}))
+        }}><Input.TextArea aria-label={l('Текст страницы')} name="text" rows={8} defaultValue={value}/></ProjectDialog>}
       </main>
     </div>
   );

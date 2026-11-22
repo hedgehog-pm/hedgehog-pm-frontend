@@ -1,108 +1,32 @@
-import { useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useCallback,useState } from 'react'
+import { useProject } from '../../../features/project/context'
+import { projectTime } from '../../../features/project/api'
+import { useLoad } from '../../../features/project/useLoad'
+import { useText } from '../../../features/workspaces/SectionUI'
 
-interface TimeLogEntry {
-  id: string;
-  taskTitle: string;
-  member: string;
-  date: string;
-  duration: string;
-  comment: string;
-  period: "current_week" | "last_week" | "month";
+export function useProjectTimePage(){
+  const ctx=useProject(), l=useText()
+  const {project,tasks}=ctx.data
+  const logs=useLoad(useCallback(s=>projectTime(project.id,tasks,s),[project.id,tasks]))
+  const [searchQuery,setSearchQuery]=useState('')
+  const [selectedMember,setSelectedMember]=useState('all')
+  const [selectedPeriod,setSelectedPeriod]=useState('all')
+  const now=new Date(),start=new Date(now)
+  start.setHours(0,0,0,0); start.setDate(start.getDate()-(start.getDay()+6)%7)
+  const end=new Date(start);end.setDate(end.getDate()+7)
+  if(selectedPeriod==='last'){end.setTime(start.getTime());start.setDate(start.getDate()-7)}
+  const rows=(logs.value??[]).filter(entry=>{
+    const when=new Date(entry.started_at)
+    return (selectedPeriod==='all'||when>=start&&when<end) && [searchQuery,ctx.query].every(q=>(entry.task.key+' '+entry.task.title).toLowerCase().includes(q.trim().toLowerCase()))
+    && (selectedMember==='all'||ctx.local.logAuthors?.[entry.task.key+':'+entry.id]===selectedMember)
+  })
+  const hours=(seconds:number)=>+(seconds/3600).toFixed(2)+' '+l('ч')
+  const sum=(items:typeof rows)=>hours(items.reduce((n,e)=>n+e.time_spent_seconds,0))
+  const TIME_STATS=[{label:l('Всего'),value:sum(rows),subtext:l('По выбранным фильтрам')},{label:l('Мои записи'),value:sum(rows.filter(r=>ctx.local.logAuthors?.[r.task.key+':'+r.id]==='self')),subtext:''},
+    {label:l('Оценка, ч'),value:hours(tasks.reduce((n,t)=>n+(t.estimate_seconds??0),0)),subtext:project.name}]
+  return { logs,state:{TIME_STATS,searchQuery,selectedMember,selectedPeriod,
+    PERIOD_OPTIONS:[{value:'all',label:l('За всё время')},{value:'week',label:l('Текущая неделя')},{value:'last',label:l('Прошлая неделя')}],
+    MEMBER_OPTIONS:[{value:'all',label:l('Все участники')},...ctx.local.members.map(m=>({value:m.id,label:m.name}))],
+    filteredLogs:rows.map(entry=>({id:entry.task.key+':'+entry.id,entry,taskTitle:entry.task.key+' · '+entry.task.title,member:ctx.local.members.find(m=>m.id===ctx.local.logAuthors?.[entry.task.key+':'+entry.id])?.name??'—',
+      date:new Date(entry.started_at).toLocaleString(),duration:hours(entry.time_spent_seconds),comment:entry.comment??''}))},functions:{setSearchQuery,setSelectedMember,setSelectedPeriod}}
 }
-
-const PERIOD_OPTIONS = [
-  { value: "current_week", label: "Текущая неделя" },
-  { value: "last_week", label: "Прошлая неделя" },
-  { value: "month", label: "Текущий месяц" },
-];
-
-const MEMBER_OPTIONS = [
-  { value: "all", label: "Все участники" },
-  { value: "Иван Петров", label: "Иван Петров" },
-  { value: "Мария Волкова", label: "Мария Волкова" },
-  { value: "Дмитрий Соколов", label: "Дмитрий Соколов" },
-];
-
-const TIME_STATS = [
-  { label: "Всего", value: "18 ч 30 мин", subtext: "За выбранную неделю" },
-  { label: "Мои записи", value: "6 ч", subtext: "3 записи" },
-  { label: "Оценка", value: "40 ч", subtext: "На весь проект" },
-];
-
-export const useProjectTimePage = () => {
-  const { t } = useTranslation();
-  const PROJECT_TABS = [
-    { key: "/overview", label: t("overview") },
-    { key: "/board", label: t("board") },
-    { key: "/list", label: t("list") },
-    { key: "/modules", label: t("modules") },
-    { key: "/wiki", label: "Wiki" },
-    { key: "/time", label: t("time") },
-    { key: "/members", label: t("members") },
-    { key: "/project_settings", label: t("settings") },
-  ];
-
-  const [timeLogs, setTimeLogs] = useState<TimeLogEntry[]>([
-    {
-      id: "1",
-      taskTitle: "WEB-101 · Страница входа",
-      member: "Иван Петров",
-      date: "9 окт",
-      duration: "1 ч 30 мин",
-      comment: "Форма авторизации",
-      period: "current_week",
-    },
-    {
-      id: "2",
-      taskTitle: "WEB-102 · Приглашение",
-      member: "Мария Волкова",
-      date: "9 окт",
-      duration: "2 ч",
-      comment: "Срок действия ссылки",
-      period: "current_week",
-    },
-    {
-      id: "3",
-      taskTitle: "WEB-104 · Навигация",
-      member: "Дмитрий Соколов",
-      date: "8 окт",
-      duration: "3 ч",
-      comment: "Клавиатурные сценарии",
-      period: "current_week",
-    },
-  ]);
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedPeriod, setSelectedPeriod] = useState<string>("current_week");
-  const [selectedMember, setSelectedMember] = useState<string>("all");
-  const filteredLogs = useMemo(() => {
-    return timeLogs.filter((entry) => {
-      const matchesSearch =
-        entry.taskTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        entry.comment.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesMember =
-        selectedMember === "all" || entry.member === selectedMember;
-
-      return matchesSearch && matchesMember;
-    });
-  }, [searchQuery, selectedMember]);
-
-  return {
-    state: {
-      PROJECT_TABS,
-      PERIOD_OPTIONS,
-      MEMBER_OPTIONS,
-      TIME_STATS,
-      selectedMember,
-      selectedPeriod,
-      filteredLogs,
-      searchQuery
-    },
-    functions: {
-      setSelectedMember,
-      setSelectedPeriod,
-      setSearchQuery,
-    },
-  };
-};

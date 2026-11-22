@@ -127,7 +127,7 @@
 .filledSelect {
   width: 100%;
 
-  :global(.react-select__control),
+  .react-select__control,
   > div {
     min-height: 40px;
     border-radius: 6px;

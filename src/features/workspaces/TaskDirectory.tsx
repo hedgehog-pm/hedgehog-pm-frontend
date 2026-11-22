@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { TaskTransitions } from './TaskTransitions'
 import { Drawer, Input, Modal, Pagination } from 'antd'
 import Button from '../../ui/atoms/button/Button'
@@ -59,6 +59,7 @@ export function TaskDirectory({ data, local, update, query, reload }: Props) {
   const [status, setStatus] = useState('')
   const [person, setPerson] = useState('')
   const [page, setPage] = useState(1)
+  const {id:workspaceId}=useParams()
   const [params, setParams] = useSearchParams()
   const selected = params.get('task') ?? ''
   const select = (task: string) => setParams(task ? { task } : {})
@@ -105,6 +106,7 @@ export function TaskDirectory({ data, local, update, query, reload }: Props) {
     <Drawer open={!!row} title={row?.task.key} onClose={() => select('')}>{row && <div className={styles.form}>
       <h2>{row.task.title}</h2><p>{row.task.description}</p><p>{row.project.name} · {row.statusName}</p>
       <label>{l('Исполнитель')}<select value={row.link.assignee ?? ''} onChange={e => patch(selected,{ assignee: e.target.value })}><option value="">—</option>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+      <Link to={'/workspaces/'+workspaceId+'/projects/'+row.project.id+'/task/'+row.task.id}>{l('Открыть полную страницу')}</Link>
       <TaskTransitions key={selected} project={row.project.id} task={row.task.id} changed={reload} />
       <Button onClick={() => patch(selected,{ watching: !row.link.watching })}>{l(row.link.watching ? 'Перестать наблюдать' : 'Наблюдать')}</Button>
     </div>}</Drawer>

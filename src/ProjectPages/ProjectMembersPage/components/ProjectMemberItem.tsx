@@ -11,10 +11,10 @@ interface ProjectMember {
 }
 
 interface ProjectMemberItemProps {
-  member: ProjectMember;
+  member: ProjectMember; edit:()=>void;
 }
 
-const ProjectMemberItem: React.FC<ProjectMemberItemProps> = ({ member }) => {
+const ProjectMemberItem: React.FC<ProjectMemberItemProps> = ({ member,edit }) => {
   const { t } = useTranslation();
 
   return (
@@ -29,7 +29,7 @@ const ProjectMemberItem: React.FC<ProjectMemberItemProps> = ({ member }) => {
       <div className="roleCell">{member.workspaceRole}</div>
 
       <div className="actionCell">
-        <Button variant="secondary" className="configureBtn">
+        <Button variant="secondary" className="configureBtn" onClick={edit}>
           {t("configure")}
         </Button>
       </div>

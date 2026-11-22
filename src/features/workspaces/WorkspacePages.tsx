@@ -1,3 +1,4 @@
+import { ProjectArea } from '../project/ProjectArea'
 import { useState } from 'react'
 import { AutoComplete, Drawer, Input, Layout } from 'antd'
 import { observer } from 'mobx-react-lite'
@@ -23,7 +24,9 @@ const sections: Record<string, string> = { overview: 'ws.title', projects: 'proj
 
 export const WorkspacePages = observer(function WorkspacePages({ space, save, remove }: WorkspaceActions & { space: Workspace }) {
   const l = useText()
-  const section = useParams()['*'] || 'overview'
+  const path = useParams()['*'] || 'overview'
+  const [section,projectSegment,tab='overview',fullId] = path.split('/')
+  const inProject = section === 'projects' && /^[1-9][0-9]*$/.test(projectSegment ?? '')
   const base = '/workspaces/' + space.id
   const [local, update] = useWorkspaceData(space.id)
   const navigate = useNavigate()
@@ -36,14 +39,14 @@ export const WorkspacePages = observer(function WorkspacePages({ space, save, re
   const [search, setSearch] = useState({ section, value: '' })
   const query = search.section === section ? search.value : ''
   const selectedId = Number(params.get('project'))
-  const data = useOverview(revision, section === 'overview' ? 'overview' : section === 'projects' || section === 'my-tasks' || selectedId || query.trim().length >= 2 ? 'tasks' : 'projects')
+  const data = useOverview(revision, section === 'overview' ? 'overview' : section === 'projects' && !inProject || section === 'my-tasks' || selectedId || query.trim().length >= 2 ? 'tasks' : 'projects')
   const selected = data.list?.find(p => p.id === selectedId)
   const summary = data.summaries?.find(s => s.project.id === selectedId)
-  const open = (id: number) => navigate(base + '/projects?project=' + id)
+  const open = (id: number) => navigate(base + '/projects/' + id + '/overview')
   const directory = { local, update, projects: data.list ?? [], query, base }
   const destinations = [
     ...Object.entries(sections).map(([slug,key]) => ({ label: slug === 'requests' ? l('Заявки') : slug === 'proposals' ? l('Предложения') : t(key), value: base + '/' + slug })),
-    ...(data.list ?? []).map(p => ({ label: p.key + ' · ' + p.name, value: base + '/projects?project=' + p.id })),
+    ...(data.list ?? []).map(p => ({ label: p.key + ' · ' + p.name, value: base + '/projects/' + p.id + '/overview' })),
     ...(data.summaries ?? []).flatMap(s => s.tasks.map(task => ({ label: task.key + ' · ' + task.title, value: base + '/my-tasks?task=' + encodeURIComponent(task.key) }))),
   ]
   const options = query.trim() ? destinations.filter(d => d.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0,12) : []
@@ -52,11 +55,11 @@ export const WorkspacePages = observer(function WorkspacePages({ space, save, re
     <SideMenu isDark={themeStore.isDarkMode} onToggleTheme={themeStore.onToggleTheme}
       overview={{ name: space.name, projects: data.list || [], open, base, section }} />
     <main className={styles.main}>
-      <header className={styles.top}><span><Link to="/workspaces">{space.name}</Link> / {t(sections[section])}</span>
+      <header className={styles.top}><span><Link to="/workspaces">{space.name}</Link> / {inProject ? data.list?.find(p=>p.id===Number(projectSegment))?.name ?? t("projects") : t(sections[section])}</span>
         <AutoComplete value={query} options={options} onSearch={value => setSearch({ section, value })} onClear={() => setSearch({ section, value: '' })}
           onSelect={path => { setSearch({ section, value: '' }); navigate(path) }} allowClear>
           <Input aria-label={t('ws.search')} placeholder={t('ws.search')} /></AutoComplete></header>
-      <section className={styles.body}>
+      <section className={inProject ? styles.project : styles.body}>
         {section === 'overview' && <WorkspaceOverview local={local} name={space.name} query={query} data={data} create={() => setCreating(true)}
           reload={reload} open={open} directory={() => navigate(base + '/projects')} />}
         {['requests','proposals'].includes(section) && <FeedbackPages key={section} {...directory} section={section} />}
@@ -64,11 +67,12 @@ export const WorkspacePages = observer(function WorkspacePages({ space, save, re
         {section === 'teams' && <Teams {...directory} />}
         {['members','roles','invitations'].includes(section) && <People key={section} {...directory} section={section} />}
         {section === 'my-tasks' && <TaskDirectory local={local} update={update} data={data} query={query} reload={reload} />}
-        {section === 'projects' && <ProjectDirectory local={local} data={data} query={query} open={open} create={() => setCreating(true)} reload={reload} />}
+        {inProject && <ProjectArea key={projectSegment} id={Number(projectSegment)} tab={tab} fullId={Number(fullId)} workspace={base} query={query} local={local} update={update} changed={reload} />}
+        {section === 'projects' && !inProject && <ProjectDirectory local={local} data={data} query={query} open={open} create={() => setCreating(true)} reload={reload} />}
       </section>
     </main>
-    {creating && <CreateProjectDialog close={() => setCreating(false)} created={project => {
-      update(d => ({ ...d, members: d.members.map(m => m.id === selfId ? { ...m, access: { ...m.access, [project.key]: 'Администратор' } } : m) }))
+    {creating && <CreateProjectDialog space={space.name} close={() => setCreating(false)} created={(project,notes) => {
+      update(d => ({ ...d, projectNotes:{...d.projectNotes,[project.id]:notes}, members: d.members.map(m => m.id === selfId ? { ...m, access: { ...m.access, [project.key]: 'Администратор' } } : m) }))
       setCreating(false); setSearch({ section: 'projects', value: '' }); reload(); navigate(base + '/projects')
     }} />}
     <Drawer open={!!selectedId} title={selected?.name ?? t('projects')} onClose={() => setParams({})}>
@@ -77,7 +81,7 @@ export const WorkspacePages = observer(function WorkspacePages({ space, save, re
           disabled={local.requests.some(r => r.member === selfId && r.project === selected.key)}
           onClick={() => update(d => ({ ...d, requests: [...d.requests, { id: crypto.randomUUID(), member: selfId, project: selected.key, role: 'Наблюдатель' }] }))}>
           {l(local.requests.some(r => r.member === selfId && r.project === selected.key) ? 'Заявка подана' : 'Запросить доступ')}</Button></p>}
-        <Link to="/project_settings">{t('projectSettings')}</Link></>}
+        <Link to={base+'/projects/'+selected.id+'/settings'}>{t('projectSettings')}</Link></>}
       {summary?.tasks.map(task => <p key={task.id}>{task.key} · {task.title}</p>)}
       {!summary?.tasks.length && <p>{t(data.failed ? 'ws.unavailable' : !data.list || selected && !summary ? 'ws.loading' : selected ? 'ws.noTasks' : 'ws.noMatch')}</p>}
     </Drawer>

@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { useProject } from '../../../features/project/context'
+import { pathFor,save } from '../../../features/project/api'
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -10,16 +13,10 @@ interface ProjectSettingsFormValues {
 export const useProjectSettingsPage = () => {
   const { t } = useTranslation();
 
-  const PROJECT_TABS = [
-    { key: "/overview", label: t("overview") },
-    { key: "/board", label: t("board") },
-    { key: "/list", label: t("list") },
-    { key: "/modules", label: t("modules") },
-    { key: "/wiki", label: "Wiki" },
-    { key: "/time", label: t("time") },
-    { key: "/members", label: t("members") },
-    { key: "/project_settings", label: t("settings") },
-  ];
+  const ctx=useProject()
+  const project=ctx.data.project
+  const notes=ctx.local.projectNotes?.[project.id]
+  const [result,setResult]=useState('')
 
   const VISIBILITY_OPTIONS = [
     {
@@ -38,31 +35,32 @@ export const useProjectSettingsPage = () => {
 
   const methods = useForm<ProjectSettingsFormValues>({
     defaultValues: {
-      name: "Перезапуск сайта",
-      description: "Новый сайт и удобная авторизация",
-      visibility: "members_only",
+      name: project.name,
+      description: notes?.description ?? "",
+      visibility: (notes?.visibility ?? "members_only") as ProjectSettingsFormValues["visibility"],
     },
   });
 
-  const handleSaveProject: SubmitHandler<ProjectSettingsFormValues> = (
-    data,
-  ) => {
-    console.log("Сохраненные данные из react-hook-form:", data);
-  };
-
-  const handleDeleteProject = () => {
-    console.log("Удаление проекта");
+  const handleSaveProject: SubmitHandler<ProjectSettingsFormValues> = async data => {
+    const name=data.name.trim()
+    if(!name){methods.setError('name',{message:t('spaceError')});return}
+    setResult('')
+    try {
+      await save(pathFor(project.id),'PUT',{name})
+      ctx.update(d=>({...d,projectNotes:{...d.projectNotes,[project.id]:{...d.projectNotes?.[project.id],description:data.description,visibility:data.visibility}}}))
+      setResult(t('save')+' ✓');ctx.refresh()
+    } catch(error){setResult(String(error))}
   };
 
   return {
     state: {
-      PROJECT_TABS,
+      result,
       VISIBILITY_OPTIONS,
       methods,
     },
     functions: {
       handleSaveProject,
-      handleDeleteProject,
+
     },
   };
 };

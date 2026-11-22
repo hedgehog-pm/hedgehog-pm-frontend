@@ -2,13 +2,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthLayout } from './features/auth/AuthLayout'
 import { AuthForm } from './features/auth/AuthForm'
 import ThemeProviderAnt from './theme/ThemeProviderAnt'
-import Router from './Router/Router'
-import { useStore } from './stores/MobxStoreProvider'
-import { observer } from 'mobx-react-lite'
+
 import { WorkspaceFlow } from './features/workspaces/WorkspaceFlow'
 
-const App = observer(function App() {
-  const { themeStore } = useStore()
+function App() {
   return (
     <ThemeProviderAnt>
       <BrowserRouter>
@@ -22,11 +19,11 @@ const App = observer(function App() {
           </Route>
           <Route path="overview" element={<Navigate to="/workspaces" replace />} />
           <Route path="workspaces/*" element={<WorkspaceFlow />} />
-          <Route path="*" element={<Router onToggleTheme={themeStore.onToggleTheme} isDark={themeStore.isDarkMode} />} />
+          <Route path="*" element={<Navigate to="/workspaces" replace />} />
         </Routes>
       </BrowserRouter>
     </ThemeProviderAnt>
   )
-})
+}
 
 export default App

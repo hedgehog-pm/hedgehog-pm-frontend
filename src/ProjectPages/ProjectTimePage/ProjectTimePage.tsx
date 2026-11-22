@@ -1,19 +1,25 @@
+import './ProjectTimePage.scss'
+import { useState } from 'react'
+import type { Worklog } from '../../features/workspaces/tracker'
+import { WorklogDialog } from '../../features/project/WorklogDialog'
+import { ProjectDialog } from '../../features/project/ProjectDialog'
+import { pathFor,save } from '../../features/project/api'
+import { ProjectTabs } from '../../features/project/ProjectTabs'
+import { useProject } from '../../features/project/context'
 import { useTranslation } from "react-i18next";
 import Button from "../../ui/atoms/button/Button";
 import Title from "../../ui/atoms/typography/Title";
 import { useProjectTimePage } from "./hooks/useProjectTimePage";
-import { useLocation, useNavigate } from "react-router";
 import Select from "../../ui/atoms/select/Select";
 import Input from "../../ui/atoms/input/Input";
 import ProjectTimeItem from "./components/ProjectTimeItem";
-import clsx from "clsx";
-
 const ProjectTimePage = () => {
   const { t } = useTranslation();
-  const { state, functions } = useProjectTimePage();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { state, functions, logs } = useProjectTimePage();
+  const ctx = useProject();
 
+  const [entry,setEntry]=useState<Worklog>()
+  const [deleting,remove]=useState(false)
   return (
     <div className="pageWrapper">
       <main className="mainContent">
@@ -27,26 +33,13 @@ const ProjectTimePage = () => {
           <Button
             variant="secondary"
             htmlType="submit"
-            className="recordTimeButton"
+            className="recordTimeButton" disabled={!ctx.data.tasks.length} onClick={()=>ctx.logTime()}
           >
             {t("recordTime")}
           </Button>
         </div>
 
-        <nav className="tabsNav">
-          {state.PROJECT_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => navigate(tab.key)}
-              className={clsx("tabItem", {
-                ["tabItemActive"]: location.pathname === tab.key,
-              })}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
+        <ProjectTabs />
 
         <section className="statsGrid">
           {state.TIME_STATS.map((stat) => (
@@ -101,10 +94,16 @@ const ProjectTimePage = () => {
 
           <div className="tableTimeBody">
             {state.filteredLogs.map((time) => (
-              <ProjectTimeItem key={time.id} time={time} />
+              <ProjectTimeItem key={time.id} time={time} edit={()=>{setEntry(time.entry);remove(false)}} remove={()=>{setEntry(time.entry);remove(true)}} />
             ))}
           </div>
         </section>
+        {logs.error && <p role="alert">{logs.error} <Button onClick={logs.refresh}>{t('ws.retry')}</Button></p>}
+        {!logs.pending&&!logs.error&&!state.filteredLogs.length&&<p>{t('ws.noMatch')}</p>}
+        {entry && (deleting ? <ProjectDialog title={t('delete')} submit={t('delete')} danger close={()=>setEntry(undefined)} onSave={async()=>{
+          await save(pathFor(ctx.data.project.id)+'/tasks/'+entry.task_id+'/worklogs/'+entry.id,'DELETE');ctx.refresh()
+        }}>{entry.comment || new Date(entry.started_at).toLocaleString()}</ProjectDialog> :
+          <WorklogDialog id={ctx.data.project.id} tasks={ctx.data.tasks} entry={entry} saved={ctx.refresh} close={()=>setEntry(undefined)}/>)}
       </main>
     </div>
   );

@@ -1,19 +1,13 @@
 import "../ProjectTasksPage.scss";
 import clsx from "clsx";
 
-type TaskStatus =
-  | "in_progress"
-  | "planned"
-  | "created"
-  | "needs_clarification"
-  | "completed";
 
 interface ProjectTask {
-  id: string;
+  id: number;
   key: string;
   title: string;
   statusLabel: string;
-  status: TaskStatus;
+  status: string;
   priority: string;
   assignee: string;
   dueDate: string;
@@ -21,20 +15,21 @@ interface ProjectTask {
 }
 
 interface ProjectTaskProps {
+  open: (id:number)=>void;
   task: ProjectTask;
 }
 
-const ProjectTaskItem: React.FC<ProjectTaskProps> = ({ task }) => {
+const ProjectTaskItem: React.FC<ProjectTaskProps> = ({ task,open }) => {
   return (
     <div key={task.key} className="tableTaskRow">
       <div className={"cellText"}>{task.key}</div>
-      <div className={"cellText"}>{task.title}</div>
+      <div className="cellText"><button className="taskLink" onClick={()=>open(task.id)}>{task.title}</button></div>
       <div>
         <span
           className={clsx("statusBadge", {
             ["statusInProgress"]: task.status === "in_progress",
             ["statusPlanned"]: task.status === "planned",
-            ["statusCreated"]: task.status === "created",
+            ["statusCreated"]: task.status === "todo",
           })}
         >
           {task.statusLabel}

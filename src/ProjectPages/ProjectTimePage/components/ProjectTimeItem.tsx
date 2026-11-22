@@ -1,3 +1,5 @@
+import Button from '../../../ui/atoms/button/Button'
+import { useText } from '../../../features/workspaces/SectionUI'
 import "../ProjectTimePage.scss";
 
 interface ProjectTime {
@@ -7,21 +9,21 @@ interface ProjectTime {
   date: string;
   duration: string;
   comment: string;
-  period: "current_week" | "last_week" | "month";
 }
 
 interface ProjectTimeProps {
-  time: ProjectTime;
+  time: ProjectTime; edit:()=>void; remove:()=>void;
 }
 
-const ProjectTimeItem: React.FC<ProjectTimeProps> = ({ time }) => {
+const ProjectTimeItem: React.FC<ProjectTimeProps> = ({ time,edit,remove }) => {
+  const l=useText()
   return (
     <div key={time.id} className="tableTimeRow">
       <div className={"cellText"}>{time.taskTitle}</div>
       <div className={"cellText"}>{time.member}</div>
       <div className={"cellText"}>{time.date}</div>
       <div className={"cellText"}>{time.duration}</div>
-      <div className={"cellText"}>{time.comment}</div>
+      <div className={"cellText"}>{time.comment}<div><Button onClick={edit}>{l("Редактировать")}</Button> <Button onClick={remove}>{l("Удалить")}</Button></div></div>
     </div>
   );
 };

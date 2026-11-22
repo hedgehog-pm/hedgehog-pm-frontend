@@ -1,8 +1,8 @@
+import { ProjectTabs } from '../../features/project/ProjectTabs'
+import { useProject } from '../../features/project/context'
 import { useTranslation } from "react-i18next";
 import "./ProjectTasksPage.scss";
-import { useProjectTasksPage } from "./hooks/useProjectTasksPage";
-import { useLocation, useNavigate } from "react-router";
-import clsx from "clsx";
+import { useTaskRows } from "../../features/project/useTaskRows";
 import Title from "../../ui/atoms/typography/Title";
 import Button from "../../ui/atoms/button/Button";
 import ProjectTaskItem from "./components/ProjectTasksItem";
@@ -11,9 +11,8 @@ import Input from "../../ui/atoms/input/Input";
 
 const ProjectTasksPage = () => {
   const { t } = useTranslation();
-  const { state, functions } = useProjectTasksPage();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { state, functions } = useTaskRows();
+  const ctx = useProject();
 
   return (
     <div className="pageWrapper">
@@ -25,25 +24,12 @@ const ProjectTasksPage = () => {
             </Title>
             <span className="pageSubtitle">{t("descriptionTasksPage")}</span>
           </div>
-          <Button variant="secondary" htmlType="submit" className="addButton">
+          <Button variant="secondary" htmlType="submit" className="addButton" onClick={ctx.createTask}>
             {t("createTask")}
           </Button>
         </div>
 
-        <nav className="tabsNav">
-          {state.PROJECT_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => navigate(tab.key)}
-              className={clsx("tabItem", {
-                ["tabItemActive"]: location.pathname === tab.key,
-              })}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
+        <ProjectTabs />
 
         <section className="filtersRow">
           <Input
@@ -85,15 +71,15 @@ const ProjectTasksPage = () => {
             <span>{t("deadline")}</span>
           </div>
 
-          <div className="tableTaskBody">
+          <div className="tableTaskBody">{!state.filteredTasks.length && <p>{t("ws.noTasks")}</p>}
             {state.filteredTasks.map((task) => (
-              <ProjectTaskItem key={task.id} task={task} />
+              <ProjectTaskItem key={task.id} task={task} open={ctx.openTask} />
             ))}
           </div>
         </section>
 
         <div className="summaryFooter">
-          {state.filteredTasks.length} из 7 задач · {state.totalHours} ч оценки
+          {state.filteredTasks.length} из {ctx.data.tasks.length} задач · {state.totalHours} ч оценки
         </div>
       </main>
     </div>

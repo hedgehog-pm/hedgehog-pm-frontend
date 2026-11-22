@@ -3,7 +3,7 @@
   position: sticky !important;
   top: 0;
 
-  :global(.ant-layout-sider-children) {
+  .ant-layout-sider-children {
     display: flex;
     flex-direction: column;
     height: 100%;

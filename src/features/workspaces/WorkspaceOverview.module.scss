@@ -52,3 +52,8 @@
 .panel .form { max-width: 680px; }
 .panel .tabs { margin-bottom: 0; }
 .danger { margin: 24px 0; background: var(--surface-accent-red, #ffe9ee); color: var(--text-primary); border-radius: 10px; padding: 20px; }
+
+.project { min-width: 0; color: var(--text-primary); }
+.project :global(.taskLink) { font: inherit; border: 0; padding: 0; background: transparent; color: var(--text-accent); cursor: pointer; text-align: start; }
+.project :global(.tabsNav) { flex-wrap: wrap; }
+@media(max-width:720px){ .project :global(.mainContent){ padding: 16px; } .project :global(.filtersRow) { flex-wrap:wrap; } .project :global(.tableTaskWrapper),.project :global(.tableTimeWrapper) { overflow-x:auto; } }

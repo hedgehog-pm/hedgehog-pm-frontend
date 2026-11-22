@@ -9,7 +9,12 @@ export type Invitation = { id: string; email: string; role: Role; expires: strin
 export type AccessRequest = { id: string; member: string; project: string; role: string }
 export type Proposal = { id: string; title: string; description: string; author: string; status: string }
 export type TaskLink = { assignee?: string; created?: boolean; watching?: boolean }
+export type ProjectNotes = { description?:string; visibility?:string; wiki?:Record<string,string> }
 export type WorkspaceData = {
+  projectNotes?: Record<number,ProjectNotes>
+  comments?: Record<string,string[]>
+  checks?: Record<string,{id:string;title:string;done:boolean}[]>
+  logAuthors?: Record<string,string>
   members: Member[]; teams: Team[]; invitations: Invitation[]; requests: AccessRequest[]; proposals: Proposal[]
   taskLinks: Record<string, TaskLink>
 }
