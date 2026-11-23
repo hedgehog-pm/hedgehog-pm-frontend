@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { formatDate, duration } from '../../../features/project/format'
 import { useCallback,useState } from 'react'
 import { useProject } from '../../../features/project/context'
@@ -12,12 +13,11 @@ export function useProjectTimePage(){
   const [searchQuery,setSearchQuery]=useState('')
   const [selectedMember,setSelectedMember]=useState('all')
   const [selectedPeriod,setSelectedPeriod]=useState('all')
-  const now=new Date(),start=new Date(now)
-  start.setHours(0,0,0,0); start.setDate(start.getDate()-(start.getDay()+6)%7)
-  const end=new Date(start);end.setDate(end.getDate()+7)
-  if(selectedPeriod==='last'){end.setTime(start.getTime());start.setDate(start.getDate()-7)}
+  const week=dayjs().locale('ru').startOf('week')
+  const start=selectedPeriod==='last'?week.subtract(1,'week'):week
+  const end=start.add(1,'week')
   const rows=(logs.value??[]).filter(entry=>{
-    const when=new Date(entry.started_at)
+    const when=dayjs(entry.started_at)
     return (selectedPeriod==='all'||when>=start&&when<end) && [searchQuery,ctx.query].every(q=>(entry.task.key+' '+entry.task.title).toLowerCase().includes(q.trim().toLowerCase()))
     && (selectedMember==='all'||ctx.local.logAuthors?.[entry.task.key+':'+entry.id]===selectedMember)
   })

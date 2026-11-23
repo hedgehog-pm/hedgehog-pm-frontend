@@ -10,7 +10,7 @@ export function ProjectDialog({ title,subtitle,submit,danger,width=760,close,onS
   const lock = useRef(false)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
-  return <Modal open centered title={title} width={width} rootClassName={styles.dialog} footer={null} closable={!busy} keyboard={!busy} maskClosable={!busy} onCancel={close}>
+  return <Modal open centered title={title} width={width} rootClassName={styles.dialog} footer={null} closable={!busy} keyboard={!busy} mask={{closable:!busy}} onCancel={close}>
     {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
     <form className={styles.form} onSubmit={async e=>{
       e.preventDefault()

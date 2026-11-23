@@ -12,8 +12,7 @@ import { useTranslation } from "react-i18next";
 import Button from "../../ui/atoms/button/Button";
 import Title from "../../ui/atoms/typography/Title";
 import { useProjectTimePage } from "./hooks/useProjectTimePage";
-import Select from "../../ui/atoms/select/Select";
-import Input from "../../ui/atoms/input/Input";
+import { Input } from 'antd'
 import ProjectTimeItem from "./components/ProjectTimeItem";
 const ProjectTimePage = () => {
   const { t } = useTranslation();
@@ -54,37 +53,12 @@ const ProjectTimePage = () => {
           ))}
         </section>
 
-        <section className="filtersRow">
-          <Input
-            placeholder={t('Поиск задач',{ns:'workspace',defaultValue:'Поиск задач'})}
-            inputContainerClassName="projectSearch"
-            value={state.searchQuery}
-            onChange={functions.setSearchQuery}
-            className="searchInput"
-            variant="borderless"
-          />
-
-          <Select
-            value={state.selectedPeriod}
-            onChange={(val) =>
-              functions.setSelectedPeriod((val as string) || "all")
-            }
-            options={state.PERIOD_OPTIONS}
-            suffixIcon={true}
-            classNameContainer="filterSelect"
-            menuPortalTarget={document.body}
-          />
-
-          <Select
-            value={state.selectedMember}
-            onChange={(val) =>
-              functions.setSelectedMember((val as string) || "all")
-            }
-            options={state.MEMBER_OPTIONS}
-            suffixIcon={true}
-            classNameContainer="filterSelect"
-            menuPortalTarget={document.body}
-          />
+        <section className="taskFilters" aria-label="Фильтры трудозатрат">
+          <Input allowClear aria-label="Поиск задач" placeholder="Поиск по ключу или названию" value={state.searchQuery} onChange={e=>functions.setSearchQuery(e.target.value)}/>
+          <select aria-label="Период" value={state.selectedPeriod} onChange={e=>functions.setSelectedPeriod(e.target.value)}>
+            {state.PERIOD_OPTIONS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>
+          <select aria-label="Автор записи" value={state.selectedMember} onChange={e=>functions.setSelectedMember(e.target.value)}>
+            {state.MEMBER_OPTIONS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>
         </section>
 
         <div className="timeViews" aria-label="Вид отчёта">

@@ -27,7 +27,7 @@ export function TaskEditor({ data,task,local,update,close,saved }:Props) {
       <label>{l('Тип задачи')}<select name="type" required defaultValue={task?.task_type_id} disabled={!!task}>{options(data.types,true)}</select></label>
       <label>{l('Приоритет')}<select name="priority" required defaultValue={task?.priority_id ?? data.defaultPriority}>{options(data.priorities,true)}</select></label>
       <label>{l('Исполнитель')}<select name="assignee" defaultValue={task ? local.taskLinks[task.key]?.assignee ?? '' : 'self'}><option value="">—</option>
-        {local.members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+        {local.members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select><small className={styles.meta}>Назначение сохраняется в этом браузере.</small></label>
       <label>{l('Модуль')}<select name="module" defaultValue={task?.module_id ?? ''}><option value="">—</option>{options(data.modules)}</select></label>
       <label>{l('Оценка, ч')}<input type="number" min="0" max="596523" step="any" name="estimate" defaultValue={task?.estimate_seconds == null ? '' : task.estimate_seconds/3600} /></label>
       <label>{l('Срок')}<input type="date" name="due" defaultValue={task?.due_date ?? ''} /></label>

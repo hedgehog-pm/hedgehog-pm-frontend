@@ -19,8 +19,8 @@ import type { UpdateData,WorkspaceData } from '../workspaces/workspaceData'
 import Button from '../../ui/atoms/button/Button'
 
 const views={ overview:ProjectDetail, board:ProjectBoard, list:ProjectList, modules:ProjectModules, time:ProjectTime }
-type Props={ id:number; tab:string; fullId?:number; workspace:string; query:string; local:WorkspaceData; update:UpdateData; changed:()=>void }
-export function ProjectArea({ id,tab,fullId,workspace,query,local,update,changed }:Props){
+type Props={ id:number; tab:string; fullId?:number; workspace:string; query:string; local:WorkspaceData; update:UpdateData }
+export function ProjectArea({ id,tab,fullId,workspace,query,local,update }:Props){
   const l=useText()
   const load=useLoad(useCallback(signal=>projectData(id,signal),[id]))
   const [params,setParams]=useSearchParams()
@@ -43,7 +43,7 @@ export function ProjectArea({ id,tab,fullId,workspace,query,local,update,changed
     setParams(next)
   }
   function close(){const next=new URLSearchParams(params);next.delete('dialog');next.delete('task');setParams(next,{replace:true})}
-  function refresh(){load.refresh();changed()}
+  function refresh(){load.refresh()}
   return <ProjectContext.Provider value={{data,local,update,workspace,base,query,refresh,createTask:()=>show('new'),
     openTask:id=>show('preview',id),editTask:id=>show('edit',id),logTime:id=>show('time',id)}}>
     {load.error && <p role="alert">{load.error} <Button onClick={load.refresh}>{l('Повторить')}</Button></p>}

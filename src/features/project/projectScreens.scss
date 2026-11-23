@@ -46,3 +46,9 @@
   .boardArea .taskFilters { margin:0; }
   .boardArea > [data-board-tools] { align-self:flex-start; }
 }
+
+.projectScreen .titleRow > button { background:#1361a8; color:white; border-radius:7px; }
+.projectScreen .titleRow > button span { color:white; }
+[data-theme='dark'] .projectScreen .titleRow > button { background:var(--surface-accent); }
+.projectScreen .taskFilters .ant-input-affix-wrapper { padding:5px 10px; min-height:34px; }
+.projectScreen .taskFilters .ant-input { background:transparent; min-height:0; padding:0; }

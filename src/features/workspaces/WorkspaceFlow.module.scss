@@ -39,3 +39,6 @@
   background: url('../../assets/auth/search.svg') 12px center / 20px no-repeat,
     url('../../assets/auth/chevron.svg') right 14px center / 16px no-repeat, var(--surface-secondary);
 }
+
+.list li { padding:16px; border:1px solid var(--surface-secondary); border-radius:8px; }
+.list li a { padding:8px 14px; background:var(--surface-accent); color:var(--text-accent); border-radius:6px; font-weight:600; }

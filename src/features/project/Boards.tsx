@@ -47,6 +47,11 @@ function BoardView({id,visible,changed,picker,create}:{create:()=>void;picker:Re
   const [move,setMove]=useState<{task:Task;column?:Column;before?:number}>()
   const [busy,setBusy]=useState(false)
   const [notice,setNotice]=useState('')
+  useEffect(()=>{
+    if(!notice) return
+    const timer=window.setTimeout(()=>setNotice(''),4800)
+    return ()=>window.clearTimeout(timer)
+  },[notice])
   const lock=useRef(false)
   const life=useRef<AbortController | undefined>(undefined)
   useEffect(()=>{const ctrl=new AbortController();life.current=ctrl;return ()=>ctrl.abort()},[])
@@ -106,12 +111,19 @@ function BoardView({id,visible,changed,picker,create}:{create:()=>void;picker:Re
       if(action.kind==='delete'){await save(url,'DELETE');changed();return}
       if(action.kind==='remove-column') await save(url+'/columns/'+c!.id,'DELETE')
       else if(action.kind==='rename'){await save(url,'PUT',{name:requiredText(f,'name',l('Введите название'))});changed()}
-      else await save(url+'/columns'+(c?'/'+c.id:''),c?'PUT':'POST',{name:requiredText(f,'name',l('Введите название')),position:Number(f.get('position')),status_ids:f.getAll('statuses').map(Number)})
+      else {
+        const statusIds=f.getAll('statuses').map(Number)
+        if(!statusIds.length) throw new Error('Выберите хотя бы один статус')
+        await save(url+'/columns'+(c?'/'+c.id:''),c?'PUT':'POST',{
+          name:requiredText(f,'name',l('Введите название')),position:Number(f.get('position')),status_ids:statusIds,
+        })
+      }
       loaded.refresh()
     }}>
       {action.kind==='delete' || action.kind==='remove-column' ? <p>{action.column?.name??board.name}</p> : <label>{l('Название')}<Input name="name" required defaultValue={action.kind==='rename'?board.name:action.column?.name}/></label>}
       {action.kind==='column' && <><label>{l('Позиция')}<select name="position" defaultValue={action.column?.position??board.columns.length}>{Array.from({length:board.columns.length+(action.column?0:1)},(_,i)=><option key={i} value={i}>{i+1}</option>)}</select></label>
-        <label>{l('Статусы')}<select required name="statuses" multiple defaultValue={action.column?.status_ids.map(String)??available.slice(0,1).map(s=>String(s.id))}>{available.map(s=><option key={s.id} value={s.id}>{label(s.name)}</option>)}</select></label></>}
+        <fieldset className={layout.statusOptions}><legend>Статусы колонки</legend>{available.map((s,index)=>
+          <label key={s.id}><input type="checkbox" name="statuses" value={s.id} defaultChecked={action.column? action.column.status_ids.includes(s.id) : index===0}/>{label(s.name)}</label>)}</fieldset></>}
     </ProjectDialog>}
     {move && <MoveTask task={move.task} columns={board.columns} target={move.column?.id} before={move.before} url={url} close={()=>setMove(undefined)} done={()=>{refresh();loaded.refresh()}}/>}
   </>

@@ -33,7 +33,7 @@ export function CreateProjectDialog({ space, close, created }: { space:string; c
       setBusy(false)
     }
   }
-  return <Modal open centered rootClassName={styles.dialog} width={760} title={t('ws.create')} footer={null} onCancel={close} closable={!busy} keyboard={!busy} maskClosable={!busy}>
+  return <Modal open centered rootClassName={styles.dialog} width={760} title={t('ws.create')} footer={null} onCancel={close} closable={!busy} keyboard={!busy} mask={{closable:!busy}}>
     <form onSubmit={submit} className={styles.form}>
       <p className={styles.subtitle}>{space}</p>
       <FormField label={t('name')} name="name" autoFocus required disabled={busy} />

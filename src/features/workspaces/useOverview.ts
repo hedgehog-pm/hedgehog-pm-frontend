@@ -1,3 +1,5 @@
+import dayjs from 'dayjs'
+import 'dayjs/locale/ru'
 import { useEffect, useState } from 'react'
 import { mapLimited, projects, projectSummary, weeklyTime, type Project, type Summary } from './tracker'
 
@@ -31,9 +33,7 @@ export function useOverview(revision: number, scope: 'projects' | 'tasks' | 'ove
         if (scope !== 'overview') return
         stage = 'time'
         const now = new Date()
-        const monday = new Date(now)
-        monday.setDate(now.getDate() - (now.getDay() + 6) % 7)
-        monday.setHours(0, 0, 0, 0)
+        const monday = dayjs(now).locale('ru').startOf('week').toDate()
         const tasks = summaries.flatMap(({ project, tasks }) => tasks.map(task => ({ project, task })))
         const times = await mapLimited(tasks, ({ project, task }) => weeklyTime(project.id, task.id, monday, now, signal), signal)
         update({ ...state, hours: times.reduce((total, time) => total + time, 0) / 3600 })

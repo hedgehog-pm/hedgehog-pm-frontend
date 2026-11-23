@@ -22,7 +22,7 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, s
   const { data, local, openTask } = useProject()
   const l = useText(), label = useTrackerLabel()
   const root = useRef<HTMLDivElement>(null)
-  const start = useRef<{ task: Task; x: number; y: number; id: number } | null>(null)
+  const releaseListeners = useRef<(() => void) | null>(null)
   const active = useRef<Drag | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const suppressClick = useRef(false)
@@ -35,7 +35,8 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, s
   }
   function stop(commit = false) {
     const current = active.current
-    start.current = null
+    releaseListeners.current?.()
+    releaseListeners.current = null
     show(null)
     if (commit && current?.dest) {
       if (!current.pointer) savedFocus.current = current.task.id
@@ -57,15 +58,29 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, s
     if (busy || e.button !== 0 || !e.isPrimary) return
     const handle = (e.target as Element).closest('[data-grip]')
     if (!handle && e.pointerType !== 'mouse') return
-    start.current = { task, x: e.clientX, y: e.clientY, id: e.pointerId }
-  }
-  function pointerMove(e: PointerEvent) {
-    const source = start.current
-    if (!source || source.id !== e.pointerId || !e.buttons) return
-    if (!active.current && Math.hypot(e.clientX-source.x, e.clientY-source.y) < 6) return
-    if (!root.current?.hasPointerCapture(e.pointerId)) root.current?.setPointerCapture(e.pointerId)
-    suppressClick.current = true
-    show({ task: source.task, dest: hit(e.clientX, e.clientY, source.task.id), pointer: { x: e.clientX, y: e.clientY } })
+    releaseListeners.current?.()
+    const startX=e.clientX, startY=e.clientY, pointerId=e.pointerId
+    function update(event:globalThis.PointerEvent) {
+      if(event.pointerId!==pointerId) return
+      if(!event.buttons){stop();return}
+      if(!active.current && Math.hypot(event.clientX-startX,event.clientY-startY)<6) return
+      event.preventDefault()
+      suppressClick.current=true
+      show({task,dest:hit(event.clientX,event.clientY,task.id),pointer:{x:event.clientX,y:event.clientY}})
+    }
+    function finish(event:globalThis.PointerEvent) {
+      if(event.pointerId!==pointerId) return
+      if(active.current?.pointer) active.current={...active.current,dest:hit(event.clientX,event.clientY,task.id)}
+      stop(event.type==='pointerup')
+    }
+    window.addEventListener('pointermove',update,{passive:false})
+    window.addEventListener('pointerup',finish)
+    window.addEventListener('pointercancel',finish)
+    releaseListeners.current=()=>{
+      window.removeEventListener('pointermove',update)
+      window.removeEventListener('pointerup',finish)
+      window.removeEventListener('pointercancel',finish)
+    }
   }
   const pointerActive = !!drag?.pointer
   useEffect(() => {
@@ -91,16 +106,14 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, s
     return () => cancelAnimationFrame(frame)
   }, [pointerActive])
   useEffect(() => {
-    function cancel() { start.current = null; active.current = null; setDrag(null) }
+    function cancel() { releaseListeners.current?.(); releaseListeners.current=null; active.current=null; setDrag(null) }
     function escape(e: globalThis.KeyboardEvent) { if (e.key === 'Escape') cancel() }
-    function released() { start.current = null }
     window.addEventListener('keydown', escape)
     window.addEventListener('blur', cancel)
-    window.addEventListener('pointerup', released)
     return () => {
       window.removeEventListener('keydown', escape)
       window.removeEventListener('blur', cancel)
-      window.removeEventListener('pointerup', released)
+      releaseListeners.current?.()
     }
   }, [])
   useEffect(() => {
@@ -134,9 +147,7 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, s
     root.current?.querySelector(anchor)?.scrollIntoView({block:'nearest',inline:'nearest'})
   }
   const targetName = columns.find(c=>c.id===drag?.dest?.column)?.name
-  return <><div ref={root} className={styles.board} onPointerMove={pointerMove}
-    onPointerUp={()=>{ if(active.current?.pointer) stop(true); else start.current=null }}
-    onPointerCancel={()=>stop()} onLostPointerCapture={e=>{if(e.target===e.currentTarget && active.current?.pointer) stop()}}
+  return <><div ref={root} className={styles.board} onDragStart={event=>event.preventDefault()}
     onClickCapture={e=>{if(suppressClick.current && e.detail!==0){e.stopPropagation();e.preventDefault();suppressClick.current=false}}}>
     {columns.map((col,index)=>{
       const cards = col.tasks.filter(t=>seen.has(t.id))

@@ -40,7 +40,7 @@ export function TaskView({task,full,close}:{task:Task; full?:boolean; close:()=>
   return full ? <><div className="titleRow"><div><h1>{task.title}</h1><Link to={base+'/list'}>{task.key} · {data.project.name}</Link></div><Button onClick={()=>editTask(task.id)}>{l('Редактировать')}</Button></div>
     <div className={styles.summary}><section className={styles.panel}>{detail}</section><aside className={styles.panel}>{fields}</aside></div>
     {deleting && <ProjectDialog title={l('Удалить задачу')} submit={l('Удалить')} danger close={()=>setDeleting(false)} onSave={async()=>{await save(url,'DELETE');refresh();close()}}>{title}</ProjectDialog>}
-  </> : <Drawer open width="min(920px, 100vw)" rootClassName={styles.drawer} title={title} closable={false} onClose={close}>
+  </> : <Drawer open size="min(920px, 100vw)" rootClassName={styles.drawer} title={title} closable={false} onClose={close}>
     <div className={styles.preview}><Button onClick={close}>{l('Закрыть')}</Button>
       <h2>{title}</h2><p className={styles.subtitle}>{l('Быстрый просмотр задачи')}</p>
       <span className={styles.badge}>{label(status)}</span>
@@ -50,6 +50,7 @@ export function TaskView({task,full,close}:{task:Task; full?:boolean; close:()=>
       <p className={styles.meta}>{l('Учтено, ч')} · {logs.value ? +(logs.value.reduce((n,i)=>n+i.time_spent_seconds,0)/3600).toFixed(2) : '—'} · {l('Оценка, ч')} · {task.estimate_seconds==null?'—':task.estimate_seconds/3600}</p>
       {logs.error && <Button onClick={logs.refresh}>{l('Повторить')}</Button>}
       <Link className={styles.primaryLink} to={base+'/task/'+task.id}>{l('Открыть полную страницу')}</Link>
-      <Button onClick={()=>logTime(task.id)}>{l('Записать время')}</Button>
+      <div className={styles.actions}><Button onClick={()=>editTask(task.id)}>{l('Редактировать')}</Button>
+        <Button onClick={()=>logTime(task.id)}>{l('Записать время')}</Button></div>
     </div></Drawer>
 }
