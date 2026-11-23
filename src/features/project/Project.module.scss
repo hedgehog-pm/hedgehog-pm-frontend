@@ -46,3 +46,9 @@
 
 .dialog :global(.ant-modal-mask),.drawer :global(.ant-drawer-mask) { background:rgb(0 0 0 / 20%); }
 :global([data-theme='dark']) .dialog :global(.ant-modal-mask),:global([data-theme='dark']) .drawer :global(.ant-drawer-mask) { background:rgb(0 0 0 / 40%); }
+
+.dialog :global(.ant-modal-container) { padding:28px; }
+.dialog .form fieldset { gap:14px; }
+.dialog .actions { justify-content:flex-end; border-top:1px solid var(--surface-secondary); padding-top:16px; }
+.dialog .form input:focus-visible,.dialog .form select:focus-visible,.dialog .form textarea:focus-visible { outline:2px solid var(--text-accent); }
+.dialog [role=alert] { color:var(--text-accent-red); margin:0; }

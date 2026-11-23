@@ -9,9 +9,9 @@ import { selfId, type WorkspaceData } from './workspaceData'
 type Props = {
   local: WorkspaceData
   name: string; query: string; data: Snapshot; create: () => void; reload: () => void
-  open: (id: number) => void; directory: () => void
+  openTask:(project:number,task:number)=>void; open: (id: number) => void; directory: () => void
 }
-export function WorkspaceOverview({ local, name, query, data, create, reload, open, directory }: Props) {
+export function WorkspaceOverview({ local, name, query, data, create, reload, open, openTask, directory }: Props) {
   const { t, i18n } = useTranslation()
   const keyword = query.trim().toLocaleLowerCase()
   const matches = (text: string) => text.toLocaleLowerCase().includes(keyword)
@@ -44,7 +44,7 @@ export function WorkspaceOverview({ local, name, query, data, create, reload, op
           {!filtered.length && <p role="status">{data.list ? t(query ? 'ws.noMatch' : 'ws.empty') : t(data.failed ? 'ws.unavailable' : 'ws.loading')}</p>}
           {!!filtered.length && <Button onClick={() => directory()}>{t('ws.all')}</Button>}
         </section><aside className={styles.activity}><h2>{t('ws.recent')}</h2>
-          {recent.map(({ project, task }) => <button key={task.key} onClick={() => open(project.id)}>
+          {recent.map(({ project, task }) => <button key={task.key} onClick={() => openTask(project.id,task.id)}>
             {task.key} · {task.title}<small>{formatDate(task.updated_at,true)} · {project.name}</small></button>)}
           {!recent.length && <p>{t(data.summaries ? 'ws.noChanges' : data.failed ? 'ws.unavailable' : 'ws.loading')}</p>}
         </aside></div>

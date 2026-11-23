@@ -1,34 +1,14 @@
-import { useTranslation } from "react-i18next";
-import Button from "../../../ui/atoms/button/Button";
-import "../ProjectModulesPage.scss";
+import { FolderOutlined } from '@ant-design/icons'
+import Button from '../../../ui/atoms/button/Button'
+import '../ProjectModulesPage.scss'
 
-interface ProjectModule {
-  id: string;
-  name: string;
-  description: string;
-  tasks: string;
+type Props = {name:string; done:number; total:number; open:()=>void; edit:()=>void}
+export default function ProjectModuleItem({name,done,total,open,edit}:Props) {
+  const percent=total ? Math.round(done*100/total) : 0
+  return <article className="moduleItem">
+    <div className="moduleTitle"><FolderOutlined/> {name}</div>
+    <div className="moduleProgress"><span>Выполнено {done} из {total}</span><strong>{percent}%</strong></div>
+    <progress aria-label={'Прогресс модуля '+name} value={done} max={total || 1}/>
+    <div className="moduleActions"><Button onClick={open}>Открыть задачи</Button><Button variant="ghost" onClick={edit}>Изменить</Button></div>
+  </article>
 }
-
-interface ProjectModuleItemProps {
-  module: ProjectModule; open:()=>void; edit:()=>void;
-}
-
-const ProjectModuleItem: React.FC<ProjectModuleItemProps> = ({ module,open,edit }) => {
-  const { t } = useTranslation();
-
-  return (
-    <div className="moduleItem">
-      <div className="moduleTitle">{module.name}</div>
-      <div className="moduleDescription">{module.description}</div>
-      <div className="moduleTasks">{module.tasks}</div>
-      <Button variant="secondary" className="openButton" onClick={open}>
-        {t("openTasks")}
-      </Button>
-      <Button variant="secondary" className="editModuleButton" onClick={edit}>
-        {t("edit")}
-      </Button>
-    </div>
-  );
-};
-
-export default ProjectModuleItem;

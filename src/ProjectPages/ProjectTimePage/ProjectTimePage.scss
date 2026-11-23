@@ -92,3 +92,13 @@
   font-size: 14px;
   color: var(--text-primary);
 }
+
+.projectTime .timeComment,.timeViews,.timeTotals>div { display:flex; align-items:center; gap:10px; }
+.timeComment { justify-content:space-between; overflow-wrap:anywhere; }
+.timeMenu,.timeViews button { cursor:pointer; color:var(--text-secondary); border:0; border-radius:6px; padding:6px 10px; background:transparent; font:inherit; }
+.timeMenu { font-size:20px; }
+.timeMenu:hover,.timeViews button[aria-pressed=true] { color:var(--text-accent); background:var(--surface-accent); }
+.timeViews { margin:16px 0; }
+.timeTotals>div { background:var(--background-primary); padding:14px; border-bottom:1px solid var(--surface-secondary); }
+.timeTotals span { margin-inline-start:auto; color:var(--text-secondary); }
+.timeTotals strong { min-width:88px; text-align:end; }

@@ -1,4 +1,4 @@
-import Button from '../../../ui/atoms/button/Button'
+import { Dropdown } from 'antd'
 import { useText } from '../../../features/workspaces/SectionUI'
 import "../ProjectTimePage.scss";
 
@@ -23,7 +23,10 @@ const ProjectTimeItem: React.FC<ProjectTimeProps> = ({ time,edit,remove }) => {
       <div className={"cellText"}>{time.member}</div>
       <div className={"cellText"}>{time.date}</div>
       <div className={"cellText"}>{time.duration}</div>
-      <div className={"cellText"}>{time.comment}<div><Button onClick={edit}>{l("Редактировать")}</Button> <Button onClick={remove}>{l("Удалить")}</Button></div></div>
+      <div className="cellText timeComment"><span>{time.comment || '—'}</span><Dropdown trigger={['click']} menu={{items:[
+        {key:'edit',label:l('Редактировать'),onClick:edit},
+        {key:'delete',label:l('Удалить'),danger:true,onClick:remove},
+      ]}}><button className="timeMenu" aria-label={'Действия с записью '+time.taskTitle}>⋯</button></Dropdown></div>
     </div>
   );
 };

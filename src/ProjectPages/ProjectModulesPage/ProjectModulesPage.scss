@@ -83,3 +83,8 @@
   font-size: 13px;
   color: var(--text-secondary);
 }
+
+.projectModules .moduleItem { gap:14px; border:1px solid var(--surface-secondary); }
+.moduleProgress,.moduleActions { display:flex; align-items:center; gap:12px; }
+.moduleProgress { justify-content:space-between; font-size:14px; color:var(--text-secondary); }
+.moduleItem progress { display:block; width:100%; height:7px; accent-color:var(--text-accent); }

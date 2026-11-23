@@ -41,17 +41,19 @@ const ProjectModulesPage = () => {
         </div>
         <ProjectTabs />
         <div className="modulesList">
-          {ctx.data.modules.map((module) => (
-            <ProjectModuleItem key={module.id} module={{id:String(module.id),name:module.name,description:'',tasks:String(ctx.data.tasks.filter(t=>t.module_id===module.id).length)+' '+l('Задач')}} open={()=>navigate(ctx.base+'/list?module='+module.id)} edit={()=>edit(module.id)} />
-          ))}
+          {ctx.data.modules.map(module=>{
+            const tasks=ctx.data.tasks.filter(t=>t.module_id===module.id)
+            const done=tasks.filter(t=>ctx.data.statuses.some(s=>s.id===t.status_id && s.category==='done')).length
+            return <ProjectModuleItem key={module.id} name={module.name} done={done} total={tasks.length} open={()=>navigate(ctx.base+'/list?module='+module.id)} edit={()=>edit(module.id)}/>
+          })}
         </div>
         {!ctx.data.modules.length && <p>{l('Модулей пока нет')}</p>}
-        {editing!==undefined && <ProjectDialog title={l(deleting?'Удалить модуль':module?'Редактировать модуль':'Создать модуль')} submit={l(deleting?'Удалить':'Сохранить')} close={()=>{edit(undefined);remove(false)}} onSave={async f=>{
+        {editing!==undefined && <ProjectDialog danger={deleting} title={l(deleting?'Удалить модуль':module?'Редактировать модуль':'Создать модуль')} submit={l(deleting?'Удалить':'Сохранить')} close={()=>{edit(undefined);remove(false)}} onSave={async f=>{
           if(deleting) await save(url,'DELETE')
           else await save(url,module?'PUT':'POST',{name:requiredText(f,'name',l('Введите название'))})
           ctx.refresh()
         }}>{deleting?<p>{module?.name}</p>:<label>{l('Название')}<Input name="name" required defaultValue={module?.name}/></label>}
-          {module&&!deleting&&<Button variant="error" onClick={()=>remove(true)}>{l('Удалить модуль')}</Button>}
+          {module&&!deleting&&<Button variant="error" disabled={ctx.data.tasks.some(t=>t.module_id===module.id)} title="Удалить можно только пустой модуль" onClick={()=>remove(true)}>{l('Удалить модуль')}</Button>}
         </ProjectDialog>}
       </main>
     </div>

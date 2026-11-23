@@ -1,3 +1,5 @@
+import { duration, formatDate } from '../../features/project/format'
+import { Skeleton } from '../../features/project/Skeleton'
 import './ProjectTimePage.scss'
 import { useState } from 'react'
 import type { Worklog } from '../../features/workspaces/tracker'
@@ -18,6 +20,7 @@ const ProjectTimePage = () => {
   const { state, functions, logs } = useProjectTimePage();
   const ctx = useProject();
 
+  const [grouped,setGrouped]=useState(false)
   const [entry,setEntry]=useState<Worklog>()
   const [deleting,remove]=useState(false)
   return (
@@ -45,7 +48,7 @@ const ProjectTimePage = () => {
           {state.TIME_STATS.map((stat) => (
             <div key={stat.label} className="statCard">
               <div className="statLabel">{stat.label}</div>
-              <div className="statValue">{stat.value}</div>
+              <div className="statValue">{logs.value ? stat.value : '—'}</div>
               <div className="statSubtext">{stat.subtext}</div>
             </div>
           ))}
@@ -84,7 +87,14 @@ const ProjectTimePage = () => {
           />
         </section>
 
-        <section className="tableTimeWrapper">
+        <div className="timeViews" aria-label="Вид отчёта">
+          <button aria-pressed={!grouped} onClick={()=>setGrouped(false)}>Журнал</button>
+          <button aria-pressed={grouped} onClick={()=>setGrouped(true)}>По задачам</button>
+        </div>
+        {logs.pending && !logs.value ? <Skeleton/> : grouped ? <section aria-label="Сумма по задачам" className="timeTotals">
+          {state.byTask.map(item=><div key={item.id}><button className="taskLink" onClick={()=>ctx.openTask(item.id)}>{item.title}</button>
+            <span>Записей: {item.count}</span><strong>{duration(item.seconds)}</strong></div>)}
+        </section> : <section className="tableTimeWrapper">
           <div className="tableTimeHeader">
             <span>{t("task")}</span>
             <span>{t("participant")}</span>
@@ -98,12 +108,12 @@ const ProjectTimePage = () => {
               <ProjectTimeItem key={time.id} time={time} edit={()=>{setEntry(time.entry);remove(false)}} remove={()=>{setEntry(time.entry);remove(true)}} />
             ))}
           </div>
-        </section>
+        </section>}
         {logs.error && <p role="alert">{logs.error} <Button onClick={logs.refresh}>{t('ws.retry')}</Button></p>}
-        {!logs.pending&&!logs.error&&!state.filteredLogs.length&&<p>{t('ws.noMatch')}</p>}
+        {!logs.pending&&!logs.error&&!state.filteredLogs.length&&<p>{logs.value?.length ? t('ws.noMatch') : ctx.data.tasks.length ? 'Трудозатрат пока нет. Запишите время по одной из задач.' : 'Сначала создайте задачу, чтобы записать время.'}</p>}
         {entry && (deleting ? <ProjectDialog title={t('delete')} submit={t('delete')} danger close={()=>setEntry(undefined)} onSave={async()=>{
           await save(pathFor(ctx.data.project.id)+'/tasks/'+entry.task_id+'/worklogs/'+entry.id,'DELETE');ctx.refresh()
-        }}>{entry.comment || new Date(entry.started_at).toLocaleString()}</ProjectDialog> :
+        }}>{entry.comment || formatDate(entry.started_at,true)}</ProjectDialog> :
           <WorklogDialog id={ctx.data.project.id} tasks={ctx.data.tasks} entry={entry} saved={ctx.refresh} close={()=>setEntry(undefined)}/>)}
       </main>
     </div>

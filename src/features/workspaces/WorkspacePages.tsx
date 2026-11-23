@@ -50,7 +50,7 @@ export const WorkspacePages = observer(function WorkspacePages({ space }: { spac
           <Input aria-label={t('ws.search')} placeholder={t('ws.search')} /></AutoComplete></header>
       <section className={inProject ? styles.project : styles.body}>
         {section === 'overview' && <WorkspaceOverview local={local} name={space.name} query={query} data={data} create={() => setCreating(true)}
-          reload={reload} open={open} directory={() => navigate(base + '/projects')} />}
+          reload={reload} open={open} openTask={(pid,tid)=>navigate(base+'/projects/'+pid+'/task/'+tid)} directory={() => navigate(base + '/projects')} />}
         {section === 'my-tasks' && <TaskDirectory local={local} update={update} data={data} query={query} reload={reload} />}
         {inProject && <ProjectArea key={projectSegment} id={Number(projectSegment)} tab={tab} fullId={Number(fullId)} workspace={base} query="" local={local} update={update} changed={reload} />}
         {section === 'projects' && !inProject && <ProjectDirectory local={local} data={data} query={query} open={open} create={() => setCreating(true)} reload={reload} />}
