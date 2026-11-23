@@ -28,7 +28,7 @@ export function ProjectArea({ id,tab,fullId,workspace,query,local,update }:Props
     catch(error) {
       if(signal.aborted) throw error
       throw new Error(error instanceof TrackerError && error.statusCode===404
-        ? 'Проект не найден.' : 'Не удалось загрузить проект. Проверьте подключение к Tracker.')
+        ? 'Проект не найден.' : 'Не удалось загрузить проект. Проверьте подключение к Tracker.', {cause:error})
     }
   },[id]))
   const [params,setParams]=useSearchParams()
