@@ -25,7 +25,7 @@ export function CreateProjectDialog({ space, close, created }: { space:string; c
     setBusy(true)
     setError('')
     try {
-      created(await createProject(key, name),{description:String(form.get('description')??'').trim(),visibility:String(form.get('visibility'))})
+      created(await createProject(key, name),{description:String(form.get('description')??'').trim(),visibility:''})
     } catch (cause) {
       setError(cause instanceof TrackerError && cause.statusCode === 409 ? 'ws.conflict' : 'ws.createFailed')
     } finally {
@@ -39,7 +39,6 @@ export function CreateProjectDialog({ space, close, created }: { space:string; c
       <FormField label={t('name')} name="name" autoFocus required disabled={busy} />
       <FormField label={t('ws.key')} name="key" placeholder="WEB" required disabled={busy} />
       <FormField label={t('description')} name="description" disabled={busy} />
-      <label>{t('visibility')}<select name="visibility" disabled={busy}><option value="members_only">{t('onlyParticipations')}</option><option value="workspace">{t('entireWorkspace')}</option><option value="public">{t('publicAccess')}</option></select></label>
       {error && <p role="alert">{t(error)}</p>}
       <Button variant="accent" htmlType="submit" loading={busy}>{t('ws.create')}</Button>
     </form>

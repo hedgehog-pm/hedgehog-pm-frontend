@@ -1,127 +1,34 @@
-import React, { useMemo } from "react";
-import { Avatar, Layout, Menu, Typography } from "antd";
-import type { MenuProps } from "antd";
-import { useSideMenu } from "./hooks/useSideMenu";
-import { useTranslation } from "react-i18next";
-import { GlobalOutlined, MoonOutlined, SunOutlined } from "@ant-design/icons";
-import "./SideMenu.scss";
-import { useLocation, useNavigate } from "react-router";
+import { useState } from 'react'
+import { NavLink, useNavigate } from 'react-router'
+import { AppstoreOutlined, CheckSquareOutlined, FolderOutlined, LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons'
+import './SideMenu.scss'
 
-const { Sider } = Layout;
-const { Text } = Typography;
-
-type MenuItem = Required<MenuProps>["items"][number];
-
-interface SideMenuProps {
-  overview?: {
-    name: string;
-    projects: { id: number; name: string }[];
-    open: (id: number) => void;
-    base: string;
-    section: string;
-  };
-  isDark: boolean;
-  onToggleTheme: () => void;
+type Props = {
+  overview?: { name: string; projects: {id:number; name:string}[]; open:(id:number)=>void; base:string; section:string }
+  isDark:boolean
+  onToggleTheme:()=>void
 }
-
-const SideMenu: React.FC<SideMenuProps> = ({ isDark, onToggleTheme, overview }) => {
-  const { state, functions } = useSideMenu();
-  const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const items: MenuItem[] = useMemo(
-    () => [
-      { key: "/overview", label: t("overview") },
-      { key: "/my-tasks", label: t("myTasks") },
-      { key: "/projects", label: t("projects") },
-      { key: "/teams", label: t("teams") },
-      { key: "/members", label: t("members") },
-      { key: "/requests", label: t("requestsAndSuggestions") },
-      { key: "/roles", label: t("rolesAndAccess") },
-      { key: "/invitations", label: t("invitations") },
-      { key: "/project_settings", label: t("settings") },
-      {
-        type: "group",
-        label: <span className="groupLabel">{t("projects")}</span>,
-        children: [
-          {
-            key: "/site-relaunch",
-            label: t("siteRelaunch", "Перезапуск сайта"),
-          },
-        ],
-      },
-    ],
-    [t, i18n.language],
-  );
-
-  const handleMenuClick: MenuProps["onClick"] = (e) => {
-    if (!overview) return navigate(e.key);
-    if (e.key.startsWith("project:")) return overview.open(Number(e.key.slice(8)));
-    const path = e.key === "/project_settings" ? "/settings" : e.key;
-    navigate(overview.base + (path === "/overview" ? "" : path));
-  };
-
-  return (
-    <Sider theme={isDark ? "dark" : "light"} width={overview ? 288 : 275} className="sider">
-      <div className="container">
-        <div className="title">Hedgehog PM</div>
-        <div className="workspace">
-          <div className="workspaceLabel">{t("workspace")}</div>
-          <div className="workspaceTitle">{overview?.name ?? "Название рабочего пространства"}</div>
-        </div>
-
-        <div className="menuWrapper">
-          <Menu
-            theme={isDark ? "dark" : "light"}
-            mode="inline"
-            selectedKeys={[overview ? ({ settings: "/project_settings", proposals: "/requests" }[overview.section] ?? "/" + overview.section) : location.pathname]}
-            defaultSelectedKeys={["home"]}
-            defaultOpenKeys={["users"]}
-            items={overview ? [
-              ...items.filter(item => item?.type !== "group"),
-              { type: "group", label: t("projects"), children: overview.projects.map(p => ({ key: "project:" + p.id, label: p.name })) }
-            ] : items}
-            onClick={handleMenuClick}
-          />
-          <Menu mode="inline" theme={isDark ? "dark" : "light"} />
-
-          <div>
-            <Menu mode="inline" theme={isDark ? "dark" : "light"} />
-          </div>
-        </div>
-
-        <div className="footer">
-          <div onClick={onToggleTheme} className="actionRow">
-            {isDark ? <MoonOutlined /> : <SunOutlined />}
-            <span>
-              {isDark
-                ? t("darkTheme", "Темная тема")
-                : t("lightTheme", "Светлая тема")}
-            </span>
-          </div>
-
-          <div className="actionRow" onClick={functions.changeLanguage}>
-            <GlobalOutlined />
-            <span>{state.currentLanguage}</span>
-          </div>
-
-          <div className="profileRow">
-            <div className="profileInfo">
-              <Avatar size={40} className="avatar" />
-              <div className="userDetails">
-                <div className="userName">Анна Смирнова</div>
-                <Text className="userRole">Администратор пространства</Text>
-              </div>
-            </div>
-            <div onClick={functions.logout} className="logoutButton">
-              {t("logout")}
-            </div>
-          </div>
-        </div>
-      </div>
-    </Sider>
-  );
-};
-
-export default SideMenu;
+export default function SideMenu({overview,isDark,onToggleTheme}:Props) {
+  const navigate=useNavigate()
+  const [collapsed,setCollapsed]=useState(()=>localStorage.getItem('hedgehog.sidebar')==='compact')
+  if (!overview) return null
+  const {base,name,projects}=overview
+  const toggleLabel=collapsed?'Развернуть меню':'Свернуть меню'
+  const links=[
+    {path:'',label:'Обзор',icon:<AppstoreOutlined/>},
+    {path:'/my-tasks',label:'Мои задачи',icon:<CheckSquareOutlined/>},
+    {path:'/projects',label:'Проекты',icon:<FolderOutlined/>},
+  ]
+  return <aside className={'demoSidebar'+(collapsed?' compact':'')}>
+    <div className="sideBrand"><strong>{collapsed?'H':'Hedgehog PM'}</strong>
+      <button aria-label={toggleLabel} title={toggleLabel} aria-expanded={!collapsed} onClick={()=>{
+        localStorage.setItem('hedgehog.sidebar',collapsed?'expanded':'compact');setCollapsed(!collapsed)
+      }}>{collapsed?<MenuUnfoldOutlined/>:<MenuFoldOutlined/>}</button></div>
+    {!collapsed && <div className="sideSpace"><small>Рабочее пространство</small><strong>{name}</strong></div>}
+    <nav aria-label="Рабочее пространство">{links.map(item=><NavLink end={!item.path} key={item.label} to={base+item.path} title={item.label} aria-label={item.label}>
+      {item.icon}{!collapsed && item.label}</NavLink>)}</nav>
+    {!collapsed && projects.length>0 && <div className="sideProjects"><small>Проекты</small>{projects.map(p=><NavLink key={p.id} to={base+'/projects/'+p.id+'/overview'}>{p.name}</NavLink>)}</div>}
+    <footer><button onClick={onToggleTheme} aria-label="Сменить тему" title="Сменить тему">{isDark?<MoonOutlined/>:<SunOutlined/>}{!collapsed && (isDark?'Тёмная тема':'Светлая тема')}</button>
+      <button onClick={()=>navigate('/sign-in')} title="Выйти" aria-label="Выйти"><LogoutOutlined/>{!collapsed && 'Выйти'}</button></footer>
+  </aside>
+}

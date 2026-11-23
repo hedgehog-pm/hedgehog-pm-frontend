@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useProject } from './context'
-const tabs=[['overview','overview'],['board','board'],['list','list'],['modules','modules'],['wiki','Wiki'],['time','time'],['members','members'],['settings','settings']]
+const tabs=[['overview','overview'],['board','board'],['list','list'],['modules','modules'],['time','time']]
 export function ProjectTabs(){
   const { base }=useProject()
   const { t }=useTranslation()

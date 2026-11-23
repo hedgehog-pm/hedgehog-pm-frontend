@@ -13,10 +13,7 @@ function App() {
         <Routes>
           <Route element={<AuthLayout />}>
             <Route index element={<Navigate to="/sign-in" replace />} />
-            <Route path="sign-in" element={<AuthForm key="sign-in" mode="signIn" />} />
-            <Route path="sign-up" element={<AuthForm key="sign-up" mode="signUp" />} />
-            <Route path="forgot-password" element={<AuthForm key="reset" mode="reset" />} />
-            <Route path="invite" element={<AuthForm key="invite" mode="invite" />} />
+            <Route path="sign-in" element={<AuthForm />} />
           </Route>
           <Route path="overview" element={<Navigate to="/workspaces" replace />} />
           <Route path="workspaces/*" element={<WorkspaceFlow />} />

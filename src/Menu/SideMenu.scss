@@ -1,146 +1,16 @@
-.sider {
-  height: 100vh;
-  position: sticky !important;
-  top: 0;
-
-  .ant-layout-sider-children {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
+.demoSidebar {
+  width:228px; flex:none; position:sticky; top:0; height:100dvh; box-sizing:border-box; display:flex; flex-direction:column; gap:20px; padding:22px 14px;
+  color:var(--text-primary); background:var(--background-primary); border-right:1px solid color-mix(in srgb,var(--text-secondary) 21%,transparent);
+  button,a { border:0; cursor:pointer; background:transparent; color:inherit; display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; font:inherit; text-align:start; text-decoration:none; }
+  button:hover,a:hover { background:var(--background-secondary); }
+  a.active { color:var(--text-accent); background:var(--surface-accent); font-weight:600; }
+  small { color:var(--text-secondary); font-size:12px; }
+  nav,footer { display:grid; gap:3px; }
+  footer { margin-top:auto; }
+  .sideBrand { display:flex; align-items:center; justify-content:space-between; color:var(--text-accent); font-size:20px; padding-left:8px; }
+  .sideSpace { display:grid; gap:4px; padding:12px; background:var(--background-secondary); border-radius:8px; }
+  .sideProjects { overflow:auto; padding-top:8px; border-top:1px solid var(--surface-secondary); }
+  .sideProjects small { padding:12px; }
+  .sideProjects a { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  &.compact { width:68px; padding-inline:10px; .sideBrand { flex-direction:column; padding:0; } nav a,footer button { justify-content:center; } }
 }
-
-.container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 20px;
-  text-align: left;
-  gap: 10px;
-  box-sizing: border-box;
-}
-
-.title {
-  font-size: 24px;
-  font-weight: 600;
-  padding-left: 16px;
-  color: var(--ant-color-primary, #1677ff);
-}
-
-.workspace {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border-radius: 8px;
-  padding: 16px;
-}
-
-.workspaceLabel {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ant-color-link-hover, #69b1ff);
-}
-
-.workspaceTitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
-}
-
-.menuWrapper {
-  flex: 1;
-  overflow-y: auto;
-  margin: 0 -8px;
-}
-
-.menu {
-  border-inline-end: none !important;
-  background: transparent !important;
-}
-
-.groupLabel {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ant-color-link-hover, #69b1ff);
-}
-
-.footer {
-  margin-top: auto;
-  margin-left: 16px;
-  flex-shrink: 0;
-}
-
-.actionRow {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  padding: 6px 0;
-  cursor: pointer;
-  font-size: 16px;
-  border-radius: 8px;
-  color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
-}
-
-.profileRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 12px;
-  gap: 8px;
-}
-
-.profileInfo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  text-align: left;
-}
-
-.avatar {
-  background-color: var(--ant-color-primary, #1677ff) !important;
-  flex-shrink: 0;
-}
-
-.userDetails {
-  overflow: hidden;
-  text-align: left;
-}
-
-.userName {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ant-color-text, rgba(0, 0, 0, 0.88));
-}
-
-.userRole {
-  font-size: 9px;
-  font-weight: 400;
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--ant-color-link-hover, #69b1ff);
-}
-
-.profileRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 12px;
-  gap: 8px;
-}
-
-.logoutButton {
-  color: var(--ant-color-error, rgba(203, 30, 71, 1));
-  cursor: pointer;
-}
-
-.sider.ant-layout-sider { background:var(--background-primary); }
-.sider .title,.sider .groupLabel { color:var(--text-accent); }
-.sider .workspace { background:var(--surface-accent); }
-.sider .workspaceLabel,.sider .userRole { color:var(--text-secondary); }
-.sider .workspaceTitle,.sider .actionRow,.sider .userName,.sider .ant-menu-item { color:var(--text-primary); }
-.sider .ant-menu { background:transparent; }
-.sider .ant-menu-item-selected { color:var(--text-accent); background:var(--surface-accent); }

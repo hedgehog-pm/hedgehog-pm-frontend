@@ -9,6 +9,7 @@ i18n.on('languageChanged', language => { document.documentElement.lang = languag
 void i18n.use(LanguageDetector).use(initReactI18next).init({
   resources: { ru: { translation: ru, workspace: {} }, en: { translation: en, workspace: workspaceEn } },
   supportedLngs: ['ru', 'en'],
+  lng: 'ru',
   fallbackLng: 'ru',
   detection: { order: ['localStorage'], lookupLocalStorage: 'hedgehog.language', caches: ['localStorage'] },
   interpolation: { escapeValue: false },

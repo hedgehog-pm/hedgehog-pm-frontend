@@ -24,11 +24,10 @@ const ProjectDetailPage = () => {
   const l=useText()
   const logs=useLoad(useCallback(signal=>projectTime(data.project.id,data.tasks,signal),[data.project.id,data.tasks]))
   const active=data.tasks.filter(task=>data.statuses.some(s=>s.id===task.status_id&&s.category==='in_progress'))
-  const members=local.members.filter(m=>m.access[data.project.key])
   const projectDetail=[
     {id:'done',name:l('Выполнено'),value:done+' / '+data.tasks.length,description:(data.tasks.length?Math.round(done*100/data.tasks.length):0)+'%'},
     {id:'active',name:l('В работе'),value:String(active.length),description:l('Исполнители')+' · '+new Set(active.map(task=>local.taskLinks[task.key]?.assignee).filter(Boolean)).size},
-    {id:'members',name:t('members'),value:String(members.length),description:l('Роли')+' · '+new Set(members.map(m=>m.access[data.project.key])).size},
+    {id:'modules',name:t('modules'),value:String(data.modules.length),description:l('Группы задач')},
     {id:'time',name:l('Трудозатраты'),value:logs.value ? +(logs.value.reduce((n,r)=>n+r.time_spent_seconds,0)/3600).toFixed(2)+' '+l('ч') : '—',
       description:l('Оценка, ч')+' · '+ +(data.tasks.reduce((n,t)=>n+(t.estimate_seconds??0),0)/3600).toFixed(2)}
   ]
@@ -76,6 +75,7 @@ const ProjectDetailPage = () => {
           </div>
 
           <div className="tableTaskBody">
+            {!upcoming.length && <p>В проекте пока нет задач.</p>}
             {upcoming.map((task) => (
               <ProjectTaskItem key={task.id} task={task} open={ctx.openTask} />
             ))}
@@ -86,9 +86,7 @@ const ProjectDetailPage = () => {
           <Button variant="secondary" className="openBoardBtn" onClick={()=>navigate(ctx.base+"/board")}>
             {t("openBoard")}
           </Button>
-          <Button variant="secondary" className="accessControlBtn" onClick={()=>navigate(ctx.base+"/members")}>
-            {t("accessControl")}
-          </Button>
+
         </div>
       </main>
     </div>

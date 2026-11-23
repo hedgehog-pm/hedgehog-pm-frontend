@@ -22,7 +22,7 @@ export function WorkspaceOverview({ local, name, query, data, create, reload, op
   const pending = data.failed ? '—' : '…'
   const cards = [
     [t('projects'), data.list?.length ?? pending],
-    [t('myTasks'), data.summaries?.reduce((n,s) => n + s.tasks.filter(task => local.taskLinks[task.key]?.assignee === selfId).length, 0) ?? pending], [t('members'), local.members.length],
+    [t('myTasks'), data.summaries?.reduce((n,s) => n + s.tasks.filter(task => local.taskLinks[task.key]?.assignee === selfId).length, 0) ?? pending], [t('done'), data.summaries?.reduce((n,s) => n+s.done,0) ?? pending],
     [t('ws.week'), data.hours === undefined ? pending : t('ws.hours', { n: data.hours.toLocaleString(i18n.language, { maximumFractionDigits: 1 }) })],
   ]
   return <>
@@ -33,12 +33,12 @@ export function WorkspaceOverview({ local, name, query, data, create, reload, op
           <span>{label}</span><strong>{value}</strong>{value === '—' && <small>{t('ws.unavailable')}</small>}
         </section>)}</div>
         <div className={styles.columns}><section><h2>{t('ws.active')}</h2>
-          <div className={styles.scroll}><table><thead><tr><th>{t('ws.project')}</th><th>{t('ws.progressLabel')}</th><th>{t('ws.access')}</th></tr></thead>
+          <div className={styles.scroll}><table><thead><tr><th>{t('ws.project')}</th><th>{t('ws.progressLabel')}</th></tr></thead>
           <tbody>{filtered.slice(0, 3).map(project => {
             const stats = summaries.get(project.id)
             return <tr key={project.id}><td><button onClick={() => open(project.id)}>{project.name}</button><small>{project.key}</small></td>
               <td>{stats ? t('ws.progress', { done: stats.done, total: stats.tasks.length }) : pending}</td>
-              <td>{local.members.find(m => m.id === selfId)?.access[project.key] ? t('member') : '—'}</td></tr>
+              </tr>
           })}</tbody></table></div>
           {!filtered.length && <p role="status">{data.list ? t(query ? 'ws.noMatch' : 'ws.empty') : t(data.failed ? 'ws.unavailable' : 'ws.loading')}</p>}
           {!!filtered.length && <Button onClick={() => directory()}>{t('ws.all')}</Button>}
@@ -47,6 +47,5 @@ export function WorkspaceOverview({ local, name, query, data, create, reload, op
             {task.key} · {task.title}<small>{new Date(task.updated_at).toLocaleString(i18n.language)} · {project.name}</small></button>)}
           {!recent.length && <p>{t(data.summaries ? 'ws.noChanges' : data.failed ? 'ws.unavailable' : 'ws.loading')}</p>}
         </aside></div>
-        <aside className={styles.note}><strong>{t('ws.teamAccess')}</strong><p>{t('ws.accessHint')}</p></aside>
   </>
 }

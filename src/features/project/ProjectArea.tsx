@@ -6,10 +6,7 @@ import ProjectDetail from '../../ProjectPages/ProjectDetailPage/ProjectDetailPag
 import ProjectBoard from '../../ProjectPages/ProjectTaskBoardPage/ProjectTaskBoardPage'
 import ProjectList from '../../ProjectPages/ProjectTasksPage/ProjectTasksPage'
 import ProjectModules from '../../ProjectPages/ProjectModulesPage/ProjectModulesPage'
-import ProjectWiki from '../../ProjectPages/ProjectWikiPage/ProjectWikiPage'
 import ProjectTime from '../../ProjectPages/ProjectTimePage/ProjectTimePage'
-import ProjectMembers from '../../ProjectPages/ProjectMembersPage/ProjectMembersPage'
-import ProjectSettings from '../../ProjectPages/ProjectSettingsPage/ProjectSettingsPage'
 import { projectData } from './api'
 import { ProjectContext } from './context'
 import { TaskEditor } from './TaskEditor'
@@ -20,7 +17,7 @@ import { useText } from '../workspaces/SectionUI'
 import type { UpdateData,WorkspaceData } from '../workspaces/workspaceData'
 import Button from '../../ui/atoms/button/Button'
 
-const views={ overview:ProjectDetail, board:ProjectBoard, list:ProjectList, modules:ProjectModules, wiki:ProjectWiki, time:ProjectTime, members:ProjectMembers, settings:ProjectSettings }
+const views={ overview:ProjectDetail, board:ProjectBoard, list:ProjectList, modules:ProjectModules, time:ProjectTime }
 type Props={ id:number; tab:string; fullId?:number; workspace:string; query:string; local:WorkspaceData; update:UpdateData; changed:()=>void }
 export function ProjectArea({ id,tab,fullId,workspace,query,local,update,changed }:Props){
   const l=useText()

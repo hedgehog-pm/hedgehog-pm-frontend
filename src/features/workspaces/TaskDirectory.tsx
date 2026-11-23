@@ -1,7 +1,7 @@
 import projectStyles from '../project/Project.module.scss'
 import { useTrackerLabel } from './trackerLabel'
 import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { TaskTransitions } from './TaskTransitions'
 import { Drawer, Input, Modal, Pagination } from 'antd'
 import Button from '../../ui/atoms/button/Button'
@@ -61,7 +61,7 @@ export function TaskDirectory({ data, local, update, query, reload }: Props) {
   const [status, setStatus] = useState('')
   const [person, setPerson] = useState('')
   const [page, setPage] = useState(1)
-  const {id:workspaceId}=useParams()
+  const workspaceId='studio'
   const [params, setParams] = useSearchParams()
   const selected = params.get('task') ?? ''
   const select = (task: string) => setParams(task ? { task } : {})
