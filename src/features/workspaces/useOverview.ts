@@ -19,16 +19,15 @@ export function useOverview(revision: number, scope: 'projects' | 'tasks' | 'ove
     async function load() {
       let state: Snapshot = {}
       let stage: Snapshot['failed'] = 'projects'
-      update(state)
       try {
         const list = await projects(signal)
         state = { list }
-        update(state)
+        if (!signal.aborted) setSnapshot(previous=>({...previous,...state,failed:undefined}))
         if (scope === 'projects') return
         stage = 'activity'
         const summaries = await mapLimited(list, p => projectSummary(p, signal), signal)
         state = { list, summaries }
-        update(state)
+        if (!signal.aborted) setSnapshot(previous=>({...previous,...state,failed:undefined}))
         if (scope !== 'overview') return
         stage = 'time'
         const now = new Date()

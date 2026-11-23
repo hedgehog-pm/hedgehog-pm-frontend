@@ -1,3 +1,4 @@
+import { formatDate } from '../project/format'
 import projectStyles from '../project/Project.module.scss'
 import { useTrackerLabel } from './trackerLabel'
 import { useEffect, useState } from 'react'
@@ -99,7 +100,7 @@ export function TaskDirectory({ data, local, update, query, reload }: Props) {
     {(data.failed || priorityError) && <p role="alert">{l('Ошибка загрузки данных')} <Button onClick={reload}>{l('Повторить')}</Button></p>}
     <DataTable headers={['Ключ','Задача','Статус','Приоритет','Исполнитель','Срок'].map(l)} empty={!visible.length ? l(data.summaries || data.failed ? 'Нет подходящих задач' : 'Загрузка…') : undefined}>
       {pageRows.map(r => <tr key={r.task.key}><td>{r.task.key}</td><td><button onClick={() => select(r.task.key)}>{r.task.title}</button></td>
-        <td><span className={styles.badge}>{label(r.statusName)}</span></td><td>{label(r.priority)}</td><td>{local.members.find(m => m.id === r.link.assignee)?.name ?? '—'}</td><td>{r.task.due_date ?? '—'}</td></tr>)}
+        <td><span className={styles.badge}>{label(r.statusName)}</span></td><td>{label(r.priority)}</td><td>{local.members.find(m => m.id === r.link.assignee)?.name ?? '—'}</td><td>{formatDate(r.task.due_date)}</td></tr>)}
     </DataTable><small>{l('Показано задач')} · {pageRows.length} / {visible.length}</small>
     {visible.length > 5 && <Pagination current={currentPage} total={visible.length} pageSize={5} showSizeChanger={false} onChange={setPage} />}
     {creating && <NewTask projects={data.list ?? []} local={local} close={() => create(false)} created={(key, assignee) => {

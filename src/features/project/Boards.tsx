@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router'
+import { Skeleton } from './Skeleton'
 import { useTrackerLabel } from '../workspaces/trackerLabel'
 import { useCallback,useEffect,useRef,useState, type ReactNode } from 'react'
 import { Dropdown, Input } from 'antd'
@@ -18,14 +20,17 @@ export function Boards({visible}:{visible:number[]}){
   const l=useText()
   const url=pathFor(data.project.id)+'/boards'
   const list=useLoad(useCallback(s=>pages<Option>(url,s),[url]))
-  const [chosen,choose]=useState(0)
+  const [params,setParams]=useSearchParams()
+  const chosen=Number(params.get('board'))
+  function choose(id:number){setParams(current=>{const next=new URLSearchParams(current);next.set('board',String(id));return next},{replace:true})}
   const [newBoard,create]=useState(false)
   const id=list.value?.find(b=>b.id===chosen)?.id ?? list.value?.[0]?.id
   const picker=<select aria-label={l('Доска')} className={styles.control} value={id??''} onChange={e=>choose(Number(e.target.value))}>
     {list.value?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select>
-  return <>{!id && <div className={layout.toolbar} data-board-tools>{picker}<Button onClick={()=>create(true)}>{l('Создать доску')}</Button></div>}
+  if (list.pending && !list.value) return <Skeleton/>
+  return <>{!id && !list.error && <div className={layout.toolbar} data-board-tools><Button variant="accent" onClick={()=>create(true)}>{l('Создать доску')}</Button></div>}
     {list.error && <p role="alert">{list.error} <Button onClick={list.refresh}>{l('Повторить')}</Button></p>}
-    {id ? <BoardView create={()=>create(true)} picker={picker} key={id} id={id} visible={visible} changed={list.refresh}/> : <p>{l(list.pending?'Загрузка…':'Досок пока нет')}</p>}
+    {id ? <BoardView create={()=>create(true)} picker={picker} key={id} id={id} visible={visible} changed={list.refresh}/> : !list.error && <p>{l('Создайте первую доску, чтобы распределить задачи по этапам.')}</p>}
     {newBoard && <ProjectDialog title={l('Создать доску')} submit={l('Создать')} close={()=>create(false)} onSave={async f=>{
       const board=await save<Option>(url,'POST',{name:requiredText(f,'name',l('Введите название'))});choose(board.id);list.refresh()
     }}><label>{l('Название')}<Input name="name" autoFocus required/></label></ProjectDialog>}
@@ -40,7 +45,6 @@ function BoardView({id,visible,changed,picker,create}:{create:()=>void;picker:Re
   const board=loaded.value
   const [action,setAction]=useState<Action>()
   const [move,setMove]=useState<{task:Task;column?:Column;before?:number}>()
-  const [adding,setAdding]=useState<Column>()
   const [busy,setBusy]=useState(false)
   const [notice,setNotice]=useState('')
   const lock=useRef(false)
@@ -70,25 +74,33 @@ function BoardView({id,visible,changed,picker,create}:{create:()=>void;picker:Re
       if(!signal.aborted){loaded.replace(board);setNotice(error instanceof Error?error.message:String(error));loaded.refresh()}
     } finally {lock.current=false;if(!signal.aborted)setBusy(false)}
   }
+  async function shift(column:Column,offset:number) {
+    if (!board || lock.current || loaded.pending) return
+    lock.current=true;setBusy(true);setNotice('')
+    try {
+      await save(url+'/columns/'+column.id,'PUT',{name:column.name,status_ids:column.status_ids,position:column.position+offset})
+      loaded.refresh()
+    } catch(error){setNotice(error instanceof Error?error.message:String(error))}
+    finally{lock.current=false;setBusy(false)}
+  }
   const labels={rename:'Переименовать доску',delete:'Удалить доску',column:'Колонка','remove-column':'Удалить колонку'}
-  if (!board) return <p>{loaded.error || l('Загрузка…')} {loaded.error && <Button onClick={loaded.refresh}>{l('Повторить')}</Button>}</p>
+  if (!board && !loaded.error) return <Skeleton/>
+  if (!board) return <p role="alert">{loaded.error || l('Загрузка…')} {loaded.error && <Button onClick={loaded.refresh}>{l('Повторить')}</Button>}</p>
   const available=data.statuses.filter(s=>!board.columns.some(c=>c.id!==action?.column?.id && c.status_ids.includes(s.id)))
   const canAdd=data.statuses.some(s=>!board.columns.some(c=>c.status_ids.includes(s.id)))
   return <><div className={layout.toolbar} data-board-tools>{picker}
+    <Button disabled={busy || loaded.pending || !canAdd} title={canAdd?'Добавить этап на доску':'Все статусы проекта уже распределены'} onClick={()=>setAction({kind:'column'})}>Добавить колонку</Button>
     <Dropdown trigger={['click']} menu={{items:[
       {key:'create',label:l('Создать доску'),onClick:create},
-      {key:'column',label:l('Добавить колонку'),onClick:()=>canAdd ? setAction({kind:'column'}) : setNotice(l('Все статусы проекта уже распределены. Каждой колонке нужен хотя бы один отдельный статус. Чтобы добавить колонку, освободите статус в другой колонке или расширьте рабочий процесс проекта.'))},
       {key:'rename',label:l(labels.rename),onClick:()=>setAction({kind:'rename'})},
       {key:'delete',label:l(labels.delete),danger:true,onClick:()=>setAction({kind:'delete'})},
     ]}}><button disabled={busy || loaded.pending} className={layout.settings} aria-label={l('Настройки доски')} title={l('Настройки доски')}>⋯</button></Dropdown></div>
+    {loaded.error && <p role="alert">{loaded.error} <Button onClick={loaded.refresh}>Повторить</Button></p>}
+    {!board.columns.length && <div className={layout.empty}>Добавьте первую колонку и выберите статусы задач, которые она будет показывать.</div>}
     {notice && <p role="status" className={layout.notice}>{notice}</p>}
     <BoardCanvas columns={board.columns} visible={visible} busy={busy || loaded.pending} move={drop}
       configure={column=>setAction({kind:'column',column})} remove={column=>setAction({kind:'remove-column',column})}
-      add={setAdding}/>
-    {adding && <ProjectDialog title={l('Добавить задачу')} subtitle={adding.name} submit={l('Добавить')} close={()=>setAdding(undefined)} onSave={async f=>{
-      const task=data.tasks.find(t=>t.id===Number(f.get('task')))
-      if(task)await drop(task,{column:adding.id})
-    }}><label>{l('Задача')}<select required name="task" defaultValue=""><option value="" disabled>—</option>{data.tasks.filter(t=>!adding.status_ids.includes(t.status_id)).map(t=><option key={t.id} value={t.id}>{t.key} · {t.title}</option>)}</select></label></ProjectDialog>}
+      shift={shift}/>
     {action && <ProjectDialog title={l(labels[action.kind])} danger={action.kind==='delete'||action.kind==='remove-column'} submit={l(action.kind.includes('delete')||action.kind==='remove-column'?'Удалить':'Сохранить')} close={()=>setAction(undefined)} onSave={async f=>{
       const c=action.column
       if(action.kind==='delete'){await save(url,'DELETE');changed();return}
@@ -98,8 +110,8 @@ function BoardView({id,visible,changed,picker,create}:{create:()=>void;picker:Re
       loaded.refresh()
     }}>
       {action.kind==='delete' || action.kind==='remove-column' ? <p>{action.column?.name??board.name}</p> : <label>{l('Название')}<Input name="name" required defaultValue={action.kind==='rename'?board.name:action.column?.name}/></label>}
-      {action.kind==='column' && <><label>{l('Позиция')}<input name="position" type="number" min="0" defaultValue={action.column?.position??board.columns.length} required/></label>
-        <label>{l('Статусы')}<select required name="statuses" multiple defaultValue={action.column?.status_ids.map(String)??[]}>{available.map(s=><option key={s.id} value={s.id}>{label(s.name)}</option>)}</select></label></>}
+      {action.kind==='column' && <><label>{l('Позиция')}<select name="position" defaultValue={action.column?.position??board.columns.length}>{Array.from({length:board.columns.length+(action.column?0:1)},(_,i)=><option key={i} value={i}>{i+1}</option>)}</select></label>
+        <label>{l('Статусы')}<select required name="statuses" multiple defaultValue={action.column?.status_ids.map(String)??available.slice(0,1).map(s=>String(s.id))}>{available.map(s=><option key={s.id} value={s.id}>{label(s.name)}</option>)}</select></label></>}
     </ProjectDialog>}
     {move && <MoveTask task={move.task} columns={board.columns} target={move.column?.id} before={move.before} url={url} close={()=>setMove(undefined)} done={()=>{refresh();loaded.refresh()}}/>}
   </>

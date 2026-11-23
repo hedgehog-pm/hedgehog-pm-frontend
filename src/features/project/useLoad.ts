@@ -9,7 +9,7 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>) {
     load(controller.signal).then(value => {
       if (!controller.signal.aborted) setState({ value,pending:false })
     }).catch(error => {
-      if (!controller.signal.aborted) setState({ error:String(error.message || error),pending:false })
+      if (!controller.signal.aborted) setState(previous=>({ ...previous,error:String(error.message || error),pending:false }))
     })
     return () => controller.abort()
   },[load,revision])

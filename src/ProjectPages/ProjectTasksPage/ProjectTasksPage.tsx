@@ -1,3 +1,4 @@
+import { TaskFilters } from '../../features/project/TaskFilters'
 import { ProjectTabs } from '../../features/project/ProjectTabs'
 import { useProject } from '../../features/project/context'
 import { useTranslation } from "react-i18next";
@@ -6,12 +7,11 @@ import { useTaskRows } from "../../features/project/useTaskRows";
 import Title from "../../ui/atoms/typography/Title";
 import Button from "../../ui/atoms/button/Button";
 import ProjectTaskItem from "./components/ProjectTasksItem";
-import Select from "../../ui/atoms/select/Select";
-import Input from "../../ui/atoms/input/Input";
 
 const ProjectTasksPage = () => {
   const { t } = useTranslation();
-  const { state, functions } = useTaskRows();
+  const rows = useTaskRows();
+  const { state }=rows;
   const ctx = useProject();
 
   return (
@@ -31,36 +31,7 @@ const ProjectTasksPage = () => {
 
         <ProjectTabs />
 
-        <section className="filtersRow">
-          <Input
-            placeholder={t('Поиск задач',{ns:'workspace',defaultValue:'Поиск задач'})}
-            inputContainerClassName="projectSearch"
-            value={state.searchQuery}
-            onChange={functions.setSearchQuery}
-            className="searchInput"
-            variant="borderless"
-          />
-
-          <Select
-            value={state.selectedStatus}
-            onChange={(val) =>
-              functions.setSelectedStatus((val as string) || "all")
-            }
-            options={state.STATUS_OPTIONS}
-            suffixIcon={true}
-            classNameContainer="filterSelect"
-            menuPortalTarget={document.body}
-          />
-
-          <Select
-            value={state.selectedAssignee}
-            onChange={(val) => functions.setSelectedAssignee((val as string) || "all")}
-            options={state.ASSIGNEE_OPTIONS}
-            suffixIcon={true}
-            classNameContainer="filterSelect"
-            menuPortalTarget={document.body}
-          />
-        </section>
+        <TaskFilters {...rows}/>
 
         <section className="tableTaskWrapper">
           <div className="tableTaskHeader">

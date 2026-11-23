@@ -1,3 +1,4 @@
+import { formatDate } from '../project/format'
 import { useTranslation } from 'react-i18next'
 import Button from '../../ui/atoms/button/Button'
 import type { Snapshot } from './useOverview'
@@ -44,7 +45,7 @@ export function WorkspaceOverview({ local, name, query, data, create, reload, op
           {!!filtered.length && <Button onClick={() => directory()}>{t('ws.all')}</Button>}
         </section><aside className={styles.activity}><h2>{t('ws.recent')}</h2>
           {recent.map(({ project, task }) => <button key={task.key} onClick={() => open(project.id)}>
-            {task.key} · {task.title}<small>{new Date(task.updated_at).toLocaleString(i18n.language)} · {project.name}</small></button>)}
+            {task.key} · {task.title}<small>{formatDate(task.updated_at,true)} · {project.name}</small></button>)}
           {!recent.length && <p>{t(data.summaries ? 'ws.noChanges' : data.failed ? 'ws.unavailable' : 'ws.loading')}</p>}
         </aside></div>
   </>

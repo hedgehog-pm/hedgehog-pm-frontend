@@ -1,3 +1,4 @@
+import { Skeleton } from './Skeleton'
 import './projectScreens.scss'
 import { recentProjectKey } from './ProjectRedirect'
 import { useCallback, useEffect } from 'react'
@@ -29,6 +30,7 @@ export function ProjectArea({ id,tab,fullId,workspace,query,local,update,changed
   useEffect(()=>{
     if (data) sessionStorage.setItem(recentProjectKey,base)
   },[base,data])
+  if (!data && !load.error) return <Skeleton rows={5}/>
   if (!data) return <section role={load.error?'alert':'status'}>{load.error || l('Загрузка…')} {load.error && <><Button onClick={load.refresh}>{l('Повторить')}</Button> <Link to={workspace+'/projects'}>{l('Проекты')}</Link></>}</section>
   const View=views[tab as keyof typeof views]
   if (!View && tab!=='task') return <Navigate to={base+'/overview'} replace/>
@@ -44,6 +46,7 @@ export function ProjectArea({ id,tab,fullId,workspace,query,local,update,changed
   function refresh(){load.refresh();changed()}
   return <ProjectContext.Provider value={{data,local,update,workspace,base,query,refresh,createTask:()=>show('new'),
     openTask:id=>show('preview',id),editTask:id=>show('edit',id),logTime:id=>show('time',id)}}>
+    {load.error && <p role="alert">{load.error} <Button onClick={load.refresh}>{l('Повторить')}</Button></p>}
     {tab==='task' ? (task ? <div className="projectScreen"><main className="mainContent"><TaskView task={task} full close={()=>navigate(base+'/list')} /></main></div> : <p>{l('Задача не найдена')} <Link to={base+'/list'}>{l('Список')}</Link></p>) : <View />}
     {modal==='preview' && task && <TaskView task={task} close={close} />}
     {(modal==='new' || modal==='edit' && task) && <TaskEditor data={data} local={local} update={update} task={modal==='edit'?task:undefined} saved={refresh} close={close}/>}

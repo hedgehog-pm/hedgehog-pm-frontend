@@ -1,3 +1,4 @@
+import { formatDate } from './format'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Dropdown } from 'antd'
@@ -13,11 +14,11 @@ export type Destination = { column: number; before?: number }
 type Props = {
   columns: Lane[]; visible: number[]; busy: boolean
   move: (task: Task, dest: Destination) => void
-  configure: (col: Column) => void; remove: (col: Column) => void; add: (col: Column) => void
+  configure: (col: Column) => void; remove: (col: Column) => void; shift: (col: Column, offset:number) => void
 }
 type Drag = { task: Task; dest?: Destination; pointer?: { x: number; y: number } }
 
-export function BoardCanvas({ columns, visible, busy, move, configure, remove, add }: Props) {
+export function BoardCanvas({ columns, visible, busy, move, configure, remove, shift }: Props) {
   const { data, local, openTask } = useProject()
   const l = useText(), label = useTrackerLabel()
   const root = useRef<HTMLDivElement>(null)
@@ -137,15 +138,17 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, a
     onPointerUp={()=>{ if(active.current?.pointer) stop(true); else start.current=null }}
     onPointerCancel={()=>stop()} onLostPointerCapture={e=>{if(e.target===e.currentTarget && active.current?.pointer) stop()}}
     onClickCapture={e=>{if(suppressClick.current && e.detail!==0){e.stopPropagation();e.preventDefault();suppressClick.current=false}}}>
-    {columns.map(col=>{
+    {columns.map((col,index)=>{
       const cards = col.tasks.filter(t=>seen.has(t.id))
       const over = drag?.dest?.column===col.id
-      const canAdd = data.tasks.some(t=>!col.status_ids.includes(t.status_id))
-      return <section key={col.id} data-lane={col.id} className={styles.lane} data-over={over || undefined} aria-label={col.name}>
+      const category=data.statuses.find(status=>col.status_ids.includes(status.id))?.category
+      return <section key={col.id} data-lane={col.id} data-category={category} className={styles.lane} data-over={over || undefined} aria-label={col.name}>
         <header><strong>{col.name}</strong><span>{cards.length}</span><Dropdown trigger={['click']} menu={{items:[
           {key:'edit',label:l('Настроить колонку'),onClick:()=>configure(col)},
+          {key:'left',label:l('Сдвинуть влево'),disabled:index===0,onClick:()=>shift(col,-1)},
+          {key:'right',label:l('Сдвинуть вправо'),disabled:index===columns.length-1,onClick:()=>shift(col,1)},
           {key:'delete',label:l('Удалить колонку'),danger:true,onClick:()=>remove(col)},
-        ]}}><button className={styles.icon} aria-label={l('Настроить колонку')+' · '+col.name}>⋯</button></Dropdown></header>
+        ]}}><button disabled={busy} className={styles.icon} aria-label={l('Настроить колонку')+' · '+col.name}>⋯</button></Dropdown></header>
         {cards.map(task=><article key={task.id} data-card={task.id} data-line={over && drag?.dest?.before===task.id || undefined}
           data-moving={drag?.task.id===task.id || undefined} className={styles.card} onPointerDown={e=>pointerDown(e,task)}>
           <div className={styles.key}>{task.key}<button data-grip={task.id} type="button" className={styles.grip} disabled={busy}
@@ -153,9 +156,9 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, a
             onKeyDown={e=>keyboard(e,task,col)}>⠿</button></div>
           <button className={styles.title} onClick={()=>openTask(task.id)}>{task.title}</button>
           <div className={styles.meta}>{label(data.types.find(t=>t.id===task.task_type_id)?.name)} · {label(data.priorities.find(p=>p.id===task.priority_id)?.name)}</div>
-          <small>{local.members.find(m=>m.id===local.taskLinks[task.key]?.assignee)?.name ?? '—'} · {task.due_date??'—'}</small>
+          <small>{local.members.find(m=>m.id===local.taskLinks[task.key]?.assignee)?.name ?? '—'} · {formatDate(task.due_date)}</small>
         </article>)}
-        <footer data-line={over && !drag?.dest?.before || undefined}><button className={styles.add} disabled={!canAdd || busy} onClick={()=>add(col)}>{l('Добавить')}</button></footer>
+        <footer data-line={over && !drag?.dest?.before || undefined}>{!cards.length && <small>{col.tasks.length?'Нет совпадений':'Пока нет задач'}</small>}</footer>
       </section>
     })}
   </div>

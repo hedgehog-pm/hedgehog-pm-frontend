@@ -32,3 +32,15 @@
 .toolbar select { max-width:min(180px,50vw); }
 
 .add:disabled { opacity:.65; }
+.board { grid-auto-columns:minmax(250px,1fr); align-items:stretch; }
+.lane { min-height:250px; align-content:start; gap:10px; background:color-mix(in srgb,var(--background-primary) 75%,var(--surface-secondary)); border:1px solid color-mix(in srgb,var(--text-secondary) 22%,transparent); }
+.lane header { gap:8px; }
+.lane header::before { content:''; width:8px; height:8px; border-radius:50%; flex:none; background:var(--text-secondary); }
+.lane[data-category=in_progress] header::before { background:var(--text-accent); }
+.lane[data-category=done] header::before { background:var(--text-accent-green); }
+.lane header span { font-size:12px; font-variant-numeric:tabular-nums; }
+.card { gap:9px; border:1px solid color-mix(in srgb,var(--text-secondary) 23%,transparent); box-shadow:0 2px 4px rgb(0 0 0 /.06); }
+.lane footer { min-height:24px; color:var(--text-secondary); }
+.lane footer small { display:block; padding:22px 0; text-align:center; }
+.empty { border:1px dashed var(--surface-secondary); padding:32px; border-radius:10px; color:var(--text-secondary); }
+.notice { font-size:13px; margin:0; }

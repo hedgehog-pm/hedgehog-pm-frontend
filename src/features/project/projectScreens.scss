@@ -32,3 +32,17 @@
   .boardArea > [data-board-tools] { grid-column:2; grid-row:1; margin:0; }
   @media(max-width:1350px){ .boardArea > .filtersRow {grid-column:1/-1;} .boardArea > [data-board-tools] {grid-column:1/-1; grid-row:auto;} }
 }
+
+.projectScreen {
+  .mainContent { max-width:1760px; margin-inline:auto; padding:28px 32px; }
+  .tabsNav { border-bottom:1px solid var(--surface-secondary); gap:14px; }
+  .tabsNav .tabItem { background:none; color:var(--text-secondary); border-radius:0; border-bottom:2px solid transparent; padding:10px 4px; text-decoration:none; }
+  .tabsNav .tabItemActive { color:var(--text-accent); border-color:currentColor; }
+  .taskFilters { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .taskFilters .ant-input-affix-wrapper { max-width:250px; }
+  .taskFilters select,.taskFilters button { font:inherit; font-size:13px; border-radius:7px; padding:7px 10px; min-height:34px; color:var(--text-primary); background:var(--background-primary); border:1px solid var(--surface-secondary); }
+  .taskFilters button { color:var(--text-accent); cursor:pointer; }
+  .boardArea { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+  .boardArea .taskFilters { margin:0; }
+  .boardArea > [data-board-tools] { align-self:flex-start; }
+}

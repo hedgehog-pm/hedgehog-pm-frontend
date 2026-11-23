@@ -1,3 +1,4 @@
+import { formatDate } from './format'
 import { useTrackerLabel } from '../workspaces/trackerLabel'
 import { useCallback,useState } from 'react'
 import { Drawer } from 'antd'
@@ -30,7 +31,7 @@ export function TaskView({task,full,close}:{task:Task; full?:boolean; close:()=>
   </div>
   const fields=<div className={styles.stack}>
     {controls}
-    {[[l('Тип задачи'),label(data.types.find(o=>o.id===task.task_type_id)?.name)],[l('Модуль'),data.modules.find(o=>o.id===task.module_id)?.name],[l('Приоритет'),label(data.priorities.find(o=>o.id===task.priority_id)?.name)],[l('Срок'),task.due_date],[l('Оценка, ч'),task.estimate_seconds==null?'—':task.estimate_seconds/3600]].map(([label,value])=><div key={label}><small>{label}</small>{value??'—'}</div>)}
+    {[[l('Тип задачи'),label(data.types.find(o=>o.id===task.task_type_id)?.name)],[l('Модуль'),data.modules.find(o=>o.id===task.module_id)?.name],[l('Приоритет'),label(data.priorities.find(o=>o.id===task.priority_id)?.name)],[l('Срок'),formatDate(task.due_date)],[l('Оценка, ч'),task.estimate_seconds==null?'—':task.estimate_seconds/3600]].map(([label,value])=><div key={label}><small>{label}</small>{value??'—'}</div>)}
     <div>{l('Учтено, ч')} · {logs.value ? +(logs.value.reduce((n,i)=>n+i.time_spent_seconds,0)/3600).toFixed(2) : '—'}</div>
     {logs.error && <Button onClick={logs.refresh}>{l('Повторить')}</Button>}
     <Button onClick={()=>logTime(task.id)}>{l('Записать время')}</Button>
