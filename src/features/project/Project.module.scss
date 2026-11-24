@@ -52,3 +52,6 @@
 .dialog .actions { justify-content:flex-end; border-top:1px solid var(--surface-secondary); padding-top:16px; }
 .dialog .form input:focus-visible,.dialog .form select:focus-visible,.dialog .form textarea:focus-visible { outline:2px solid var(--text-accent); }
 .dialog [role=alert] { color:var(--text-accent-red); margin:0; }
+
+.pair > label { align-content:start; }
+.pair small { font-size:12px; line-height:1.4; }

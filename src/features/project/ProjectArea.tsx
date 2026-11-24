@@ -1,3 +1,4 @@
+import { TrackerError } from '../workspaces/tracker'
 import { Skeleton } from './Skeleton'
 import './projectScreens.scss'
 import { recentProjectKey } from './ProjectRedirect'
@@ -22,7 +23,14 @@ const views={ overview:ProjectDetail, board:ProjectBoard, list:ProjectList, modu
 type Props={ id:number; tab:string; fullId?:number; workspace:string; query:string; local:WorkspaceData; update:UpdateData }
 export function ProjectArea({ id,tab,fullId,workspace,query,local,update }:Props){
   const l=useText()
-  const load=useLoad(useCallback(signal=>projectData(id,signal),[id]))
+  const load=useLoad(useCallback(async signal=>{
+    try { return await projectData(id,signal) }
+    catch(error) {
+      if(signal.aborted) throw error
+      throw new Error(error instanceof TrackerError && error.statusCode===404
+        ? 'Проект не найден.' : 'Не удалось загрузить проект. Проверьте подключение к Tracker.')
+    }
+  },[id]))
   const [params,setParams]=useSearchParams()
   const navigate=useNavigate()
   const base=workspace+'/projects/'+id

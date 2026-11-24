@@ -52,3 +52,6 @@
 [data-theme='dark'] .projectScreen .titleRow > button { background:var(--surface-accent); }
 .projectScreen .taskFilters .ant-input-affix-wrapper { padding:5px 10px; min-height:34px; }
 .projectScreen .taskFilters .ant-input { background:transparent; min-height:0; padding:0; }
+
+.projectScreen .taskFilters .ant-input-affix-wrapper { background:var(--background-primary); border:1px solid var(--surface-secondary); }
+.projectScreen .taskFilters input::placeholder { color:var(--text-secondary); }

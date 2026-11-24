@@ -42,7 +42,7 @@ export const WorkspacePages = observer(function WorkspacePages({ space }: { spac
   if (!Object.hasOwn(sections, section)) return <Navigate to={base} replace />
   return <div className={styles.shell}>
     <SideMenu isDark={themeStore.isDarkMode} onToggleTheme={themeStore.onToggleTheme}
-      overview={{ name: space.name, projects: data.list || [], open, base, section }} />
+      overview={{ name: space.name, currentProject: inProject ? data.list?.find(p=>p.id===Number(projectSegment)) : undefined, base }} />
     <main className={styles.main}>
       <header className={styles.top}><span><Link to="/workspaces">{space.name}</Link> / {inProject ? data.list?.find(p=>p.id===Number(projectSegment))?.name ?? t("projects") : t(sections[section])}</span>
         <AutoComplete value={query} options={options} onSearch={value => setSearch({ section, value })} onClear={() => setSearch({ section, value: '' })}
