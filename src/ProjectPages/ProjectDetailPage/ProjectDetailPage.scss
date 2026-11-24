@@ -1,45 +1,22 @@
-:where(.projectDetail) .upcomingTasksTitle {
-  margin: 0 0 4px 0 !important;
-  font-size: 24px !important;
-  font-weight: 600 !important;
-  color: var(--text-primary) !important;
-  padding-bottom: 24px;
-}
+.projectDetail {
+  .overviewSummary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    margin: 0 0 28px;
+    border: 1px solid var(--surface-secondary);
+    border-radius: 10px;
+    background: var(--background-primary);
+    overflow: hidden;
 
-:where(.projectDetail) .projectDetailList {
-  display: flex;
-  flex-direction: row;
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
-:where(.projectDetail) .projectDetailItem {
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  padding: 24px;
-  gap: 20px;
-  flex: 1;
-  min-width: 0;
-  background-color: var(--background-primary);
-}
-
-:where(.projectDetail) .projectDetailItemName {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-
-:where(.projectDetail) .projectDetailItemValue {
-  font-size: 32px;
-  font-weight: 600;
-  color: var(--text-accent) !important;
-}
-
-:where(.projectDetail) .projectDetailItemDescription {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--text-secondary);
+    > div { padding: 14px 20px; }
+    dt { font-size: 13px; color: var(--text-secondary); }
+    dd { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    strong { font-size: 22px; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
+    dd span { color: var(--text-secondary); font-size: 13px; }
+    .overdueCount { color: var(--ant-color-error-text); }
+  }
+  .upcomingTasksTitle { margin: 0 0 14px; color: var(--text-primary); font-size: 20px; font-weight: 600; }
+  .overviewEmpty { margin: 0; padding: 20px; background: var(--background-primary); border-radius: 8px; color: var(--text-secondary); }
 }
 
 :where(.projectDetail) .tableTasksHeader {

@@ -1,4 +1,6 @@
 import { useCallback } from 'react'
+import dayjs from 'dayjs'
+import { duration } from '../../features/project/format'
 import { projectTime } from '../../features/project/api'
 import { useLoad } from '../../features/project/useLoad'
 import { useText } from '../../features/workspaces/SectionUI'
@@ -10,7 +12,6 @@ import { useNavigate } from 'react-router'
 import "./ProjectDetailPage.scss";
 import Title from "../../ui/atoms/typography/Title";
 import Button from "../../ui/atoms/button/Button";
-import ProjectDetailItem from "./components/ProjectDetailItem";
 import ProjectTaskItem from "../ProjectTasksPage/components/ProjectTasksItem";
 
 const ProjectDetailPage = () => {
@@ -20,18 +21,20 @@ const ProjectDetailPage = () => {
   const ctx = useProject();
 
   const {data,local}=ctx
-  const done=data.tasks.filter(task=>data.statuses.some(s=>s.id===task.status_id&&s.category==='done')).length
-  const l=useText()
-  const logs=useLoad(useCallback(signal=>projectTime(data.project.id,data.tasks,signal),[data.project.id,data.tasks]))
-  const active=data.tasks.filter(task=>data.statuses.some(s=>s.id===task.status_id&&s.category==='in_progress'))
-  const projectDetail=[
-    {id:'done',name:l('Выполнено'),value:done+' / '+data.tasks.length,description:(data.tasks.length?Math.round(done*100/data.tasks.length):0)+'%'},
-    {id:'active',name:l('В работе'),value:String(active.length),description:l('Исполнители')+' · '+new Set(active.map(task=>local.taskLinks[task.key]?.assignee).filter(Boolean)).size},
-    {id:'modules',name:t('modules'),value:String(data.modules.length),description:l('Группы задач')},
-    {id:'time',name:l('Трудозатраты'),value:logs.value ? +(logs.value.reduce((n,r)=>n+r.time_spent_seconds,0)/3600).toFixed(2)+' '+l('ч') : '—',
-      description:l('Оценка, ч')+' · '+ +(data.tasks.reduce((n,t)=>n+(t.estimate_seconds??0),0)/3600).toFixed(2)}
-  ]
-  const upcoming=[...data.tasks].sort((a,b)=>(a.due_date??'9999').localeCompare(b.due_date??'9999')).slice(0,5).map(row)
+  const l = useText()
+  const logs = useLoad(useCallback(signal => projectTime(data.project.id, data.tasks, signal), [data.project.id, data.tasks]))
+  const completed = new Set(data.statuses.filter(status => status.category === 'done').map(status => status.id))
+  const open = data.tasks.filter(task => !completed.has(task.status_id))
+  const scheduled = open.flatMap(task => task.due_date ? [{ task, date: task.due_date }] : [])
+    .sort((a, b) => a.date.localeCompare(b.date) || a.task.id - b.task.id)
+  const today = dayjs().format('YYYY-MM-DD')
+  const weekEnd = dayjs(today).add(6, 'day').format('YYYY-MM-DD')
+  const overdue = scheduled.filter(({date}) => date < today).length
+  const dueThisWeek = scheduled.filter(({date}) => date >= today && date <= weekEnd).length
+  const upcoming = scheduled.slice(0, 5).map(({task}) => row(task))
+  const tracked = logs.value?.reduce((total, entry) => total + entry.time_spent_seconds, 0)
+  const estimates = data.tasks.flatMap(task => task.estimate_seconds === null ? [] : [task.estimate_seconds])
+  const estimated = estimates.reduce((total, seconds) => total + seconds, 0)
   return (
     <div className="pageWrapper projectScreen projectDetail">
       <main className="mainContent">
@@ -55,16 +58,29 @@ const ProjectDetailPage = () => {
 
         <ProjectTabs />
 
-        <div className="projectDetailList">
-          {projectDetail.map((project) => (
-            <ProjectDetailItem key={project.id} project={project} />
-          ))}
-        </div>
+        <dl className="overviewSummary" aria-label="Сводка проекта">
+          <div>
+            <dt>Открытые задачи</dt>
+            <dd><strong>{open.length}</strong><span>из {data.tasks.length} всего</span></dd>
+          </div>
+          <div>
+            <dt>Срок в ближайшие 7 дней</dt>
+            <dd><strong>{dueThisWeek}</strong>{overdue > 0 && <span className="overdueCount">Просрочено · {overdue}</span>}</dd>
+          </div>
+          <div>
+            <dt>Учтено времени</dt>
+            <dd><strong>{logs.error ? 'Недоступно' : tracked === undefined ? '…' : duration(tracked)}</strong>
+              <span>{estimates.length ? 'Оценка · ' + duration(estimated) : 'Без оценки'}</span>
+            </dd>
+          </div>
+        </dl>
 
         {logs.error && <p role="alert">{logs.error} <Button onClick={logs.refresh}>{l('Повторить')}</Button></p>}
-        <div className="upcomingTasksTitle">{t("upcomingTasks")}</div>
+        <h2 className="upcomingTasksTitle">Ближайшие сроки</h2>
 
-        <section className="tableTaskWrapper">
+        {upcoming.length === 0 ? (
+          <p className="overviewEmpty">{open.length ? 'У открытых задач пока нет сроков.' : 'Открытых задач пока нет.'}</p>
+        ) : <section className="tableTaskWrapper">
           <div className="tableTaskHeader">
             <span>{t("key")}</span>
             <span>{t("task")}</span>
@@ -75,12 +91,11 @@ const ProjectDetailPage = () => {
           </div>
 
           <div className="tableTaskBody">
-            {!upcoming.length && <p>В проекте пока нет задач.</p>}
             {upcoming.map((task) => (
               <ProjectTaskItem key={task.id} task={task} open={ctx.openTask} />
             ))}
           </div>
-        </section>
+        </section>}
 
         <div className="bottomActions">
           <Button variant="secondary" className="openBoardBtn" onClick={()=>navigate(ctx.base+"/board")}>
