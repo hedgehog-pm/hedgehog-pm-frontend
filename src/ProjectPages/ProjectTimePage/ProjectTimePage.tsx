@@ -1,3 +1,4 @@
+import { ProjectSelect } from '../../features/project/ProjectSelect'
 import { duration, formatDate } from '../../features/project/format'
 import { Skeleton } from '../../features/project/Skeleton'
 import './ProjectTimePage.scss'
@@ -55,10 +56,8 @@ const ProjectTimePage = () => {
 
         <section className="taskFilters" aria-label="Фильтры трудозатрат">
           <Input allowClear aria-label="Поиск задач" placeholder="Поиск по ключу или названию" value={state.searchQuery} onChange={e=>functions.setSearchQuery(e.target.value)}/>
-          <select aria-label="Период" value={state.selectedPeriod} onChange={e=>functions.setSelectedPeriod(e.target.value)}>
-            {state.PERIOD_OPTIONS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>
-          <select aria-label="Автор записи" value={state.selectedMember} onChange={e=>functions.setSelectedMember(e.target.value)}>
-            {state.MEMBER_OPTIONS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>
+          <ProjectSelect label="Период" value={state.selectedPeriod} onChange={functions.setSelectedPeriod} options={state.PERIOD_OPTIONS}/>
+          <ProjectSelect label="Автор записи" value={state.selectedMember} onChange={functions.setSelectedMember} options={state.MEMBER_OPTIONS}/>
         </section>
 
         <div className="timeViews" aria-label="Вид отчёта">

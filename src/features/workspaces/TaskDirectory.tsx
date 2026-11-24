@@ -1,3 +1,5 @@
+import { ProjectSelect } from '../project/ProjectSelect'
+import { ProjectDateField } from '../project/ProjectDateField'
 import { formatDate } from '../project/format'
 import projectStyles from '../project/Project.module.scss'
 import { useTrackerLabel } from './trackerLabel'
@@ -42,12 +44,15 @@ function NewTask({ projects, local, close, created }: { projects: Project[]; loc
         created(task.key, String(form.get('assignee')))
       } catch { setError('Не удалось создать задачу'); setBusy(false) }
     }}>
-      <label>{l('Проект')}<select value={project} disabled={busy} onChange={e => setProject(Number(e.target.value))}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <label>{l('Проект')}<ProjectSelect label={l('Проект')} value={String(project)} disabled={busy} onChange={value => setProject(Number(value))}
+        options={projects.map(p => ({value:String(p.id), label:p.name}))}/></label>
       <label>{l('Название')}<Input name="title" required pattern=".*\S.*" autoFocus /></label>
       <label>{l('Описание')}<Input.TextArea name="description" /></label>
-      <label>{l('Тип задачи')}<select name="type" required>{options.map(o => <option key={o.id} value={o.id}>{label(o.name)}</option>)}</select></label>
-      <label>{l('Исполнитель')}<select name="assignee" defaultValue={selfId}>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
-      <label>{l('Срок')}<input type="date" name="due" /></label>
+      <label>{l('Тип задачи')}<ProjectSelect key={project} label={l('Тип задачи')} name="type" required disabled={busy || !options.length}
+        options={options.map(o => ({value:String(o.id), label:label(o.name)}))}/></label>
+      <label>{l('Исполнитель')}<ProjectSelect name="assignee" label={l('Исполнитель')} initial={selfId} disabled={busy}
+        options={local.members.map(m => ({value:m.id, label:m.name}))}/></label>
+      <label>{l('Срок')}<ProjectDateField name="due" label="Срок" disabled={busy}/></label>
       {error && <p role="alert">{l(error)} {!options.length && <Button onClick={() => setRetry(n => n+1)}>{l('Повторить')}</Button>}</p>}
       {!project && <p>{l('Сначала создайте проект')}</p>}
       <Button variant="accent" htmlType="submit" disabled={busy || !options.length}>{l('Создать задачу')}</Button>

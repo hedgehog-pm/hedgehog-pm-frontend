@@ -1,4 +1,3 @@
-import React from 'react';
 import { DatePicker as CuiDatePicker, type DatePickerProps } from 'antd';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +17,7 @@ export type TDatePickerProps = DatePickerProps & {
 
 export default function DatePicker(props: TDatePickerProps) {
   const {
-    className, error, errorMessage, allowClear, ...rest
+    className, error, errorMessage, allowClear = true, ...rest
   } = props;
 
   const { t } = useTranslation();
@@ -26,7 +25,8 @@ export default function DatePicker(props: TDatePickerProps) {
   return (
     <div>
       <CuiDatePicker
-        allowClear={{ clearIcon: <ClearIcon /> }}
+        allowClear={allowClear === true ? { clearIcon: <ClearIcon /> } : allowClear}
+        status={error ? 'error' : undefined}
         className={clsx(classes.date_picker, className)}
         suffixIcon={<Calendar />}
         placeholder={t(`${ns.placeholders}:selectDate`)}

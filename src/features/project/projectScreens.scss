@@ -39,7 +39,7 @@
   .tabsNav .tabItem { background:none; color:var(--text-secondary); border-radius:0; border-bottom:2px solid transparent; padding:10px 4px; text-decoration:none; }
   .tabsNav .tabItemActive { color:var(--text-accent); border-color:currentColor; }
   .taskFilters { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
-  .taskFilters .ant-input-affix-wrapper { max-width:250px; }
+  .taskFilters > .ant-input-affix-wrapper,.taskFilters > .projectSelect { flex:0 1 240px; width:240px; max-width:100%; min-width:0; }
   .taskFilters select,.taskFilters button { font:inherit; font-size:13px; border-radius:7px; padding:7px 10px; min-height:34px; color:var(--text-primary); background:var(--background-primary); border:1px solid var(--surface-secondary); }
   .taskFilters button { color:var(--text-accent); cursor:pointer; }
   .boardArea { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
@@ -50,8 +50,8 @@
 .projectScreen .titleRow > button { background:#1361a8; color:white; border-radius:7px; }
 .projectScreen .titleRow > button span { color:white; }
 [data-theme='dark'] .projectScreen .titleRow > button { background:var(--surface-accent); }
-.projectScreen .taskFilters .ant-input-affix-wrapper { padding:5px 10px; min-height:34px; }
+.projectScreen .taskFilters .ant-input-affix-wrapper { padding:0 10px; height:40px; min-height:40px; }
 .projectScreen .taskFilters .ant-input { background:transparent; min-height:0; padding:0; }
 
-.projectScreen .taskFilters .ant-input-affix-wrapper { background:var(--background-primary); border:1px solid var(--surface-secondary); }
+.projectScreen .taskFilters .ant-input-affix-wrapper { background:var(--surface-secondary); border:1px solid transparent; border-radius:5px; }
 .projectScreen .taskFilters input::placeholder { color:var(--text-secondary); }

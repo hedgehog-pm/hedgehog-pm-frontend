@@ -1,5 +1,3 @@
-import React from 'react';
-
 import type { IconProps } from '../types/iconProps';
 
 export default function Calendar(props: IconProps) {

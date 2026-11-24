@@ -11,6 +11,3 @@ export function duration(seconds:number) {
   const h=Math.floor(seconds/3600), m=Math.floor(seconds%3600/60), s=seconds%60
   return [h && h+' ч',m && m+' мин',s && s+' с'].filter(Boolean).join(' ') || '0 мин'
 }
-export function dateTimeInput(value?:string) {
-  return dayjs(value).format('YYYY-MM-DDTHH:mm:ss')
-}

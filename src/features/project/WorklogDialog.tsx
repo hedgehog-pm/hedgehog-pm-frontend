@@ -1,4 +1,5 @@
-import { dateTimeInput } from './format'
+import { ProjectDateField } from './ProjectDateField'
+import { ProjectSelect } from './ProjectSelect'
 import { useProject } from './context'
 import { Input } from 'antd'
 import { useText } from '../workspaces/SectionUI'
@@ -21,9 +22,9 @@ export function WorklogDialog({ id,tasks,taskId,entry,saved,close }:{ id:number;
     if(!entry&&key)update(d=>({...d,logAuthors:{...d.logAuthors,[key+':'+result.id]:'self'}}))
     saved()
   }}>
-    <label>{l('Задача')}<select required name="task" defaultValue={entry?.task_id ?? taskId} disabled={!!entry}>
-      {tasks.map(t=><option key={t.id} value={t.id}>{t.key} · {t.title}</option>)}</select></label>
-    <div className={styles.pair}><label>{l('Дата и время')}<input type="datetime-local" step="1" required name="start" defaultValue={dateTimeInput(entry?.started_at)} /></label>
+    <label>{l('Задача')}<ProjectSelect name="task" label="Задача" required disabled={!!entry}
+      initial={String(entry?.task_id || taskId || tasks[0]?.id || '')} options={tasks.map(t=>({value:String(t.id),label:t.key+' · '+t.title}))}/></label>
+    <div className={styles.pair}><label>{l('Дата и время')}<ProjectDateField name="start" label="Дата и время" initial={entry?.started_at} withTime/></label>
       <label>{l('Длительность, мин')}<input required type="number" step="any" min={1/60} max={35791394} name="minutes" defaultValue={entry ? entry.time_spent_seconds/60 : ''} /></label></div>
     <label>{l('Комментарий')}<Input.TextArea name="comment" defaultValue={entry?.comment ?? ''} /></label>
   </ProjectDialog>

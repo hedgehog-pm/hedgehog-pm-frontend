@@ -89,14 +89,17 @@ export default function Select(props: TSelectProps) {
         options={options}
         className={clsx(classes.select, className)}
         classNames={{
-          control: ({ isDisabled, menuIsOpen }) => (
+          control: ({ isDisabled, isFocused, menuIsOpen }) => (
             clsx(classes.select__control, {
-              [classes.select__control_active]: menuIsOpen,
+              [classes.select__control_active]: isFocused || menuIsOpen,
               [classes.select__control_disabled]: isDisabled,
             })
           ),
           menu: () => classes.select__menu,
-          option: () => classes.select__option,
+          option: ({ isFocused, isSelected }) => clsx(classes.select__option, {
+            [classes.select__option_focused]: isFocused,
+            [classes.select__option_selected]: isSelected,
+          }),
           multiValue: () => classes.multi_value,
           multiValueRemove: () => classes.multi_value__remove,
           singleValue: ({ isDisabled }) => clsx(classes.select__single_value, {
@@ -122,7 +125,7 @@ export default function Select(props: TSelectProps) {
               ? dropdownIndicator(selectProps.menuIsOpen)
               : null
           ),
-          ValueContainer: ({ children, ...rest }) => (
+          ValueContainer: suffixIcon ? ({ children, ...rest }) => (
             <components.ValueContainer
               {...rest}
               className={clsx({
@@ -136,7 +139,7 @@ export default function Select(props: TSelectProps) {
               )}
               {children}
             </components.ValueContainer>
-          ),
+          ) : components.ValueContainer,
           LoadingIndicator: () => null,
           LoadingMessage: () => (
             <Center>

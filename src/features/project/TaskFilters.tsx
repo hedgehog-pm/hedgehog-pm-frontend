@@ -1,3 +1,4 @@
+import { ProjectSelect } from './ProjectSelect'
 import { Input } from 'antd'
 import { useProject } from './context'
 import { useTrackerLabel } from '../workspaces/trackerLabel'
@@ -15,8 +16,7 @@ export function TaskFilters({state,functions}:ReturnType<typeof useTaskRows>) {
   const active=state.searchQuery || filters.some(f=>f.value!==f.options[0].value)
   return <section className="taskFilters" aria-label="Фильтры задач">
     <Input type="search" allowClear placeholder="Поиск по ключу или названию" aria-label="Поиск задач" value={state.searchQuery} onChange={e=>functions.setSearchQuery(e.target.value)}/>
-    {filters.map(f=><select key={f.name} aria-label={f.name} value={f.value} onChange={e=>f.set(e.target.value)}>
-      {f.options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>)}
+    {filters.map(f=><ProjectSelect key={f.name} label={f.name} value={f.value} onChange={f.set} options={f.options}/> )}
     {active && <button type="button" onClick={()=>{functions.setSearchQuery('');filters.forEach(f=>f.set(f.options[0].value))}}>Сбросить</button>}
   </section>
 }

@@ -1,7 +1,7 @@
 .form, .form fieldset, .form label, .stack { display: grid; gap: 16px; }
 .form fieldset { padding: 0; margin: 12px 0; border: 0; min-width: 0; }
 .form label { gap: 6px; }
-.form input, .form textarea, .form select, .control { background: var(--surface-secondary); color: var(--text-primary); min-height: 40px; padding: 8px 12px; border: 1px solid transparent; border-radius: 5px; font: inherit; }
+.form label > input, .form textarea, .form select, .control { background: var(--surface-secondary); color: var(--text-primary); min-height: 40px; padding: 8px 12px; border: 1px solid transparent; border-radius: 5px; font: inherit; }
 .pair, .summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .actions, .tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .tabs { margin: 20px 0; }
@@ -24,7 +24,7 @@
 .dialog .form { gap:24px; }
 .dialog .form fieldset { margin:0; gap:20px; }
 .dialog label,.pair label,.stack label { min-width:0; display:grid; gap:8px; font-size:14px; }
-.form input,.form select,.form textarea,.pair select { min-width:0; width:100%; }
+.form label > input,.form select,.form textarea,.pair select { min-width:0; width:100%; }
 .form textarea { min-height:88px; resize:vertical; }
 .form > button { justify-self:start; }
 .drawer :global(.ant-drawer-header) { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; padding:0; }
@@ -55,3 +55,5 @@
 
 .pair > label { align-content:start; }
 .pair small { font-size:12px; line-height:1.4; }
+
+.form :global(.projectDateField .ant-picker) { height:40px; }

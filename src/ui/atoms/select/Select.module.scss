@@ -58,6 +58,9 @@
     line-height: 1.2;
     border-radius: 2px;
 
+    &_selected { font-weight: 600; }
+
+    &_focused,
     &:hover {
       background: var(--surface-accent) !important;
     }
