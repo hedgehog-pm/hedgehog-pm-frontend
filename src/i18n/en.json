@@ -145,7 +145,7 @@
   "timeTracking": "Time tracking",
   "descriptionTimeTracking": "Team effort by project tasks",
   "taskBoard": "Task board",
-  "add": "Add"
+  "add": "Add",
   "ws": {
     "title": "Workspace overview",
     "subtitle": "{{name}} · your team at a glance",
