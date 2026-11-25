@@ -2,14 +2,18 @@ name: Publish demo image
 
 on:
   push:
-    branches: [ci/publish-demo-mvp-aad3763]
+    branches: [ci/publish-demo-mvp]
 
 permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: publish-demo-mvp
+  cancel-in-progress: true
+
 env:
-  DEMO_SHA: aad376329ad50c725dc4b77ea793436e6d632266
+  DEMO_SHA: f609b0bc2df947c30239e2d0df55f620589c35c8
   PACKAGING_SHA: bbf4a40c84d4729ede94b4adc5385c23553bb5bf
 
 jobs:
@@ -34,6 +38,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish demo image
+        id: image
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -43,5 +48,17 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ env.DEMO_SHA }}
-      - name: Verify published image
-        run: docker buildx imagetools inspect "ghcr.io/${GITHUB_REPOSITORY}:${DEMO_SHA}"
+      - name: Update demo tag
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          head_sha=$(git ls-remote --exit-code origin refs/heads/feature/demo-mvp | cut -f1)
+          if [ "$head_sha" != "$DEMO_SHA" ]; then
+            echo "feature/demo-mvp moved to $head_sha during the build."
+            exit 1
+          fi
+
+          image="ghcr.io/$GITHUB_REPOSITORY"
+          docker buildx imagetools create --tag "${image}:demo" "${image}@${IMAGE_DIGEST}"
+          docker buildx imagetools inspect "${image}:demo"
