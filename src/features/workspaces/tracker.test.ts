@@ -21,12 +21,11 @@ it('counts completion by status category rather than status id or display name',
   expect((await projectSummary(project, signal)).done).toBe(1)
 })
 
-it('includes only work starting within the selected week', async () => {
-  vi.stubGlobal('fetch', async () => Response.json({ items: [
-    { started_at: '2026-11-15T23:59:59Z', time_spent_seconds: 900 },
-    { started_at: '2026-11-16T00:00:00Z', time_spent_seconds: 60 },
-  ], limit: 200, offset: 0 }))
-  expect(await weeklyTime(7, 1, new Date('2026-11-16T00:00:00Z'), new Date('2026-11-20T12:00:00Z'), signal)).toBe(60)
+it('reads the filtered project worklog total', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ total_time_spent_seconds: 60 }))
+  vi.stubGlobal('fetch', fetch)
+  expect(await weeklyTime(7, new Date(0), new Date(1000), signal)).toBe(60)
+  expect(fetch.mock.calls[0][0]).toContain('/projects/7/worklogs?from=')
 })
 
 it('posts exactly the documented fields and exposes conflicts to the form', async () => {

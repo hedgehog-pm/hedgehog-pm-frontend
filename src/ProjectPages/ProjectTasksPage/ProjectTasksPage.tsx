@@ -1,61 +1,27 @@
+import { useTranslation } from 'react-i18next'
+import { useTaskRows } from '../../features/project/useTaskRows'
 import { TaskFilters } from '../../features/project/TaskFilters'
-import { ProjectTabs } from '../../features/project/ProjectTabs'
 import { useProject } from '../../features/project/context'
-import { useTranslation } from "react-i18next";
-import "./ProjectTasksPage.scss";
-import { useTaskRows } from "../../features/project/useTaskRows";
-import Title from "../../ui/atoms/typography/Title";
-import Button from "../../ui/atoms/button/Button";
-import ProjectTaskItem from "./components/ProjectTasksItem";
+import { duration } from '../../features/project/format'
+import { useText } from '../../features/workspaces/SectionUI'
+import Card from '../../ui/atoms/card/Card'
+import Title from '../../ui/atoms/typography/Title'
+import { ProjectTasksTable } from './components/ProjectTasksItem'
+import './ProjectTasksPage.scss'
 
-const ProjectTasksPage = () => {
-  const { t } = useTranslation();
-  const rows = useTaskRows();
-  const { state }=rows;
-  const ctx = useProject();
-
-  return (
-    <div className="pageWrapper projectScreen projectTasks">
-      <main className="mainContent">
-        <div className="titleRow">
-          <div className="titleColumn">
-            <Title level={2} className="pageTitle">
-              {t("projectTasks")}
-            </Title>
-            <span className="pageSubtitle">{t("descriptionTasksPage")}</span>
-          </div>
-          <Button variant="secondary" htmlType="submit" className="addButton" onClick={ctx.createTask}>
-            {t("createTask")}
-          </Button>
-        </div>
-
-        <ProjectTabs />
-
-        <TaskFilters {...rows}/>
-
-        <section className="tableTaskWrapper">
-          <div className="tableTaskHeader">
-            <span>{t("key")}</span>
-            <span>{t("task")}</span>
-            <span>{t("status")}</span>
-            <span>{t("priority")}</span>
-            <span>{t("executor")}</span>
-            <span>{t("deadline")}</span>
-          </div>
-
-          <div className="tableTaskBody">{!state.filteredTasks.length && <p>{t("ws.noTasks")}</p>}
-            {state.filteredTasks.map((task) => (
-              <ProjectTaskItem key={task.id} task={task} open={ctx.openTask} />
-            ))}
-          </div>
-        </section>
-
-        <div className="summaryFooter">
-          {state.filteredTasks.length} из {ctx.data.tasks.length} задач · {state.totalHours} ч оценки
-        </div>
-      </main>
-    </div>
-  );
-};
-
-export default ProjectTasksPage;
+export default function ProjectTasksPage() {
+  const { t } = useTranslation()
+  const l = useText()
+  const rows = useTaskRows()
+  const { data } = useProject()
+  const tasks = rows.state.filteredTasks
+  return <div className="projectScreen projectTasks"><div className="mainContent">
+    <header className="projectPageHeader">
+      <Title level={1}>{l('Задачи')} <span className="countChip">{data.tasks.length}</span></Title>
+    </header>
+    <Card className="projectPanel projectTablePanel">
+      <TaskFilters {...rows} actions={<span className="filterSummary">{l('Показано')} <b>{tasks.length} / {data.tasks.length}</b> · {l('Оценка')} <b>{duration(rows.state.totalEstimate)}</b></span>} />
+      <ProjectTasksTable tasks={tasks} empty={!tasks.length ? t(data.tasks.length ? 'ws.noMatch' : 'ws.noTasks') : undefined} />
+    </Card>
+  </div></div>
+}

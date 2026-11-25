@@ -3,13 +3,14 @@ import { Skeleton } from './Skeleton'
 import './projectScreens.scss'
 import { recentProjectKey } from './ProjectRedirect'
 import { useCallback, useEffect } from 'react'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import ProjectDetail from '../../ProjectPages/ProjectDetailPage/ProjectDetailPage'
 import ProjectBoard from '../../ProjectPages/ProjectTaskBoardPage/ProjectTaskBoardPage'
 import ProjectList from '../../ProjectPages/ProjectTasksPage/ProjectTasksPage'
 import ProjectModules from '../../ProjectPages/ProjectModulesPage/ProjectModulesPage'
 import ProjectTime from '../../ProjectPages/ProjectTimePage/ProjectTimePage'
 import { projectData } from './api'
+import { ProjectTabs } from './ProjectTabs'
 import { ProjectContext } from './context'
 import { TaskEditor } from './TaskEditor'
 import { TaskView } from './TaskView'
@@ -33,6 +34,7 @@ export function ProjectArea({ id,tab,fullId,workspace,query,local,update }:Props
   },[id]))
   const [params,setParams]=useSearchParams()
   const navigate=useNavigate()
+  const {state}=useLocation()
   const base=workspace+'/projects/'+id
   const data=load.value
   useEffect(()=>{
@@ -48,16 +50,24 @@ export function ProjectArea({ id,tab,fullId,workspace,query,local,update }:Props
   function show(dialog:string,task?:number){
     const next=new URLSearchParams(params); next.set('dialog',dialog)
     if(task) next.set('task',String(task)); else next.delete('task')
-    setParams(next)
+    if(modal==='preview') next.set('from','preview')
+    setParams(next,{state})
   }
-  function close(){const next=new URLSearchParams(params);next.delete('dialog');next.delete('task');setParams(next,{replace:true})}
+  function close(){
+    const next=new URLSearchParams(params)
+    if(next.get('from')==='preview') next.set('dialog','preview')
+    else { next.delete('dialog'); next.delete('task') }
+    next.delete('from')
+    setParams(next,{replace:true,state})
+  }
   function refresh(){load.refresh()}
   return <ProjectContext.Provider value={{data,local,update,workspace,base,query,refresh,createTask:()=>show('new'),
     openTask:id=>show('preview',id),editTask:id=>show('edit',id),logTime:id=>show('time',id)}}>
+    <ProjectTabs />
     {load.error && <p role="alert">{load.error} <Button onClick={load.refresh}>{l('Повторить')}</Button></p>}
-    {tab==='task' ? (task ? <div className="projectScreen"><main className="mainContent"><TaskView task={task} full close={()=>navigate(base+'/list')} /></main></div> : <p>{l('Задача не найдена')} <Link to={base+'/list'}>{l('Список')}</Link></p>) : <View />}
+    {tab==='task' ? (task ? <div className="projectScreen"><main className="mainContent"><TaskView task={task} full close={()=>navigate(typeof state?.returnTo==='string' && state.returnTo.startsWith(workspace+'/') ? state.returnTo : base+'/list')} /></main></div> : <p>{l('Задача не найдена')} <Link to={base+'/list'}>{l('Список')}</Link></p>) : <View />}
     {modal==='preview' && task && <TaskView task={task} close={close} />}
-    {(modal==='new' || modal==='edit' && task) && <TaskEditor data={data} local={local} update={update} task={modal==='edit'?task:undefined} saved={refresh} close={close}/>}
+    {(modal==='new' || modal==='edit' && task) && <TaskEditor data={data} task={modal==='edit'?task:undefined} saved={refresh} close={close}/>}
     {modal==='time' && <WorklogDialog id={id} tasks={data.tasks} taskId={taskId} saved={refresh} close={close}/>}
   </ProjectContext.Provider>
 }

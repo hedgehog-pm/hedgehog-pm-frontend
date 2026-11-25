@@ -1,34 +1,25 @@
 import { Dropdown } from 'antd'
+import { MoreOutlined } from '@ant-design/icons'
 import { useText } from '../../../features/workspaces/SectionUI'
-import "../ProjectTimePage.scss";
+import { duration, formatDate } from '../../../features/project/format'
+import { useProject } from '../../../features/project/context'
+import Button from '../../../ui/atoms/button/Button'
+import type { useProjectTimePage } from '../hooks/useProjectTimePage'
 
-interface ProjectTime {
-  id: string;
-  taskTitle: string;
-  member: string;
-  date: string;
-  duration: string;
-  comment: string;
+type Row = ReturnType<typeof useProjectTimePage>['rows'][number]
+
+export default function ProjectTimeItem({ entry, edit, remove }: Row & { edit: () => void; remove: () => void }) {
+  const l = useText()
+  const { openTask } = useProject()
+  return <tr>
+    <td className="projectTaskTitle"><small className="projectKey">{entry.task.key}</small>
+      <button className="taskLink" onClick={() => openTask(entry.task.id)}>{entry.task.title}</button></td>
+    <td className="projectNumber"><strong>{duration(entry.time_spent_seconds)}</strong></td>
+    <td className="projectNumber">{formatDate(entry.started_at, true)}</td>
+    <td>{entry.comment || '—'}</td>
+    <td><Dropdown trigger={['click']} menu={{items:[
+      {key:'edit', label:l('Редактировать'), onClick:edit},
+      {key:'delete', label:l('Удалить'), danger:true, onClick:remove},
+    ]}}><Button variant="ghost" size="small" icon={<MoreOutlined />} aria-label={l('Действия с записью') + ' ' + entry.task.key} /></Dropdown></td>
+  </tr>
 }
-
-interface ProjectTimeProps {
-  time: ProjectTime; edit:()=>void; remove:()=>void;
-}
-
-const ProjectTimeItem: React.FC<ProjectTimeProps> = ({ time,edit,remove }) => {
-  const l=useText()
-  return (
-    <div key={time.id} className="tableTimeRow">
-      <div className={"cellText"}>{time.taskTitle}</div>
-      <div className={"cellText"}>{time.member}</div>
-      <div className={"cellText"}>{time.date}</div>
-      <div className={"cellText"}>{time.duration}</div>
-      <div className="cellText timeComment"><span>{time.comment || '—'}</span><Dropdown trigger={['click']} menu={{items:[
-        {key:'edit',label:l('Редактировать'),onClick:edit},
-        {key:'delete',label:l('Удалить'),danger:true,onClick:remove},
-      ]}}><button className="timeMenu" aria-label={'Действия с записью '+time.taskTitle}>⋯</button></Dropdown></div>
-    </div>
-  );
-};
-
-export default ProjectTimeItem;

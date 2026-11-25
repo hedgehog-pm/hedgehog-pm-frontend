@@ -1,94 +1,23 @@
-:where(.projectTasks) .tableTasksHeader {
-  display: grid;
-  grid-template-columns: 2fr 1.5fr 1.5fr 120px;
-  align-items: center;
-  gap: 16px;
-  padding-inline: 24px;
-  padding-bottom: 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
+.projectFilters {
+  .filterLine, .filterActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .filterLine > div:first-child { width: min(234px, 100%); }
+  .filterLine > .projectSelect { width: min(180px, 100%); }
+  .extraFilters { margin-top: 10px; }
+  .filterActions { margin-inline-start: auto; }
+  .filterSummary { color: var(--project-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .filterSummary b { color: var(--text-primary); font-weight: 500; }
 }
-
-:where(.projectTasks) .tasksSection {
-  margin-bottom: 24px;
-}
-
-:where(.projectTasks) .sectionTitle {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0 0 14px 0;
-}
-
-:where(.projectTasks) .tableTaskWrapper {
-  width: 100%;
-  overflow-x: auto;
-  margin-bottom: 24px;
-}
-
-@mixin taskGridColumns {
-  display: grid;
-  grid-template-columns: 110px 2.4fr 1.2fr 1fr 1.3fr 80px;
-  align-items: center;
-  gap: 16px;
-  padding-inline: 24px;
-  min-width: 760px;
-}
-
-:where(.projectTasks) .tableTaskHeader {
-  @include taskGridColumns;
-  padding-bottom: 10px;
+.projectTasks .projectFilters { padding: 16px 20px; }
+.projectDataTable .projectTaskTitle { min-width: 175px; max-width: 36ch; }
+.projectDataTable .projectStatus {
+  width: fit-content;
+  gap: 6px;
+  border-radius: 5px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-secondary);
+  white-space: nowrap;
+  &::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 }
-
-:where(.projectTasks) .tableTaskBody {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-:where(.projectTasks) .tableTaskRow {
-  @include taskGridColumns;
-  min-height: 48px;
-  padding-block: 10px;
-  background-color: var(--background-primary);
-  border: 1px solid var(--surface-secondary);
-  border-radius: 8px;
-  transition: border-color 0.2s;
-
-  &:hover {
-    border-color: var(--text-accent);
-  }
-}
-
-:where(.projectTasks) .cellText {
-  font-weight: 400;
-  font-size: 14px;
-  color: var(--text-primary);
-}
-
-:where(.projectTasks) .statusBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-:where(.projectTasks) .statusInProgress,
-:where(.projectTasks) .statusPlanned,
-:where(.projectTasks) .statusCreated {
-  background-color: var(--surface-accent);
-  color: var(--text-accent);
-}
-
-:where(.projectTasks) .summaryFooter {
-  font-size: 14px;
-  color: var(--text-secondary);
-  padding-left: 4px;
+@container (max-width: 650px) {
+  .projectFilters .filterActions { width: 100%; margin: 4px 0 0; }
 }

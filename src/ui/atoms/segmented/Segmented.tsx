@@ -1,5 +1,4 @@
-import React from 'react';
-import { Segmented as CuiSegmented, SegmentedProps } from 'antd';
+import { Segmented as CuiSegmented, type SegmentedProps } from 'antd';
 import clsx from 'clsx';
 
 import classes from './Segmented.module.scss';

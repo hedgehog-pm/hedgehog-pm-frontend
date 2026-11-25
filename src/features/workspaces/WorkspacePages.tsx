@@ -15,7 +15,7 @@ import styles from './WorkspaceOverview.module.scss'
 import { TaskDirectory } from './TaskDirectory'
 import { selfId, useWorkspaceData } from './workspaceData'
 
-const sections: Record<string,string> = { overview:'ws.title', projects:'projects', 'my-tasks':'myTasks' }
+const sections: Record<string,string> = { overview:'ws.title', projects:'projects', 'my-tasks':'tasks' }
 
 export const WorkspacePages = observer(function WorkspacePages({ space }: { space: Workspace }) {
   const path = useParams()['*'] || 'overview'
@@ -49,11 +49,11 @@ export const WorkspacePages = observer(function WorkspacePages({ space }: { spac
           onSelect={path => { setSearch({ section, value: '' }); navigate(path) }} allowClear>
           <Input aria-label={t('ws.search')} placeholder={t('ws.search')} /></AutoComplete></header>
       <section className={inProject ? styles.project : styles.body}>
-        {section === 'overview' && <WorkspaceOverview local={local} name={space.name} query={query} data={data} create={() => setCreating(true)}
+        {section === 'overview' && <WorkspaceOverview name={space.name} query={query} data={data} create={() => setCreating(true)}
           reload={reload} open={open} openTask={(pid,tid)=>navigate(base+'/projects/'+pid+'/task/'+tid)} directory={() => navigate(base + '/projects')} />}
-        {section === 'my-tasks' && <TaskDirectory local={local} update={update} data={data} query={query} reload={reload} />}
+        {section === 'my-tasks' && <TaskDirectory workspace={base} data={data} query={query} reload={reload} />}
         {inProject && <ProjectArea key={projectSegment} id={Number(projectSegment)} tab={tab} fullId={Number(fullId)} workspace={base} query="" local={local} update={update} />}
-        {section === 'projects' && !inProject && <ProjectDirectory local={local} data={data} query={query} open={open} create={() => setCreating(true)} reload={reload} />}
+        {section === 'projects' && !inProject && <ProjectDirectory local={local} data={data} query={query} base={base+'/projects'} create={() => setCreating(true)} reload={reload} />}
       </section>
     </main>
     {creating && <CreateProjectDialog space={space.name} close={() => setCreating(false)} created={(project,notes) => {

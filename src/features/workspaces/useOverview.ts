@@ -34,8 +34,7 @@ export function useOverview(revision: number, scope: 'projects' | 'tasks' | 'ove
         stage = 'time'
         const now = new Date()
         const monday = dayjs(now).locale('ru').startOf('week').toDate()
-        const tasks = summaries.flatMap(({ project, tasks }) => tasks.map(task => ({ project, task })))
-        const times = await mapLimited(tasks, ({ project, task }) => weeklyTime(project.id, task.id, monday, now, signal), signal)
+        const times = await mapLimited(list, project => weeklyTime(project.id, monday, now, signal), signal)
         update({ ...state, hours: times.reduce((total, time) => total + time, 0) / 3600 })
       } catch {
         update({ ...state, failed: stage })

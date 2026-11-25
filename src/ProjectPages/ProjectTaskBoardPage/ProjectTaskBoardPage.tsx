@@ -1,8 +1,7 @@
 import { TaskFilters } from '../../features/project/TaskFilters'
-import { ProjectTabs } from '../../features/project/ProjectTabs'
+
 import { useProject } from '../../features/project/context'
 import { useTranslation } from "react-i18next";
-import Button from "../../ui/atoms/button/Button";
 import Title from "../../ui/atoms/typography/Title";
 import { useTaskRows } from '../../features/project/useTaskRows'
 import { Boards } from '../../features/project/Boards'
@@ -11,6 +10,12 @@ const ProjectTaskBoardPage = () => {
   const rows = useTaskRows();
   const { state }=rows;
   const ctx = useProject();
+  const filters = new URLSearchParams()
+  if (state.searchQuery.trim()) filters.set('q', state.searchQuery.trim())
+  if (state.selectedStatus !== 'all') filters.set('status', state.selectedStatus)
+  if (state.module) filters.set('module', state.module)
+  if (state.priority) filters.set('priority', state.priority)
+  if (state.type) filters.set('task_type', state.type)
 
   return (
     <div className="pageWrapper projectScreen projectTaskBoard">
@@ -22,16 +27,12 @@ const ProjectTaskBoardPage = () => {
             </Title>
             <span className="pageSubtitle">{ctx.data.project.name}</span>
           </div>
-          <Button variant="secondary" htmlType="submit" className="addButton" onClick={ctx.createTask}>
-            {t("createTask")}
-          </Button>
-        </div>
 
-        <ProjectTabs />
+        </div>
 
         <div className="boardArea"><TaskFilters {...rows}/>
 
-        <Boards visible={state.filteredTasks.map(t=>t.id)} /></div>
+        <Boards filters={filters.toString()} /></div>
       </main>
     </div>
   );

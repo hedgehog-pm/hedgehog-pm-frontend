@@ -60,3 +60,26 @@
 
 .top :global(.ant-input),.top :global(.ant-select-input) { background:var(--surface-secondary); color:var(--text-primary); border-color:transparent; border-radius:5px; }
 .top input::placeholder { color:var(--text-secondary); }
+
+@media (max-width: 640px) {
+  .shell:has(.project) {
+    align-items: stretch;
+    :global(.demoSidebar) {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: 0;
+      border-bottom: 1px solid var(--surface-secondary);
+      nav, footer { display: flex; gap: 0; margin: 0; }
+      nav { margin-inline-start: auto; }
+      nav a, footer button { justify-content: center; width: 36px; height: 36px; padding: 0; gap: 0; font-size: 0; }
+      :global(.anticon) { font-size: 16px; }
+      :global(.sideBrand) { padding: 0; font-size: 16px; }
+      :global(.sideBrand) button, :global(.sideSpace), :global(.sideProjects) { display: none; }
+    }
+    .top { min-height: 52px; padding: 8px 16px; gap: 12px; }
+  }
+}
+
+@media (max-width: 640px) { .shell > .main { width:100%; } }

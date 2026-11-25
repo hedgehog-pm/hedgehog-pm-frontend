@@ -1,138 +1,54 @@
 .projectDetail {
-  .overviewSummary {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-    margin: 0 0 28px;
-    border: 1px solid var(--surface-secondary);
-    border-radius: 10px;
-    background: var(--background-primary);
+  .projectHero {
+    position: relative;
+    isolation: isolate;
     overflow: hidden;
-
-    > div { padding: 14px 20px; }
-    dt { font-size: 13px; color: var(--text-secondary); }
-    dd { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-    strong { font-size: 22px; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
-    dd span { color: var(--text-secondary); font-size: 13px; }
-    .overdueCount { color: var(--ant-color-error-text); }
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 168px;
+    padding: clamp(22px, 3vw, 40px);
+    color: #fff;
+    background: linear-gradient(108deg, #087d74, #115950 76%, #164e49);
+    border-radius: 10px;
   }
-  .upcomingTasksTitle { margin: 0 0 14px; color: var(--text-primary); font-size: 20px; font-weight: 600; }
-  .overviewEmpty { margin: 0; padding: 20px; background: var(--background-primary); border-radius: 8px; color: var(--text-secondary); }
-}
-
-:where(.projectDetail) .tableTasksHeader {
-  display: grid;
-  grid-template-columns: 2fr 1.5fr 1.5fr 120px;
-  align-items: center;
-  gap: 16px;
-  padding-inline: 24px;
-  padding-bottom: 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-:where(.projectDetail) .tasksSection {
-  margin-bottom: 24px;
-}
-
-:where(.projectDetail) .sectionTitle {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0 0 14px 0;
-}
-
-:where(.projectDetail) .tableTaskWrapper {
-  width: 100%;
-  overflow-x: auto;
-  margin-bottom: 24px;
-}
-
-@mixin taskGridColumns {
-  display: grid;
-  grid-template-columns: 110px 2.4fr 1.2fr 1fr 1.3fr 80px;
-  align-items: center;
-  gap: 16px;
-  padding-inline: 24px;
-  min-width: 760px;
-}
-
-:where(.projectDetail) .tableTaskHeader {
-  @include taskGridColumns;
-  padding-bottom: 10px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-:where(.projectDetail) .tableTaskBody {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-:where(.projectDetail) .tableTaskRow {
-  @include taskGridColumns;
-  min-height: 48px;
-  padding-block: 10px;
-  background-color: var(--background-primary);
-  border: 1px solid var(--surface-secondary);
-  border-radius: 8px;
-  transition: border-color 0.2s;
-
-  &:hover {
-    border-color: var(--text-accent);
+  .projectHero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 0 0 0 40%;
+    background: repeating-radial-gradient(ellipse at 110% 165%, transparent 0 26px, rgb(183 240 215 / 12%) 27px, transparent 28px 43px);
+    mask-image: linear-gradient(to right, transparent, black 50%);
   }
-}
-
-:where(.projectDetail) .cellText {
-  font-weight: 400;
-  font-size: 14px;
-  color: var(--text-primary);
-}
-
-:where(.projectDetail) .statusBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-:where(.projectDetail) .statusInProgress,
-:where(.projectDetail) .statusPlanned,
-:where(.projectDetail) .statusCreated {
-  background-color: var(--surface-accent);
-  color: var(--text-accent);
-}
-
-:where(.projectDetail) .openBoardBtn {
-  background-color: var(--surface-secondary) !important;
-  color: var(--text-accent) !important;
-  font-weight: 500;
-  font-size: 16px;
-  padding: 12px 16px;
-  border-radius: 6px;
-  border: none !important;
-
-  &:hover {
-    background-color: var(--surface-secondary-alt) !important;
-  }
-}
-
-:where(.projectDetail) .accessControlBtn {
-  background-color: var(--surface-secondary) !important;
-  color: var(--text-primary) !important;
-  font-size: 16px;
-  font-weight: 500;
-  padding: 12px 16px;
-  border-radius: 6px;
-  border: none !important;
-  width: fit-content;
-
-  &:hover {
-    background-color: var(--surface-secondary-alt) !important;
-  }
+  .heroCopy { min-width: 0; flex: 1 1 300px; overflow-wrap: anywhere; }
+  .heroKey { display: inline-flex; align-items: center; gap: 7px; font: 600 12px/1.4 monospace; letter-spacing: .06em; color: #e0f5ef; }
+  .projectHero h1 { margin: 9px 0 0; color: white; font-size: clamp(26px, 3vw, 38px); line-height: 1.15; letter-spacing: -.035em; }
+  .projectHero p { margin: 10px 0 0; max-width: 62ch; color: #e0f5ef; font-size: 14px; line-height: 1.55; }
+  .overviewCards { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(230px, 1fr); gap: 16px; margin: 18px 0; }
+  .panelHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 18px; }
+  .panelHeading h2 { margin: 0; display: flex; gap: 9px; align-items: center; color: var(--text-primary); font-size: 17px; line-height: 1.4; font-weight: 600; }
+  .panelHeading a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-accent); font-size: 13px; text-decoration: none; }
+  .panelHeading p { margin: 4px 0 0; color: var(--project-muted); font-size: 13px; }
+  .overdue { color: var(--text-accent-red); }
+  dl, dd { margin: 0; }
+  [data-category] { --status-color: var(--on-surface-secondary); }
+  [data-category='in_progress'] { --status-color: var(--text-accent); }
+  [data-category='done'] { --status-color: var(--text-accent-green); }
+  .statusMetrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(115px,100%),1fr)); gap: 8px; }
+  .statusMetrics > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding: 12px; background: var(--background-secondary); border-radius: 6px; }
+  .statusMetrics dt { color: var(--project-muted); font-size: 12px; overflow-wrap: anywhere; }
+  .statusMetrics dt i { display: inline-block; width: 6px; height: 6px; margin: 0 5px 2px 0; border-radius: 50%; background: var(--status-color); }
+  .statusMetrics dd { color: var(--text-primary); font-weight: 600; font-size: 25px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .statusStrip { display: flex; gap: 3px; height: 5px; margin-top: 14px; border-radius: 4px; background: var(--background-secondary); }
+  .statusStrip i { border-radius: inherit; background: var(--status-color); }
+  .budgetPanel dl { display: grid; gap: 10px; }
+  .budgetPanel dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .budgetPanel dt { font-size: 13px; color: var(--project-muted); }
+  .budgetPanel dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .projectTablePanel .panelHeading { margin: 0; padding: 18px 20px; }
+  @media (hover: hover) and (pointer: fine) { .panelHeading a:hover { text-decoration: underline; } }
+  @container (max-width: 700px) { .overviewCards { grid-template-columns: 1fr; } }
 }

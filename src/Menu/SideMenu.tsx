@@ -16,7 +16,7 @@ export default function SideMenu({overview,isDark,onToggleTheme}:Props) {
   const toggleLabel=collapsed?'Развернуть меню':'Свернуть меню'
   const links=[
     {path:'',label:'Обзор',icon:<AppstoreOutlined/>},
-    {path:'/my-tasks',label:'Мои задачи',icon:<CheckSquareOutlined/>},
+    {path:'/my-tasks',label:'Задачи',icon:<CheckSquareOutlined/>},
     {path:'/projects',label:'Проекты',icon:<FolderOutlined/>},
   ]
   return <aside className={'demoSidebar'+(collapsed?' compact':'')}>

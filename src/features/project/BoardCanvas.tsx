@@ -1,4 +1,7 @@
-import { formatDate } from './format'
+import { CalendarOutlined, ClockCircleOutlined, FolderOutlined } from '@ant-design/icons'
+import { PriorityBadge } from './PriorityBadge'
+import { EmptyState } from '../workspaces/EmptyState'
+import { duration, formatDate } from './format'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Dropdown } from 'antd'
@@ -12,14 +15,14 @@ import styles from './Board.module.scss'
 export type Lane = Column & { tasks: Task[] }
 export type Destination = { column: number; before?: number }
 type Props = {
-  columns: Lane[]; visible: number[]; busy: boolean
+  columns: Lane[]; sharedScheme:boolean; filtered: boolean; busy: boolean
   move: (task: Task, dest: Destination) => void
   configure: (col: Column) => void; remove: (col: Column) => void; shift: (col: Column, offset:number) => void
 }
 type Drag = { task: Task; dest?: Destination; pointer?: { x: number; y: number } }
 
-export function BoardCanvas({ columns, visible, busy, move, configure, remove, shift }: Props) {
-  const { data, local, openTask } = useProject()
+export function BoardCanvas({ columns, sharedScheme, filtered, busy, move, configure, remove, shift }: Props) {
+  const { data, openTask } = useProject()
   const l = useText(), label = useTrackerLabel()
   const root = useRef<HTMLDivElement>(null)
   const releaseListeners = useRef<(() => void) | null>(null)
@@ -27,7 +30,6 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, s
   const [drag, setDrag] = useState<Drag | null>(null)
   const suppressClick = useRef(false)
   const savedFocus = useRef<number | null>(null)
-  const seen = new Set(visible)
 
   function show(next: Drag | null) {
     active.current = next
@@ -128,7 +130,7 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, s
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault()
       if (current) { stop(true); return }
-      const cards = col.tasks.filter(t=>seen.has(t.id))
+      const cards = col.tasks
       show({ task, dest: { column: col.id, before: cards[cards.findIndex(t=>t.id===task.id)+1]?.id } })
       return
     }
@@ -138,7 +140,7 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, s
     const index = columns.findIndex(c=>c.id===current.dest!.column)
     const delta = e.key==='ArrowLeft' ? -1 : e.key==='ArrowRight' ? 1 : 0
     const target = columns[Math.max(0,Math.min(columns.length-1,index+delta))]
-    const cards = target.tasks.filter(t=>t.id!==task.id && seen.has(t.id))
+    const cards = target.tasks.filter(t=>t.id!==task.id)
     const old = cards.findIndex(t=>t.id===current.dest!.before)
     const pos = Math.max(0,Math.min(cards.length,(old<0?cards.length:old)+(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0)))
     const before = cards[pos]?.id
@@ -146,30 +148,55 @@ export function BoardCanvas({ columns, visible, busy, move, configure, remove, s
     const anchor = before ? '[data-card="'+before+'"]' : '[data-lane="'+target.id+'"]'
     root.current?.querySelector(anchor)?.scrollIntoView({block:'nearest',inline:'nearest'})
   }
+  const [overflow, setOverflow] = useState(false)
+  useEffect(() => {
+    const board = root.current
+    if (!board) return
+    function measure() { if (board) setOverflow(board.scrollWidth > board.clientWidth + 1) }
+    const observer = new ResizeObserver(measure)
+    observer.observe(board)
+    measure()
+    return () => observer.disconnect()
+  }, [columns.length])
   const targetName = columns.find(c=>c.id===drag?.dest?.column)?.name
-  return <><div ref={root} className={styles.board} onDragStart={event=>event.preventDefault()}
+  return <>{overflow && <label className={styles.jump}>{l('Перейти к колонке')}
+    <select value="" onChange={e=>root.current?.querySelector<HTMLElement>('[data-lane="'+Number(e.target.value)+'"]')?.scrollIntoView({inline:'center', block:'nearest'})}>
+      <option value="" disabled>{l('Выбрать колонку')}</option>
+      {columns.map(col=><option key={col.id} value={col.id}>{col.name}</option>)}
+    </select></label>}
+  <div ref={root} tabIndex={0} role="region" aria-label={l('Колонки доски')} className={styles.board} onDragStart={event=>event.preventDefault()}
     onClickCapture={e=>{if(suppressClick.current && e.detail!==0){e.stopPropagation();e.preventDefault();suppressClick.current=false}}}>
     {columns.map((col,index)=>{
-      const cards = col.tasks.filter(t=>seen.has(t.id))
+      const cards = col.tasks
       const over = drag?.dest?.column===col.id
       const category=data.statuses.find(status=>col.status_ids.includes(status.id))?.category
       return <section key={col.id} data-lane={col.id} data-category={category} className={styles.lane} data-over={over || undefined} aria-label={col.name}>
-        <header><strong>{col.name}</strong><span>{cards.length}</span><Dropdown trigger={['click']} menu={{items:[
+        <header><strong>{col.name}</strong><span>{cards.length}</span>{!sharedScheme && <Dropdown trigger={['click']} menu={{items:[
           {key:'edit',label:l('Настроить колонку'),onClick:()=>configure(col)},
           {key:'left',label:l('Сдвинуть влево'),disabled:index===0,onClick:()=>shift(col,-1)},
           {key:'right',label:l('Сдвинуть вправо'),disabled:index===columns.length-1,onClick:()=>shift(col,1)},
           {key:'delete',label:l('Удалить колонку'),danger:true,onClick:()=>remove(col)},
-        ]}}><button disabled={busy} className={styles.icon} aria-label={l('Настроить колонку')+' · '+col.name}>⋯</button></Dropdown></header>
-        {cards.map(task=><article key={task.id} data-card={task.id} data-line={over && drag?.dest?.before===task.id || undefined}
+        ]}}><button disabled={busy} className={styles.icon} aria-label={l('Настроить колонку')+' · '+col.name}>⋯</button></Dropdown>}</header>
+        {cards.map(task=>{
+          const module = data.modules.find(m=>m.id===task.module_id)
+          return <article key={task.id} data-card={task.id} data-line={over && drag?.dest?.before===task.id || undefined}
           data-moving={drag?.task.id===task.id || undefined} className={styles.card} onPointerDown={e=>pointerDown(e,task)}>
           <div className={styles.key}>{task.key}<button data-grip={task.id} type="button" className={styles.grip} disabled={busy}
             title={l('Перетащить задачу')} aria-label={l('Перетащить задачу')+' '+task.key} aria-describedby="board-drag-help"
             onKeyDown={e=>keyboard(e,task,col)}>⠿</button></div>
           <button className={styles.title} onClick={()=>openTask(task.id)}>{task.title}</button>
-          <div className={styles.meta}>{label(data.types.find(t=>t.id===task.task_type_id)?.name)} · {label(data.priorities.find(p=>p.id===task.priority_id)?.name)}</div>
-          <small>{local.members.find(m=>m.id===local.taskLinks[task.key]?.assignee)?.name ?? '—'} · {formatDate(task.due_date)}</small>
-        </article>)}
-        <footer data-line={over && !drag?.dest?.before || undefined}>{!cards.length && <small>{col.tasks.length?'Нет совпадений':'Пока нет задач'}</small>}</footer>
+          {task.description && <p className={styles.excerpt}>{task.description}</p>}
+          <div className={styles.tags}><PriorityBadge name={data.priorities.find(p=>p.id===task.priority_id)?.name}/>
+            <span>{label(data.types.find(t=>t.id===task.task_type_id)?.name)}</span>
+            {col.status_ids.length>1 && <span>{label(data.statuses.find(s=>s.id===task.status_id)?.name)}</span>}
+          </div>
+          {(module || task.due_date || task.estimate_seconds!=null) && <div className={styles.facts}>
+            {module && <span title={l('Модуль')}><FolderOutlined/>{module.name}</span>}
+            {task.due_date && <span title={l('Срок')}><CalendarOutlined/>{formatDate(task.due_date)}</span>}
+            {task.estimate_seconds!=null && <span title={l('Оценка')}><ClockCircleOutlined/>{duration(task.estimate_seconds)}</span>}
+          </div>}
+        </article>})}
+        <footer data-line={over && !drag?.dest?.before || undefined}>{!cards.length && <EmptyState compact kind={filtered?'search':'tasks'} title={l(filtered?'Нет совпадений':'Пока нет задач')}/>}</footer>
       </section>
     })}
   </div>

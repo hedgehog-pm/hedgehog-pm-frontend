@@ -1,104 +1,18 @@
-:where(.projectTime) .statsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin-bottom: 24px;
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-  }
+.projectTime {
+  .logFilters { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
+  .logFilters > div { flex: 0 1 160px; min-width: 0; }
+  .logFilters > div:first-child { flex-basis: 185px; }
+  .logFilters small { display: block; font-weight: 500; color: var(--project-muted); font-size: 12px; margin-bottom: 6px; }
+  .logFilters .ant-picker { width: 100%; }
+  .logFilters .logTotal { flex: 1 0 auto; text-align: end; align-self: center; }
+  .logTotal strong { font-size: 22px; line-height: 1.15; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+  .logToolbar, .logFooter { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 14px 20px; }
+  .logToolbar > div:last-child { max-width: 100%; }
+  .logToolbar .ant-segmented { padding: 3px; background: var(--background-secondary); }
+  .logToolbar .ant-segmented-item-label { padding: 3px 12px; }
+  .logAuthor { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+  .logAuthor span { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--text-accent); background: var(--surface-accent); font-size: 10px; font-weight: 600; }
+  .logFooter { justify-content: flex-start; background: var(--surface-primary); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--project-muted); border-radius: 0 0 8px 8px; }
+  .logFooter strong { margin-inline-end: auto; color: var(--text-primary); }
+  @container (max-width: 650px) { .logFilters > div { flex: 1 1 135px; } .logFilters .logTotal { flex-basis: 100%; text-align: start; } }
 }
-
-:where(.projectTime) .statCard {
-  background-color: var(--background-primary);
-  border: 1px solid var(--surface-secondary);
-  border-radius: 10px;
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-:where(.projectTime) .statLabel {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-
-:where(.projectTime) .statValue {
-  font-size: 32px;
-  font-weight: 600;
-  color: var(--text-accent) !important;
-  line-height: 1.2;
-}
-
-:where(.projectTime) .statSubtext {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-
-
-
-
-
-
-
-:where(.projectTime) .tableTimeWrapper {
-  width: 100%;
-  overflow-x: auto;
-  margin-bottom: 24px;
-}
-
-@mixin timeGridColumns {
-  display: grid;
-  grid-template-columns: 2.1fr 1.3fr 0.9fr 1fr 1.8fr;
-  align-items: center;
-  gap: 16px;
-  padding-inline: 24px;
-  min-width: 760px;
-}
-
-:where(.projectTime) .tableTimeHeader {
-  @include timeGridColumns;
-  padding-bottom: 10px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-:where(.projectTime) .tableTimeBody {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-:where(.projectTime) .tableTimeRow {
-  @include timeGridColumns;
-  min-height: 48px;
-  padding-block: 10px;
-  background-color: var(--background-primary);
-  border: 1px solid var(--surface-secondary);
-  border-radius: 8px;
-  transition: border-color 0.2s;
-
-  &:hover {
-    border-color: var(--text-accent);
-  }
-}
-
-:where(.projectTime) .cellText {
-  font-weight: 400;
-  font-size: 14px;
-  color: var(--text-primary);
-}
-
-.projectTime .timeComment,.timeViews,.timeTotals>div { display:flex; align-items:center; gap:10px; }
-.timeComment { justify-content:space-between; overflow-wrap:anywhere; }
-.timeMenu,.timeViews button { cursor:pointer; color:var(--text-secondary); border:0; border-radius:6px; padding:6px 10px; background:transparent; font:inherit; }
-.timeMenu { font-size:20px; }
-.timeMenu:hover,.timeViews button[aria-pressed=true] { color:var(--text-accent); background:var(--surface-accent); }
-.timeViews { margin:16px 0; }
-.timeTotals>div { background:var(--background-primary); padding:14px; border-bottom:1px solid var(--surface-secondary); }
-.timeTotals span { margin-inline-start:auto; color:var(--text-secondary); }
-.timeTotals strong { min-width:88px; text-align:end; }

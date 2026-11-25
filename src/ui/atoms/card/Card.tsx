@@ -1,4 +1,4 @@
-import React,  {
+import {
   type CSSProperties, type ForwardedRef, forwardRef, type PropsWithChildren,
 } from 'react';
 import clsx from 'clsx';

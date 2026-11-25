@@ -11,7 +11,6 @@ export function useTaskRows(){
   const [params,setParams]=useSearchParams()
   const [searchQuery,setSearchQuery]=useState('')
   const [selectedStatus,setSelectedStatus]=useState('all')
-  const [selectedAssignee,setSelectedAssignee]=useState('all')
   const [priority,setPriority]=useState('')
   const [type,setType]=useState('')
   const module=params.get('module') ?? ''
@@ -27,19 +26,19 @@ export function useTaskRows(){
     const haystack=(task.key+' '+task.title).toLocaleLowerCase()
     return [searchQuery,query].every(q=>haystack.includes(q.trim().toLocaleLowerCase())) &&
       (selectedStatus==='all'||Number(selectedStatus)===task.status_id) &&
-      (selectedAssignee==='all'||selectedAssignee===(local.taskLinks[task.key]?.assignee || 'none')) &&
       (!priority||task.priority_id===Number(priority)) && (!type||task.task_type_id===Number(type)) &&
       (!params.has('module')||Number(params.get('module'))===task.module_id)
   })
   function row(task:Task){
     const status=data.statuses.find(o=>o.id===task.status_id)
     return {id:task.id,key:task.key,title:task.title,status:status?.category??'todo',statusLabel:label(status?.name),
-      priority:label(data.priorities.find(o=>o.id===task.priority_id)?.name),assignee:local.members.find(m=>m.id===local.taskLinks[task.key]?.assignee)?.name??'—',
-      dueDate:formatDate(task.due_date),estimateHours:(task.estimate_seconds??0)/3600}
+      priority:data.priorities.find(o=>o.id===task.priority_id)?.name,
+      dueDate:formatDate(task.due_date), estimate:task.estimate_seconds,
+      moduleName:data.modules.find(m=>m.id===task.module_id)?.name,
+      taskType:label(data.types.find(type=>type.id===task.task_type_id)?.name), checks:local.checks?.[task.key] ?? []}
   }
-  return { row,state:{ priority,type,module,searchQuery,selectedStatus,selectedAssignee,filteredTasks:filteredTasks.map(row),
+  return { row,state:{ priority,type,module,searchQuery,selectedStatus,filteredTasks:filteredTasks.map(row),
     STATUS_OPTIONS:[{value:'all',label:l('Все статусы')},...data.statuses.map(s=>({value:String(s.id),label:label(s.name)}))],
-    ASSIGNEE_OPTIONS:[{value:'all',label:l('Все исполнители')},{value:'none',label:l('Без исполнителя')},...local.members.map(m=>({value:m.id,label:m.name}))],
-    totalHours:filteredTasks.reduce((n,t)=>n+(t.estimate_seconds??0),0)/3600 },
-    functions:{setPriority,setType,setModule,setSearchQuery,setSelectedStatus,setSelectedAssignee}}
+    totalEstimate:filteredTasks.reduce((n,t)=>n+(t.estimate_seconds??0),0) },
+    functions:{setPriority,setType,setModule,setSearchQuery,setSelectedStatus}}
 }

@@ -87,6 +87,7 @@
   "inviteDemo": "Addresses to invite: {{count}}. No email is sent in demo mode.",
   "later": "Later",
   "overview": "Overview",
+  "tasks": "Tasks",
   "myTasks": "My tasks",
   "projects": "Projects",
   "teams": "Teams",

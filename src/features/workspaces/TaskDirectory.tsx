@@ -1,23 +1,26 @@
+import { PriorityBadge } from '../project/PriorityBadge'
 import { ProjectSelect } from '../project/ProjectSelect'
 import { ProjectDateField } from '../project/ProjectDateField'
 import { formatDate } from '../project/format'
 import projectStyles from '../project/Project.module.scss'
 import { useTrackerLabel } from './trackerLabel'
-import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { TaskTransitions } from './TaskTransitions'
+import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { TaskSurface } from '../project/TaskView'
+import { projectData } from '../project/api'
+import { useLoad } from '../project/useLoad'
+import { TaskEditor } from '../project/TaskEditor'
+import { WorklogDialog } from '../project/WorklogDialog'
 import { Drawer, Input, Modal, Pagination } from 'antd'
 import Button from '../../ui/atoms/button/Button'
 import { createTask, mapLimited, taskOptions, type Option, type Project } from './tracker'
 import { DataTable, Heading, matches, useText } from './SectionUI'
-import { selfId, type UpdateData, type WorkspaceData } from './workspaceData'
 import type { Snapshot } from './useOverview'
 import styles from './WorkspaceOverview.module.scss'
 
-type Props = { data: Snapshot; local: WorkspaceData; update: UpdateData; query: string; reload: () => void }
-const views = ['Назначены мне', 'Созданы мной', 'Наблюдаю', 'Все доступные'] as const
+type Props = { data: Snapshot; workspace: string; query: string; reload: () => void }
 
-function NewTask({ projects, local, close, created }: { projects: Project[]; local: WorkspaceData; close: () => void; created: (key: string, assignee: string) => void }) {
+function NewTask({ projects, close, created }: { projects: Project[]; close: () => void; created: () => void }) {
   const l = useText(), label=useTrackerLabel()
   const [chosen, setProject] = useState<number>()
   const project = chosen ?? projects[0]?.id ?? 0
@@ -40,8 +43,8 @@ function NewTask({ projects, local, close, created }: { projects: Project[]; loc
       if (!title || busy) return
       setBusy(true); setError('')
       try {
-        const task = await createTask(project, { title, description: String(form.get('description')), task_type_id: Number(form.get('type')), due_date: String(form.get('due')) || null })
-        created(task.key, String(form.get('assignee')))
+        await createTask(project, { title, description: String(form.get('description')), task_type_id: Number(form.get('type')), due_date: String(form.get('due')) || null })
+        created()
       } catch { setError('Не удалось создать задачу'); setBusy(false) }
     }}>
       <label>{l('Проект')}<ProjectSelect label={l('Проект')} value={String(project)} disabled={busy} onChange={value => setProject(Number(value))}
@@ -50,8 +53,6 @@ function NewTask({ projects, local, close, created }: { projects: Project[]; loc
       <label>{l('Описание')}<Input.TextArea name="description" /></label>
       <label>{l('Тип задачи')}<ProjectSelect key={project} label={l('Тип задачи')} name="type" required disabled={busy || !options.length}
         options={options.map(o => ({value:String(o.id), label:label(o.name)}))}/></label>
-      <label>{l('Исполнитель')}<ProjectSelect name="assignee" label={l('Исполнитель')} initial={selfId} disabled={busy}
-        options={local.members.map(m => ({value:m.id, label:m.name}))}/></label>
       <label>{l('Срок')}<ProjectDateField name="due" label="Срок" disabled={busy}/></label>
       {error && <p role="alert">{l(error)} {!options.length && <Button onClick={() => setRetry(n => n+1)}>{l('Повторить')}</Button>}</p>}
       {!project && <p>{l('Сначала создайте проект')}</p>}
@@ -60,14 +61,11 @@ function NewTask({ projects, local, close, created }: { projects: Project[]; loc
   </Modal>
 }
 
-export function TaskDirectory({ data, local, update, query, reload }: Props) {
+export function TaskDirectory({ data, workspace, query, reload }: Props) {
   const l = useText(), label=useTrackerLabel()
-  const [view, setView] = useState<number>(0)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
-  const [person, setPerson] = useState('')
   const [page, setPage] = useState(1)
-  const workspaceId='studio'
   const [params, setParams] = useSearchParams()
   const selected = params.get('task') ?? ''
   const select = (task: string) => setParams(task ? { task } : {})
@@ -85,38 +83,46 @@ export function TaskDirectory({ data, local, update, query, reload }: Props) {
   const rows = (data.summaries ?? []).flatMap(s => s.tasks.map(task => ({
     task, project: s.project, statusName: s.statuses.find(i => i.id === task.status_id)?.name ?? '—',
     priority: priorities[s.project.id]?.find(i => i.id === task.priority_id)?.name ?? '—',
-    link: local.taskLinks[task.key] ?? {},
   })))
-  const visible = rows.filter(r => [r.link.assignee === selfId, r.link.created, r.link.watching, true][view]
-    && (!status || r.statusName === status) && (!person || r.link.assignee === person)
-    && [query, search].every(q => matches(q, r.project.name, r.task.key, r.task.title)))
+  const visible = rows.filter(r => (!status || r.statusName === status) && [query, search].every(q => matches(q, r.project.name, r.task.key, r.task.title)))
   const currentPage = Math.min(page, Math.max(1, Math.ceil(visible.length / 5)))
   const pageRows = visible.slice((currentPage-1)*5, currentPage*5)
   const row = rows.find(r => r.task.key === selected)
-  function patch(key: string, fields: Partial<WorkspaceData['taskLinks'][string]>) {
-    update(d => ({ ...d, taskLinks: { ...d.taskLinks, [key]: { ...d.taskLinks[key], ...fields } } }))
-  }
-  return <><Heading title={l('Мои задачи')} subtitle={l('Задачи, назначенные вам в доступных проектах')} action={l('Создать задачу')} onAction={() => create(true)} />
-    <div className={styles.tabs}>{views.map((label, i) => <button key={label} aria-pressed={i === view} onClick={() => { setPage(1); setView(i) }}>{l(label)}</button>)}</div>
+  return <><Heading title={l('Задачи')} subtitle={l('Задачи всех проектов рабочего пространства')} action={l('Создать задачу')} onAction={() => create(true)} />
     <div className={styles.tools}><Input allowClear placeholder={l('Поиск задач')} aria-label={l('Поиск задач')} value={search} onChange={e => setSearch(e.target.value)} />
       <select aria-label={l('Все статусы')} value={status} onChange={e => setStatus(e.target.value)}><option value="">{l('Все статусы')}</option>{[...new Set(rows.map(r => r.statusName))].map(s => <option key={s} value={s}>{label(s)}</option>)}</select>
-      <select aria-label={l('Исполнитель')} value={person} onChange={e => setPerson(e.target.value)}><option value="">{l('Исполнитель')}</option>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
     </div>
     {(data.failed || priorityError) && <p role="alert">{l('Ошибка загрузки данных')} <Button onClick={reload}>{l('Повторить')}</Button></p>}
-    <DataTable headers={['Ключ','Задача','Статус','Приоритет','Исполнитель','Срок'].map(l)} empty={!visible.length ? l(data.summaries || data.failed ? 'Нет подходящих задач' : 'Загрузка…') : undefined}>
+    {!data.summaries && !data.failed && <p role="status">{l('Загрузка…')}</p>}
+    <DataTable headers={['Ключ','Задача','Статус','Приоритет','Срок'].map(l)} empty={data.summaries && !visible.length ? l(rows.length ? 'Нет подходящих задач' : 'Задач пока нет') : undefined}>
       {pageRows.map(r => <tr key={r.task.key}><td>{r.task.key}</td><td><button onClick={() => select(r.task.key)}>{r.task.title}</button></td>
-        <td><span className={styles.badge}>{label(r.statusName)}</span></td><td>{label(r.priority)}</td><td>{local.members.find(m => m.id === r.link.assignee)?.name ?? '—'}</td><td>{formatDate(r.task.due_date)}</td></tr>)}
+        <td><span className={styles.badge}>{label(r.statusName)}</span></td><td><PriorityBadge name={r.priority}/></td><td>{formatDate(r.task.due_date)}</td></tr>)}
     </DataTable><small>{l('Показано задач')} · {pageRows.length} / {visible.length}</small>
     {visible.length > 5 && <Pagination current={currentPage} total={visible.length} pageSize={5} showSizeChanger={false} onChange={setPage} />}
-    {creating && <NewTask projects={data.list ?? []} local={local} close={() => create(false)} created={(key, assignee) => {
-      patch(key, { created: true, assignee }); create(false); setView(1); setStatus(''); setPerson(''); setSearch(''); reload()
+    {creating && <NewTask projects={data.list ?? []} close={() => create(false)} created={() => {
+      create(false); setPage(1); setStatus(''); setSearch(''); reload()
     }} />}
-    <Drawer rootClassName={projectStyles.workspaceDrawer} width="min(920px,100vw)" open={!!row} title={row?.task.key} onClose={() => select('')}>{row && <div className={styles.form}>
-      <h2>{row.task.title}</h2><p>{row.task.description}</p><p>{row.project.name} · {label(row.statusName)}</p>
-      <label>{l('Исполнитель')}<select value={row.link.assignee ?? ''} onChange={e => patch(selected,{ assignee: e.target.value })}><option value="">—</option>{local.members.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
-      <Link to={'/workspaces/'+workspaceId+'/projects/'+row.project.id+'/task/'+row.task.id}>{l('Открыть полную страницу')}</Link>
-      <TaskTransitions key={selected} project={row.project.id} task={row.task.id} changed={reload} />
-      <Button onClick={() => patch(selected,{ watching: !row.link.watching })}>{l(row.link.watching ? 'Перестать наблюдать' : 'Наблюдать')}</Button>
-    </div>}</Drawer>
+    {row && <DirectoryPreview key={selected} project={row.project.id} id={row.task.id}
+      workspace={workspace} close={()=>select('')} reload={reload}/>}
+  </>
+}
+
+function DirectoryPreview({project,id,workspace,close,reload}: {
+  project:number; id:number; workspace:string; close:()=>void; reload:()=>void
+}) {
+  const l=useText()
+  const load=useLoad(useCallback(signal=>projectData(project,signal),[project]))
+  const [action,setAction]=useState<'edit'|'time'>()
+  const data=load.value
+  const task=data?.tasks.find(item=>item.id===id)
+  function refresh(){ load.refresh(); reload() }
+  if(!data || !task) return <Drawer open title={l('Задача')} onClose={close}>
+    {load.error ? <p role="alert">{load.error} <Button onClick={load.refresh}>{l('Повторить')}</Button></p> :
+      l(data ? 'Задача не найдена' : 'Загрузка…')}
+  </Drawer>
+  return <><TaskSurface data={data} task={task} base={workspace+'/projects/'+project} close={close}
+    refresh={refresh} editTask={()=>setAction('edit')} logTime={()=>setAction('time')}/>
+    {action==='edit' && <TaskEditor data={data} task={task} close={()=>setAction(undefined)} saved={refresh}/>}
+    {action==='time' && <WorklogDialog id={project} tasks={data.tasks} taskId={id} close={()=>setAction(undefined)} saved={refresh}/>}
   </>
 }

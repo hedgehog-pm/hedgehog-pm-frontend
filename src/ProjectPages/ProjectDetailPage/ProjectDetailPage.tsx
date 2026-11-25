@@ -1,111 +1,74 @@
+import { PriorityBadge } from '../../features/project/PriorityBadge'
 import { useCallback } from 'react'
-import dayjs from 'dayjs'
-import { duration } from '../../features/project/format'
-import { projectTime } from '../../features/project/api'
+import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { ArrowRightOutlined, ClockCircleOutlined, ProjectOutlined } from '@ant-design/icons'
+import { duration, formatDate } from '../../features/project/format'
+import { pathFor, type ProjectSummary } from '../../features/project/api'
+import { request } from '../../features/workspaces/tracker'
 import { useLoad } from '../../features/project/useLoad'
-import { useText } from '../../features/workspaces/SectionUI'
-import { ProjectTabs } from '../../features/project/ProjectTabs'
 import { useProject } from '../../features/project/context'
-import { useTranslation } from "react-i18next";
-import { useTaskRows } from '../../features/project/useTaskRows'
-import { useNavigate } from 'react-router'
-import "./ProjectDetailPage.scss";
-import Title from "../../ui/atoms/typography/Title";
-import Button from "../../ui/atoms/button/Button";
-import ProjectTaskItem from "../ProjectTasksPage/components/ProjectTasksItem";
+import { DataTable, useText } from '../../features/workspaces/SectionUI'
+import { useTrackerLabel } from '../../features/workspaces/trackerLabel'
+import Card from '../../ui/atoms/card/Card'
+import Title from '../../ui/atoms/typography/Title'
+import Button from '../../ui/atoms/button/Button'
 
-const ProjectDetailPage = () => {
-  const { t } = useTranslation();
-  const { row } = useTaskRows();
-  const navigate = useNavigate();
-  const ctx = useProject();
+import './ProjectDetailPage.scss'
 
-  const {data,local}=ctx
+export default function ProjectDetailPage() {
+  const { data, local, base, openTask } = useProject()
+  const { t } = useTranslation()
   const l = useText()
-  const logs = useLoad(useCallback(signal => projectTime(data.project.id, data.tasks, signal), [data.project.id, data.tasks]))
-  const completed = new Set(data.statuses.filter(status => status.category === 'done').map(status => status.id))
-  const open = data.tasks.filter(task => !completed.has(task.status_id))
-  const scheduled = open.flatMap(task => task.due_date ? [{ task, date: task.due_date }] : [])
-    .sort((a, b) => a.date.localeCompare(b.date) || a.task.id - b.task.id)
-  const today = dayjs().format('YYYY-MM-DD')
-  const weekEnd = dayjs(today).add(6, 'day').format('YYYY-MM-DD')
-  const overdue = scheduled.filter(({date}) => date < today).length
-  const dueThisWeek = scheduled.filter(({date}) => date >= today && date <= weekEnd).length
-  const upcoming = scheduled.slice(0, 5).map(({task}) => row(task))
-  const tracked = logs.value?.reduce((total, entry) => total + entry.time_spent_seconds, 0)
-  const estimates = data.tasks.flatMap(task => task.estimate_seconds === null ? [] : [task.estimate_seconds])
-  const estimated = estimates.reduce((total, seconds) => total + seconds, 0)
-  return (
-    <div className="pageWrapper projectScreen projectDetail">
-      <main className="mainContent">
-        <div className="titleRow">
-          <div className="titleColumn">
-            <Title level={2} className="pageTitle">
-              {data.project.name}
-            </Title>
-            <span className="pageSubtitle">
-              {local.projectNotes?.[data.project.id]?.description || data.project.key}
-            </span>
-          </div>
-          <Button
-            variant="secondary"
-            htmlType="submit"
-            className="createTaskButton" onClick={ctx.createTask}
-          >
-            {t("createTask")}
-          </Button>
-        </div>
+  const label = useTrackerLabel()
+  const summary = useLoad(useCallback(signal => request<ProjectSummary>(pathFor(data.project.id) + '/summary', { signal }), [data]))
+  const stats = summary.value
+  const description = local.projectNotes?.[data.project.id]?.description
+  const counts = new Map<number, number>()
+  for (const task of data.tasks) counts.set(task.status_id, (counts.get(task.status_id) ?? 0) + 1)
+  return <div className="projectScreen projectDetail"><div className="mainContent">
+    <header className="projectHero">
+      <div className="heroCopy">
+        <span className="heroKey"><ProjectOutlined />{data.project.key}</span>
+        <Title level={1}>{data.project.name}</Title>
+        {description && <p>{description}</p>}
+      </div>
+    </header>
 
-        <ProjectTabs />
-
-        <dl className="overviewSummary" aria-label="Сводка проекта">
-          <div>
-            <dt>Открытые задачи</dt>
-            <dd><strong>{open.length}</strong><span>из {data.tasks.length} всего</span></dd>
-          </div>
-          <div>
-            <dt>Срок в ближайшие 7 дней</dt>
-            <dd><strong>{dueThisWeek}</strong>{overdue > 0 && <span className="overdueCount">Просрочено · {overdue}</span>}</dd>
-          </div>
-          <div>
-            <dt>Учтено времени</dt>
-            <dd><strong>{logs.error ? 'Недоступно' : tracked === undefined ? '…' : duration(tracked)}</strong>
-              <span>{estimates.length ? 'Оценка · ' + duration(estimated) : 'Без оценки'}</span>
-            </dd>
-          </div>
-        </dl>
-
-        {logs.error && <p role="alert">{logs.error} <Button onClick={logs.refresh}>{l('Повторить')}</Button></p>}
-        <h2 className="upcomingTasksTitle">Ближайшие сроки</h2>
-
-        {upcoming.length === 0 ? (
-          <p className="overviewEmpty">{open.length ? 'У открытых задач пока нет сроков.' : 'Открытых задач пока нет.'}</p>
-        ) : <section className="tableTaskWrapper">
-          <div className="tableTaskHeader">
-            <span>{t("key")}</span>
-            <span>{t("task")}</span>
-            <span>{t("status")}</span>
-            <span>{t("priority")}</span>
-            <span>{t("executor")}</span>
-            <span>{t("deadline")}</span>
-          </div>
-
-          <div className="tableTaskBody">
-            {upcoming.map((task) => (
-              <ProjectTaskItem key={task.id} task={task} open={ctx.openTask} />
-            ))}
-          </div>
-        </section>}
-
-        <div className="bottomActions">
-          <Button variant="secondary" className="openBoardBtn" onClick={()=>navigate(ctx.base+"/board")}>
-            {t("openBoard")}
-          </Button>
-
-        </div>
-      </main>
+    <div className="overviewCards">
+      <Card className="projectPanel statusPanel">
+        <header className="panelHeading">
+          <h2>{l('Статусы задач')} <span className="countChip">{stats?.tasks_total ?? '—'}</span></h2>
+          <Link to={base + '/board'}>{t('openBoard')} <ArrowRightOutlined /></Link>
+        </header>
+        <dl className="statusMetrics">{data.statuses.map(status => <div key={status.id} data-category={status.category}>
+          <dt><i />{label(status.name)}</dt><dd>{counts.get(status.id) ?? 0}</dd>
+        </div>)}</dl>
+        <div className="statusStrip" aria-hidden="true">{data.statuses.filter(status => counts.has(status.id)).map(status =>
+          <i key={status.id} data-category={status.category} style={{ flexGrow: counts.get(status.id) }} />)}</div>
+      </Card>
+      <Card className="projectPanel budgetPanel">
+        <header className="panelHeading"><h2>{l('Трудозатраты')}</h2><Link to={base + '/time'} aria-label={t('timeTracking')}><ClockCircleOutlined /></Link></header>
+        <dl>{[[l('Общая оценка'), stats?.total_estimate_seconds == null ? '—' : duration(stats.total_estimate_seconds)],
+          [l('Затрачено'), stats ? duration(stats.total_time_spent_seconds) : '—'], [l('Активные задачи'), stats?.tasks_open ?? '—']].map(([key, value]) =>
+          <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+        {summary.error && <p role="alert">{summary.error} <Button onClick={summary.refresh}>{t('ws.retry')}</Button></p>}
+      </Card>
     </div>
-  );
-};
 
-export default ProjectDetailPage;
+    <Card className="projectPanel projectTablePanel">
+      <header className="panelHeading">
+        <div><h2>{l('Ближайшие сроки')}</h2><p>{l('На ближайшие 7 дней')} · {stats?.tasks_due_soon ?? '—'}{!!stats?.tasks_overdue && <span className="overdue"> · {l('Просрочено')} · {stats.tasks_overdue}</span>}</p></div>
+        <Link to={base + '/list'}>{l('Все задачи')} <ArrowRightOutlined /></Link>
+      </header>
+      <div className="projectDataTable"><DataTable headers={[t('key'), t('name'), t('status'), t('priority'), t('deadline')]}
+        empty={stats && !stats.upcoming_tasks.length ? l('Открытых задач со сроком пока нет.') : undefined}>
+        {stats?.upcoming_tasks.map(task => <tr key={task.id}>
+          <td className="projectKey">{task.key}</td><td><button className="taskLink" onClick={() => openTask(task.id)}>{task.title}</button></td>
+          <td>{label(data.statuses.find(s => s.id === task.status_id)?.name)}</td>
+          <td><PriorityBadge name={data.priorities.find(p => p.id === task.priority_id)?.name}/></td><td>{formatDate(task.due_date)}</td>
+        </tr>)}
+      </DataTable></div>
+    </Card>
+  </div></div>
+}

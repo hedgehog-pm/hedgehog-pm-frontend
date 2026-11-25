@@ -1,8 +1,8 @@
 export type Project = { id: number; key: string; name: string }
-export type Task = { id: number; key: string; title: string; module_id: number | null; task_type_id: number; estimate_seconds: number | null; status_id: number; priority_id: number; due_date: string | null; description: string; updated_at: string }
+export type Task = { id: number; key: string; title: string; module_id: number | null; task_type_id: number; estimate_seconds: number | null; status_id: number; priority_id: number; due_date: string | null; description: string; created_at?: string; updated_at: string }
 export type Status = { id: number; name: string; category: 'todo' | 'in_progress' | 'done' }
 export type Worklog = { id: number; task_id: number; comment: string | null; started_at: string; time_spent_seconds: number }
-type Page<T> = { items: T[]; limit: number; offset: number }
+export type Page<T> = { items: T[]; limit: number; offset: number }
 
 const base = (import.meta.env.VITE_TRACKER_API_URL ?? '/api').replace(/\/+$/, '')
 
@@ -24,17 +24,24 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   return response.json()
 }
 
-export async function pages<T>(path: string, signal: AbortSignal): Promise<T[]> {
-  const result: T[] = []
-  let offset = 0
+export async function readPages<T, P extends Page<T> = Page<T>>(path: string, signal: AbortSignal, filters = '') {
+  const query = new URLSearchParams(filters)
+  query.set('limit', '200')
+  const items: T[] = []
+  let first: P | undefined
   for (;;) {
-    const page = await request<Page<T>>(`${path}?limit=200&offset=${offset}`, { signal })
-    if (!Array.isArray(page.items) || !Number.isInteger(page.limit) || page.limit < 1 || page.offset !== offset)
+    query.set('offset', String(items.length))
+    const page = await request<P>(path + '?' + query, { signal })
+    if (!Array.isArray(page.items) || !Number.isInteger(page.limit) || page.limit < 1 || page.offset !== items.length)
       throw new Error('Invalid Tracker page')
-    result.push(...page.items)
-    if (page.items.length < page.limit) return result
-    offset += page.items.length
+    first ??= page
+    items.push(...page.items)
+    if (page.items.length < page.limit) return { ...first, items }
   }
+}
+
+export async function pages<T>(path: string, signal: AbortSignal, filters = '') {
+  return (await readPages<T>(path, signal, filters)).items
 }
 
 export const projects = (signal: AbortSignal) => pages<Project>('/projects', signal)
@@ -55,12 +62,10 @@ export async function projectSummary(project: Project, signal: AbortSignal) {
 }
 export type Summary = Awaited<ReturnType<typeof projectSummary>>
 
-export async function weeklyTime(projectId: number, taskId: number, start: Date, end: Date, signal: AbortSignal) {
-  const logs = await pages<Worklog>(`/projects/${projectId}/tasks/${taskId}/worklogs`, signal)
-  return logs.reduce((seconds, log) => {
-    const date = new Date(log.started_at)
-    return seconds + (date >= start && date <= end ? log.time_spent_seconds : 0)
-  }, 0)
+export async function weeklyTime(projectId: number, start: Date, end: Date, signal: AbortSignal) {
+  const query = new URLSearchParams({ from: start.toISOString(), to: end.toISOString(), limit: '1' })
+  const result = await request<{ total_time_spent_seconds: number }>('/projects/' + projectId + '/worklogs?' + query, { signal })
+  return result.total_time_spent_seconds
 }
 
 // Limit concurrent requests even when the Tracker contains many projects or tasks.

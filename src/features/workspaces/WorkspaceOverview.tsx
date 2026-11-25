@@ -1,17 +1,16 @@
+import { EmptyState } from './EmptyState'
 import { formatDate } from '../project/format'
 import { useTranslation } from 'react-i18next'
 import Button from '../../ui/atoms/button/Button'
 import type { Snapshot } from './useOverview'
 import styles from './WorkspaceOverview.module.scss'
 
-import { selfId, type WorkspaceData } from './workspaceData'
 
 type Props = {
-  local: WorkspaceData
   name: string; query: string; data: Snapshot; create: () => void; reload: () => void
   openTask:(project:number,task:number)=>void; open: (id: number) => void; directory: () => void
 }
-export function WorkspaceOverview({ local, name, query, data, create, reload, open, openTask, directory }: Props) {
+export function WorkspaceOverview({ name, query, data, create, reload, open, openTask, directory }: Props) {
   const { t, i18n } = useTranslation()
   const keyword = query.trim().toLocaleLowerCase()
   const matches = (text: string) => text.toLocaleLowerCase().includes(keyword)
@@ -23,7 +22,7 @@ export function WorkspaceOverview({ local, name, query, data, create, reload, op
   const pending = data.failed ? '—' : '…'
   const cards = [
     [t('projects'), data.list?.length ?? pending],
-    [t('myTasks'), data.summaries?.reduce((n,s) => n + s.tasks.filter(task => local.taskLinks[task.key]?.assignee === selfId).length, 0) ?? pending], [t('done'), data.summaries?.reduce((n,s) => n+s.done,0) ?? pending],
+    [t('tasks'), data.summaries?.reduce((n,s) => n + s.tasks.length, 0) ?? pending], [t('done'), data.summaries?.reduce((n,s) => n+s.done,0) ?? pending],
     [t('ws.week'), data.hours === undefined ? pending : t('ws.hours', { n: data.hours.toLocaleString(i18n.language, { maximumFractionDigits: 1 }) })],
   ]
   return <>
@@ -41,12 +40,13 @@ export function WorkspaceOverview({ local, name, query, data, create, reload, op
               <td>{stats ? t('ws.progress', { done: stats.done, total: stats.tasks.length }) : pending}</td>
               </tr>
           })}</tbody></table></div>
-          {!filtered.length && <p role="status">{data.list ? t(query ? 'ws.noMatch' : 'ws.empty') : t(data.failed ? 'ws.unavailable' : 'ws.loading')}</p>}
+          {!filtered.length && (data.list ? <EmptyState compact kind={query ? 'search' : 'folder'} title={t(query ? 'ws.noMatch' : 'ws.empty')}/> :
+            <p role="status">{t(data.failed ? 'ws.unavailable' : 'ws.loading')}</p>)}
           {!!filtered.length && <Button onClick={() => directory()}>{t('ws.all')}</Button>}
         </section><aside className={styles.activity}><h2>{t('ws.recent')}</h2>
           {recent.map(({ project, task }) => <button key={task.key} onClick={() => openTask(project.id,task.id)}>
             {task.key} · {task.title}<small>{formatDate(task.updated_at,true)} · {project.name}</small></button>)}
-          {!recent.length && <p>{t(data.summaries ? 'ws.noChanges' : data.failed ? 'ws.unavailable' : 'ws.loading')}</p>}
+          {!recent.length && (data.summaries ? <EmptyState compact kind={query ? 'search' : 'activity'} title={t(query ? 'ws.noMatch' : 'ws.noChanges')}/> : <p role="status">{t(data.failed ? 'ws.unavailable' : 'ws.loading')}</p>)}
         </aside></div>
   </>
 }
