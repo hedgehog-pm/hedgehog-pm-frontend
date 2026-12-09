@@ -1,16 +1,97 @@
 .demoSidebar {
-  width:228px; flex:none; position:sticky; top:0; height:100dvh; box-sizing:border-box; display:flex; flex-direction:column; gap:20px; padding:22px 14px;
-  color:var(--text-primary); background:var(--background-primary); border-right:1px solid color-mix(in srgb,var(--text-secondary) 21%,transparent);
-  button,a { border:0; cursor:pointer; background:transparent; color:inherit; display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; font:inherit; text-align:start; text-decoration:none; }
-  button:hover,a:hover { background:var(--background-secondary); }
-  a.active { color:var(--text-accent); background:var(--surface-accent); font-weight:600; }
-  small { color:var(--text-secondary); font-size:12px; }
-  nav,footer { display:grid; gap:3px; }
-  footer { margin-top:auto; }
-  .sideBrand { display:flex; align-items:center; justify-content:space-between; color:var(--text-accent); font-size:20px; padding-left:8px; }
-  .sideSpace { display:grid; gap:4px; padding:12px; background:var(--background-secondary); border-radius:8px; }
-  .sideProjects { overflow:auto; padding-top:8px; border-top:1px solid var(--surface-secondary); }
-  .sideProjects small { padding:12px; }
-  .sideProjects a { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  &.compact { width:68px; padding-inline:10px; .sideBrand { flex-direction:column; padding:0; } nav a,footer button { justify-content:center; } }
+  width: 228px;
+  flex: none;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px 14px;
+  color: var(--text-primary);
+  background: var(--background-primary);
+  border-right: 1px solid
+    color-mix(in srgb, var(--text-secondary) 21%, transparent);
+  button,
+  a {
+    border: 0;
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+  }
+  button:hover,
+  a:hover {
+    background: var(--background-secondary);
+  }
+  a.active {
+    color: var(--text-accent);
+    background: var(--surface-accent);
+    font-weight: 600;
+  }
+  small {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  nav,
+  footer {
+    display: grid;
+    gap: 3px;
+  }
+  footer {
+    margin-top: auto;
+  }
+  .sideBrand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-accent);
+    font-size: 20px;
+    padding-left: 8px;
+  }
+  .sideSpace {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    background: var(--background-secondary);
+    border-radius: 8px;
+  }
+  .sideProjects {
+    overflow: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--surface-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sideProjects small {
+    padding: 12px 12px 0px 12px;
+    line-height: 1.2;
+  }
+  .sideProjects a {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &.compact {
+    width: 68px;
+    padding-inline: 10px;
+    .sideBrand {
+      flex-direction: column;
+      padding: 0;
+    }
+    nav a,
+    footer button {
+      justify-content: center;
+    }
+  }
 }

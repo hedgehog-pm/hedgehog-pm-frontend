@@ -148,6 +148,11 @@
   "descriptionTimeTracking": "Трудозатраты команды по задачам проекта",
   "taskBoard": "Доска задач",
   "add": "Добавить",
+  "currentProject": "Текущий проект",
+  "collapseMenu": "Свернуть меню",
+  "expandMenu": "Развернуть меню",
+  "changeTheme": "Сменить тему",
+  "changeLanguage": "Сменить язык",
   "ws": {
     "title": "Обзор пространства",
     "subtitle": "{{name}} · всё важное для команды сегодня",

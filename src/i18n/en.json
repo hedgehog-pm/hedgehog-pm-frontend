@@ -148,6 +148,11 @@
   "descriptionTimeTracking": "Team effort by project tasks",
   "taskBoard": "Task board",
   "add": "Add",
+  "currentProject": "Current project",
+  "collapseMenu": "Collapse menu",
+  "expandMenu": "Expand menu",
+  "changeTheme": "Change theme",
+  "changeLanguage": "Change language",
   "ws": {
     "title": "Workspace overview",
     "subtitle": "{{name}} · your team at a glance",
