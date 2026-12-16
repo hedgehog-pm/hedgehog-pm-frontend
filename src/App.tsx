@@ -1,27 +1,21 @@
-import { ProjectRedirect } from './features/project/ProjectRedirect'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import { AuthLayout } from './features/auth/AuthLayout'
-import { AuthForm } from './features/auth/AuthForm'
-import ThemeProviderAnt from './theme/ThemeProviderAnt'
+import { BrowserRouter } from "react-router";
+import ThemeProviderAnt from "./theme/ThemeProviderAnt";
+import { useStore } from "./stores/MobxStoreProvider";
+import Router from "./Router/Router";
 
-import { WorkspaceFlow } from './features/workspaces/WorkspaceFlow'
+const App = () => {
+  const { themeStore } = useStore();
 
-function App() {
   return (
     <ThemeProviderAnt>
       <BrowserRouter>
-        <Routes>
-          <Route element={<AuthLayout />}>
-            <Route index element={<Navigate to="/sign-in" replace />} />
-            <Route path="sign-in" element={<AuthForm />} />
-          </Route>
-          <Route path="overview" element={<Navigate to="/workspaces" replace />} />
-          <Route path="workspaces/*" element={<WorkspaceFlow />} />
-          <Route path="*" element={<ProjectRedirect />} />
-        </Routes>
+        <Router
+          onToggleTheme={themeStore.onToggleTheme}
+          isDark={themeStore.isDarkMode}
+        />
       </BrowserRouter>
     </ThemeProviderAnt>
-  )
-}
+  );
+};
 
-export default App
+export default App;
