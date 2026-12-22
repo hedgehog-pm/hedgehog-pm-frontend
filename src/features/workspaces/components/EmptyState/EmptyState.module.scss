@@ -1,0 +1,58 @@
+.empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.mark {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 42px;
+  margin-bottom: 5px;
+  color: var(--text-accent);
+  font-size: 24px;
+}
+.mark::after,
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--text-accent) 22%, transparent);
+  border-radius: 10px;
+  background: var(--background-primary);
+}
+.mark::before {
+  transform: rotate(-12deg) translate(-3px, -2px);
+  background: var(--surface-accent);
+}
+.empty strong {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text-primary);
+}
+.empty p {
+  max-width: 40ch;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.empty[data-compact="true"] {
+  padding: 17px 8px;
+  gap: 6px;
+}
+.empty[data-compact="true"] .mark {
+  width: 34px;
+  height: 30px;
+  font-size: 16px;
+}
+.empty[data-compact="true"] strong {
+  font-size: 12px;
+  color: var(--text-secondary);
+}

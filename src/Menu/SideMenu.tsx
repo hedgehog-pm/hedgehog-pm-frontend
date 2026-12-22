@@ -25,10 +25,10 @@ type SideMenuProps = {
 };
 
 const SideMenu = ({ overview, isDark, onToggleTheme }: SideMenuProps) => {
-  if (!overview) return null;
-
   const { state, functions } = useSideMenu();
   const { t } = useTranslation();
+
+  if (!overview) return null;
 
   const links = [
     { path: "", label: t("overview"), icon: <AppstoreOutlined /> },

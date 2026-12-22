@@ -2,8 +2,9 @@ import { BrowserRouter } from "react-router";
 import ThemeProviderAnt from "./theme/ThemeProviderAnt";
 import { useStore } from "./stores/MobxStoreProvider";
 import Router from "./Router/Router";
+import { observer } from "mobx-react-lite";
 
-const App = () => {
+const App = observer(() => {
   const { themeStore } = useStore();
 
   return (
@@ -16,6 +17,6 @@ const App = () => {
       </BrowserRouter>
     </ThemeProviderAnt>
   );
-};
+});
 
 export default App;
