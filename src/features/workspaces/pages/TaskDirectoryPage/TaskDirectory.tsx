@@ -1,5 +1,4 @@
 import { PriorityBadge } from "../../../project/PriorityBadge";
-import { formatDate } from "../../../project/format";
 import { useTrackerLabel } from "../../trackerLabel";
 import { Input, Pagination } from "antd";
 import Button from "../../../../ui/atoms/button/Button";
@@ -12,6 +11,9 @@ import { useTranslation } from "react-i18next";
 import styles from "./TaskDirectory.module.scss";
 import clsx from "clsx";
 import TaskEditor from "../../../project/TaskEditor";
+import { formatDate } from "../../../project/model/format";
+import { useMemo } from "react";
+import Badge from "../../../../ui/atoms/badge/Badge";
 
 interface TaskDirectoryProps {
   data: Snapshot;
@@ -31,8 +33,22 @@ const TaskDirectory = ({
   const label = useTrackerLabel();
   const { state, functions } = useTaskDirectory({ data, query });
 
+  const headers = useMemo(
+    () => [
+      t("key"),
+      t("name"),
+      t("status"),
+      t("type"),
+      t("priority"),
+      t("project"),
+      t("deadline"),
+      t("estimationTime"),
+    ],
+    [t],
+  );
+
   return (
-    <>
+    <div className="projectScreen">
       <Heading
         title={t("tasks")}
         subtitle={t("allTasks")}
@@ -68,7 +84,7 @@ const TaskDirectory = ({
       )}
       {!data.summaries && !data.failed && <p role="status">{l("Загрузка…")}</p>}
       <DataTable
-        headers={["Ключ", "Задача", "Статус", "Приоритет", "Срок"].map(l)}
+        headers={headers}
         empty={
           data.summaries && !state.visibleRows.length
             ? l(state.rows.length ? "Нет подходящих задач" : "Задач пока нет")
@@ -90,26 +106,38 @@ const TaskDirectory = ({
               }
             }}
           >
-            <td>{r.task.key}</td>
-            <td>{r.task.title}</td>
-            <td>
-              <span className={overviewStyles.badge}>
-                {label(r.statusName)}
-              </span>
+            <td className="projectKey">{r.task.key}</td>
+            <td className="projectTaskTitle">
+              <button
+                type="button"
+                className={clsx("taskLink", styles.titleBtn)}
+              >
+                {r.task.title}
+              </button>
             </td>
+            <td>
+              <Badge
+                className={clsx("projectStatus", styles.statusBadge)}
+                variant={r.badgeVariant}
+              >
+                {r.statusLabel}
+              </Badge>
+            </td>
+            <td>{r.taskTypeLabel}</td>
             <td>
               <PriorityBadge name={r.priority} />
             </td>
-            <td>
-              {" "}
+            <td>{r.project.name}</td>
+            <td className="projectNumber">
               <span
                 className={clsx({
                   [styles.overdueDate]: r.isOverdue,
                 })}
               >
-                {formatDate(r.task.due_date)}
+                {r.dueDateLabel}
               </span>
             </td>
+            <td className="projectNumber">{r.estimateLabel}</td>
           </tr>
         ))}
       </DataTable>
@@ -148,7 +176,7 @@ const TaskDirectory = ({
           reload={reload}
         />
       )}
-    </>
+    </div>
   );
 };
 

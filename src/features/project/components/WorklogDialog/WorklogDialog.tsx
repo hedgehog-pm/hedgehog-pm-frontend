@@ -3,7 +3,7 @@ import { ProjectSelect } from "../../ProjectSelect";
 import { Input } from "antd";
 import type { Task, Worklog } from "../../../workspaces/model/tracker";
 import { ProjectDialog } from "../../ProjectDialog";
-import { pathFor, save } from "../../api";
+import { pathFor, save } from "../../model/api";
 import styles from "../../Project.module.scss";
 import { useTranslation } from "react-i18next";
 

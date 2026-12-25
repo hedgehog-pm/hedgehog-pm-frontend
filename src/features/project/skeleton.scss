@@ -1,5 +1,33 @@
-.loadingSkeleton { display:grid; gap:14px; padding:24px; min-width:0; }
-.loadingSkeleton i { height:44px; border-radius:8px; background:linear-gradient(100deg,var(--surface-secondary) 20%,var(--background-primary) 45%,var(--surface-secondary) 70%); background-size:240% 100%; animation:demo-loading 1.6s linear infinite; opacity:.6; }
-.loadingSkeleton i:first-child { width:52%; height:28px; }
-@keyframes demo-loading { to { background-position:-180% 0; } }
-@media(prefers-reduced-motion:reduce){ .loadingSkeleton i { animation:none; } }
+.loadingSkeleton {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  min-width: 0;
+}
+.loadingSkeleton i {
+  height: 44px;
+  border-radius: 8px;
+  background: linear-gradient(
+    100deg,
+    var(--surface-secondary) 20%,
+    var(--background-primary) 45%,
+    var(--surface-secondary) 70%
+  );
+  background-size: 240% 100%;
+  animation: demo-loading 1.6s linear infinite;
+  opacity: 0.6;
+}
+.loadingSkeleton i:first-child {
+  width: 52%;
+  height: 28px;
+}
+@keyframes demo-loading {
+  to {
+    background-position: -180% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingSkeleton i {
+    animation: none;
+  }
+}

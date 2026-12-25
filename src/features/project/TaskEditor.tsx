@@ -3,12 +3,12 @@ import { ProjectSelect } from "./ProjectSelect";
 import { useTrackerLabel } from "../workspaces/trackerLabel";
 import { Button, Input } from "antd";
 import { ProjectDialog, requiredText } from "./ProjectDialog";
-import { pathFor, projectData, save, type ProjectData } from "./api";
+import { pathFor, projectData, save, type ProjectData } from "./model/api";
 import { type Project, type Task } from "../workspaces/model/tracker";
 import styles from "./Project.module.scss";
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useState } from "react";
-import { useLoad } from "./useLoad";
+import { useLoad } from "./hooks/useLoad";
 
 interface TaskEditorProps {
   data?: ProjectData;

@@ -4,10 +4,10 @@ import TaskEditor from "../../../../project/TaskEditor";
 import { TaskSurface } from "../../../../project/pages/TaskViewPage/TaskView";
 import { useText } from "../../../components/SectionUI";
 import Button from "../../../../../ui/atoms/button/Button";
-import { projectData } from "../../../../project/api";
-import { useLoad } from "../../../../project/useLoad";
+import { useLoad } from "../../../../project/hooks/useLoad";
 import { Drawer } from "antd";
 import { useTranslation } from "react-i18next";
+import { projectData } from "../../../../project/model/api";
 
 interface TaskPreviewDrawerProps {
   project: number;
@@ -34,7 +34,7 @@ const TaskPreviewDrawer = ({
   const [action, setAction] = useState<"edit" | "time">();
 
   const data = load.value;
-  const task = data?.tasks.find((item) => item.id === id);
+  const task = data?.tasks.find((item: any) => item.id === id);
 
   function refresh() {
     load.refresh();

@@ -1,41 +1,33 @@
-import { TrackerError } from "../workspaces/model/tracker";
 import { Skeleton } from "./Skeleton";
 import "./projectScreens.scss";
-import { recentProjectKey } from "./ProjectRedirect";
-import { useCallback, useEffect } from "react";
-import {
-  Link,
-  Navigate,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
-import ProjectDetail from "../../ProjectPages/ProjectDetailPage/ProjectDetailPage";
-import ProjectBoard from "../../ProjectPages/ProjectTaskBoardPage/ProjectTaskBoardPage";
-import ProjectList from "../../ProjectPages/ProjectTasksPage/ProjectTasksPage";
-import ProjectModules from "../../ProjectPages/ProjectModulesPage/ProjectModulesPage";
-import ProjectTime from "../../ProjectPages/ProjectTimePage/ProjectTimePage";
-import { projectData } from "./api";
+import { Link, Navigate } from "react-router";
+import ProjectBoard from "./pages/ProjectBoardPage/ProjectBoard";
+import ProjectLists from "./pages/ProjectTasksPage/ProjectTasks";
+import ProjectModules from "./pages/ProjectModulesPage/ProjectModules";
+import ProjectTime from "./pages/ProjectTimePage/ProjectTimePage";
 import { ProjectTabs } from "./ProjectTabs";
-import { ProjectContext } from "./context";
+import { ProjectContext } from "./model/context";
 import TaskEditor from "./TaskEditor";
 import { TaskView } from "./pages/TaskViewPage/TaskView";
 import { WorklogDialog } from "./components/WorklogDialog/WorklogDialog";
-import { useLoad } from "./useLoad";
 import { useText } from "../workspaces/components/SectionUI";
 import type {
   UpdateData,
   WorkspaceData,
 } from "../workspaces/model/workspaceData";
 import Button from "../../ui/atoms/button/Button";
+import { useProjectArea } from "./hooks/useProjectArea";
+import { useTranslation } from "react-i18next";
+import ProjectOverview from "./pages/ProjectOverview/ProjectOverview";
 
 const views = {
-  overview: ProjectDetail,
+  overview: ProjectOverview,
   board: ProjectBoard,
-  list: ProjectList,
+  list: ProjectLists,
   modules: ProjectModules,
   time: ProjectTime,
 };
+
 type Props = {
   id: number;
   tab: string;
@@ -45,7 +37,8 @@ type Props = {
   local: WorkspaceData;
   update: UpdateData;
 };
-export function ProjectArea({
+
+const ProjectArea = ({
   id,
   tab,
   fullId,
@@ -53,141 +46,101 @@ export function ProjectArea({
   query,
   local,
   update,
-}: Props) {
+}: Props) => {
+  const { t } = useTranslation();
   const l = useText();
-  const load = useLoad(
-    useCallback(
-      async (signal) => {
-        try {
-          return await projectData(id, signal);
-        } catch (error) {
-          if (signal.aborted) throw error;
-          throw new Error(
-            error instanceof TrackerError && error.statusCode === 404
-              ? "Проект не найден."
-              : "Не удалось загрузить проект. Проверьте подключение к Tracker.",
-            { cause: error },
-          );
-        }
-      },
-      [id],
-    ),
-  );
-  const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
-  const { state } = useLocation();
-  const base = workspace + "/projects/" + id;
-  const data = load.value;
-  useEffect(() => {
-    if (data) sessionStorage.setItem(recentProjectKey, base);
-  }, [base, data]);
-  if (!data && !load.error) return <Skeleton rows={5} />;
-  if (!data)
+  const { state, functions } = useProjectArea({ id, fullId, workspace });
+
+  if (!state.data && !state.loadError) {
+    return <Skeleton rows={5} />;
+  }
+
+  if (!state.data) {
     return (
-      <section role={load.error ? "alert" : "status"}>
-        {load.error || l("Загрузка…")}{" "}
-        {load.error && (
+      <section role={state.loadError ? "alert" : "status"}>
+        {state.loadError || l("Загрузка…")}{" "}
+        {state.loadError && (
           <>
-            <Button onClick={load.refresh}>{l("Повторить")}</Button>{" "}
-            <Link to={workspace + "/projects"}>{l("Проекты")}</Link>
+            <Button onClick={functions.refresh}>{l("Повторить")}</Button>{" "}
+            <Link to={`${workspace}/projects`}>{l("Проекты")}</Link>
           </>
         )}
       </section>
     );
+  }
+
   const View = views[tab as keyof typeof views];
-  if (!View && tab !== "task")
-    return <Navigate to={base + "/overview"} replace />;
-  const modal = params.get("dialog");
-  const taskId = fullId || Number(params.get("task"));
-  const task = data.tasks.find((t) => t.id === taskId);
-  function show(dialog: string, task?: number) {
-    const next = new URLSearchParams(params);
-    next.set("dialog", dialog);
-    if (task) next.set("task", String(task));
-    else next.delete("task");
-    if (modal === "preview") next.set("from", "preview");
-    setParams(next, { state });
+  if (!View && tab !== "task") {
+    return <Navigate to={`${state.base}/overview`} replace />;
   }
-  function close() {
-    const next = new URLSearchParams(params);
-    if (next.get("from") === "preview") next.set("dialog", "preview");
-    else {
-      next.delete("dialog");
-      next.delete("task");
-    }
-    next.delete("from");
-    setParams(next, { replace: true, state });
-  }
-  function refresh() {
-    load.refresh();
-  }
+
   return (
     <ProjectContext.Provider
       value={{
-        data,
+        data: state.data,
         local,
         update,
         workspace,
-        base,
+        base: state.base,
         query,
-        refresh,
-        createTask: () => show("new"),
-        openTask: (id) => show("preview", id),
-        editTask: (id) => show("edit", id),
-        logTime: (id) => show("time", id),
+        refresh: functions.refresh,
+        createTask: () => functions.showDialog("new"),
+        openTask: (targetId) => functions.showDialog("preview", targetId),
+        editTask: (targetId) => functions.showDialog("edit", targetId),
+        logTime: (targetId) => functions.showDialog("time", targetId),
       }}
     >
       <ProjectTabs />
-      {load.error && (
+      {state.loadError && (
         <p role="alert">
-          {load.error} <Button onClick={load.refresh}>{l("Повторить")}</Button>
+          {state.loadError}{" "}
+          <Button onClick={functions.refresh}>{t("repeat")}</Button>
         </p>
       )}
       {tab === "task" ? (
-        task ? (
+        state.task ? (
           <div className="projectScreen">
             <main className="mainContent">
               <TaskView
-                task={task}
+                task={state.task}
                 full
-                close={() =>
-                  navigate(
-                    typeof state?.returnTo === "string" &&
-                      state.returnTo.startsWith(workspace + "/")
-                      ? state.returnTo
-                      : base + "/list",
-                  )
-                }
+                close={functions.closeFullTask}
               />
             </main>
           </div>
         ) : (
           <p>
             {l("Задача не найдена")}{" "}
-            <Link to={base + "/list"}>{l("Список")}</Link>
+            <Link to={`${state.base}/list`}>{l("Список")}</Link>
           </p>
         )
       ) : (
         <View />
       )}
-      {modal === "preview" && task && <TaskView task={task} close={close} />}
-      {(modal === "new" || (modal === "edit" && task)) && (
+
+      {state.modal === "preview" && state.task && (
+        <TaskView task={state.task} close={functions.closeDialog} />
+      )}
+
+      {(state.modal === "new" || (state.modal === "edit" && state.task)) && (
         <TaskEditor
-          data={data}
-          task={modal === "edit" ? task : undefined}
-          saved={refresh}
-          close={close}
+          data={state.data}
+          task={state.modal === "edit" ? state.task : undefined}
+          saved={functions.refresh}
+          close={functions.closeDialog}
         />
       )}
-      {modal === "time" && (
+      {state.modal === "time" && (
         <WorklogDialog
           id={id}
-          tasks={data.tasks}
-          taskId={taskId}
-          saved={refresh}
-          close={close}
+          tasks={state.data.tasks}
+          taskId={state.taskId}
+          saved={functions.refresh}
+          close={functions.closeDialog}
         />
       )}
     </ProjectContext.Provider>
   );
-}
+};
+
+export default ProjectArea;

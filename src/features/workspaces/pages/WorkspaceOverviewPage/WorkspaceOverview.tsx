@@ -1,5 +1,5 @@
 import { EmptyState } from "../../components/EmptyState/EmptyState";
-import { formatDate } from "../../../project/format";
+import { formatDate } from "../../../project/model/format";
 import { useTranslation } from "react-i18next";
 import Button from "../../../../ui/atoms/button/Button";
 import type { Snapshot } from "../../useOverview";

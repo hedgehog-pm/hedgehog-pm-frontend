@@ -1,9 +1,9 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import { ProjectDialog } from '../../features/project/ProjectDialog'
-import { pathFor,save } from '../../features/project/api'
-import { ProjectTabs } from '../../features/project/ProjectTabs'
-import { useProject } from '../../features/project/context'
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { ProjectDialog } from "../../features/project/ProjectDialog";
+import { pathFor, save } from "../../features/project/model/api";
+import { ProjectTabs } from "../../features/project/ProjectTabs";
+import { useProject } from "../../features/project/model/context";
 import Button from "../../ui/atoms/button/Button";
 import Input from "../../ui/atoms/input/Input";
 import "./ProjectSettingsPage.scss";
@@ -18,8 +18,8 @@ const ProjectSettingsPage = () => {
   const { t } = useTranslation();
   const { state, functions } = useProjectSettingsPage();
   const ctx = useProject();
-  const navigate=useNavigate();
-  const [deleting,remove]=useState(false);
+  const navigate = useNavigate();
+  const [deleting, remove] = useState(false);
 
   return (
     <div className="pageWrapper projectScreen projectSettings">
@@ -115,16 +115,45 @@ const ProjectSettingsPage = () => {
           <Button
             variant="error"
             className="deleteButton"
-            onClick={()=>remove(true)}
+            onClick={() => remove(true)}
           >
             {t("deleteProject")}
           </Button>
         </div>
-        {deleting && <ProjectDialog title={t('deleteProject')} submit={t('deleteProject')} danger close={()=>remove(false)} onSave={async()=>{
-          const {id,key}=ctx.data.project;await save(pathFor(id),'DELETE')
-          ctx.update(d=>{const notes={...d.projectNotes};delete notes[id];return {...d,projectNotes:notes,members:d.members.map(m=>{const access={...m.access};delete access[key];return {...m,access}}),teams:d.teams.map(team=>({...team,projects:team.projects.filter(p=>p!==key)})),requests:d.requests.filter(r=>r.project!==key)}})
-          ctx.refresh();navigate(ctx.workspace+'/projects',{replace:true})
-        }}>{ctx.data.project.name}</ProjectDialog>}
+        {deleting && (
+          <ProjectDialog
+            title={t("deleteProject")}
+            submit={t("deleteProject")}
+            danger
+            close={() => remove(false)}
+            onSave={async () => {
+              const { id, key } = ctx.data.project;
+              await save(pathFor(id), "DELETE");
+              ctx.update((d) => {
+                const notes = { ...d.projectNotes };
+                delete notes[id];
+                return {
+                  ...d,
+                  projectNotes: notes,
+                  members: d.members.map((m) => {
+                    const access = { ...m.access };
+                    delete access[key];
+                    return { ...m, access };
+                  }),
+                  teams: d.teams.map((team) => ({
+                    ...team,
+                    projects: team.projects.filter((p) => p !== key),
+                  })),
+                  requests: d.requests.filter((r) => r.project !== key),
+                };
+              });
+              ctx.refresh();
+              navigate(ctx.workspace + "/projects", { replace: true });
+            }}
+          >
+            {ctx.data.project.name}
+          </ProjectDialog>
+        )}
       </main>
     </div>
   );

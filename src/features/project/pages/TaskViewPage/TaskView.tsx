@@ -1,6 +1,6 @@
 import { Drawer } from "antd";
 import { type Task } from "../../../workspaces/model/tracker";
-import { useProject } from "../../context";
+import { useProject } from "../../model/context";
 import { ProjectDialog } from "../../ProjectDialog";
 import styles from "./TaskView.module.scss";
 import { useTaskView } from "./hooks/useTaskView";

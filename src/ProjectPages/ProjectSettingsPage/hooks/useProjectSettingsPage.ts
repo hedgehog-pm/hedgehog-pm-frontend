@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { useProject } from '../../../features/project/context'
-import { pathFor,save } from '../../../features/project/api'
+import { useState } from "react";
+import { useProject } from "../../../features/project/model/context";
+import { pathFor, save } from "../../../features/project/model/api";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -13,10 +13,10 @@ interface ProjectSettingsFormValues {
 export const useProjectSettingsPage = () => {
   const { t } = useTranslation();
 
-  const ctx=useProject()
-  const project=ctx.data.project
-  const notes=ctx.local.projectNotes?.[project.id]
-  const [result,setResult]=useState('')
+  const ctx = useProject();
+  const project = ctx.data.project;
+  const notes = ctx.local.projectNotes?.[project.id];
+  const [result, setResult] = useState("");
 
   const VISIBILITY_OPTIONS = [
     {
@@ -37,19 +37,38 @@ export const useProjectSettingsPage = () => {
     defaultValues: {
       name: project.name,
       description: notes?.description ?? "",
-      visibility: (notes?.visibility ?? "members_only") as ProjectSettingsFormValues["visibility"],
+      visibility: (notes?.visibility ??
+        "members_only") as ProjectSettingsFormValues["visibility"],
     },
   });
 
-  const handleSaveProject: SubmitHandler<ProjectSettingsFormValues> = async data => {
-    const name=data.name.trim()
-    if(!name){methods.setError('name',{message:t('spaceError')});return}
-    setResult('')
+  const handleSaveProject: SubmitHandler<ProjectSettingsFormValues> = async (
+    data,
+  ) => {
+    const name = data.name.trim();
+    if (!name) {
+      methods.setError("name", { message: t("spaceError") });
+      return;
+    }
+    setResult("");
     try {
-      await save(pathFor(project.id),'PUT',{name})
-      ctx.update(d=>({...d,projectNotes:{...d.projectNotes,[project.id]:{...d.projectNotes?.[project.id],description:data.description,visibility:data.visibility}}}))
-      setResult(t('save')+' ✓');ctx.refresh()
-    } catch(error){setResult(String(error))}
+      await save(pathFor(project.id), "PUT", { name });
+      ctx.update((d) => ({
+        ...d,
+        projectNotes: {
+          ...d.projectNotes,
+          [project.id]: {
+            ...d.projectNotes?.[project.id],
+            description: data.description,
+            visibility: data.visibility,
+          },
+        },
+      }));
+      setResult(t("save") + " ✓");
+      ctx.refresh();
+    } catch (error) {
+      setResult(String(error));
+    }
   };
 
   return {
@@ -60,7 +79,6 @@ export const useProjectSettingsPage = () => {
     },
     functions: {
       handleSaveProject,
-
     },
   };
 };

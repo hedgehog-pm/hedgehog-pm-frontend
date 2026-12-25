@@ -1,5 +1,5 @@
 import { ProjectTabs } from "../../features/project/ProjectTabs";
-import { useProject } from "../../features/project/context";
+import { useProject } from "../../features/project/model/context";
 import Button from "../../ui/atoms/button/Button";
 import "./ProjectMembersPage.scss";
 import { useTranslation } from "react-i18next";

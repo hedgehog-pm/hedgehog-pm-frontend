@@ -1,5 +1,5 @@
 import { ProjectTabs } from "../../features/project/ProjectTabs";
-import { useProject } from "../../features/project/context";
+import { useProject } from "../../features/project/model/context";
 import { useTranslation } from "react-i18next";
 import "./ProjectWikiPage.scss";
 import { useState } from "react";

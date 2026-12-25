@@ -10,8 +10,8 @@ import Button from "../../../../../ui/atoms/button/Button";
 import { type Task } from "../../../../workspaces/model/tracker";
 import { TaskTransitions } from "../../../../workspaces/components/TaskTransitions";
 import { useTrackerLabel } from "../../../../workspaces/trackerLabel";
-import { type ProjectData } from "../../../api";
-import { duration, formatDate } from "../../../format";
+import { type ProjectData } from "../../../model/api";
+import { duration, formatDate } from "../../../model/format";
 import styles from "../TaskView.module.scss";
 import priorityStyles from "../../../PriorityBadge.module.scss";
 import type { useTaskView } from "../hooks/useTaskView";
@@ -136,7 +136,7 @@ const TaskViewContent = ({
                 void functions.updatePriority(Number(e.target.value))
               }
             >
-              {data.priorities.map((p) => (
+              {data.priorities.map((p: any) => (
                 <option key={p.id} value={p.id}>
                   {label(p.name)}
                 </option>

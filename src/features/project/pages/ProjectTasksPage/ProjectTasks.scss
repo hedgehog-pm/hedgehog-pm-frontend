@@ -1,0 +1,141 @@
+.projectFilters {
+  .filterLine,
+  .filterActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .filterLine > div:first-child {
+    width: min(234px, 100%);
+  }
+  .filterLine > .projectSelect {
+    width: min(180px, 100%);
+  }
+  .extraFilters {
+    margin-top: 10px;
+  }
+  .filterActions {
+    margin-inline-start: auto;
+  }
+  .filterSummary {
+    color: var(--project-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .filterSummary b {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+}
+
+.projectTasks .projectFilters {
+  padding: 16px 20px;
+}
+
+.projectDataTable .projectTaskTitle {
+  min-width: 175px;
+  max-width: 36ch;
+}
+
+.projectDataTable .projectStatus {
+  width: fit-content;
+  gap: 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.projectDataTable {
+  tbody tr.overdueRow {
+    background-color: rgba(255, 77, 79, 0.08) !important;
+
+    &:hover {
+      background-color: rgba(255, 77, 79, 0.14) !important;
+    }
+  }
+
+  .overdueDate {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cf1322;
+    background-color: rgba(255, 77, 79, 0.18);
+    border: 1px solid rgba(255, 77, 79, 0.35);
+  }
+}
+
+[data-theme="dark"] .projectDataTable {
+  tbody tr.overdueRow {
+    background-color: rgba(255, 77, 79, 0.12) !important;
+
+    &:hover {
+      background-color: rgba(255, 77, 79, 0.18) !important;
+    }
+  }
+
+  .overdueDate {
+    color: #ff7875;
+    background-color: rgba(255, 77, 79, 0.22);
+    border-color: rgba(255, 77, 79, 0.45);
+  }
+}
+
+.projectDataTable {
+  tbody tr.clickableRow {
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: var(--ant-color-fill-quaternary, rgba(0, 0, 0, 0.03));
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ant-color-primary, #1677ff);
+      outline-offset: -2px;
+    }
+  }
+
+  .taskLink {
+    pointer-events: none;
+  }
+}
+
+.projectPageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tablePagination {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+}
+
+@container (max-width: 650px) {
+  .projectFilters .filterActions {
+    width: 100%;
+    margin: 4px 0 0;
+  }
+}

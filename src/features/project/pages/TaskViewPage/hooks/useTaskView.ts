@@ -6,10 +6,10 @@ import {
   type Worklog,
 } from "../../../../workspaces/model/tracker";
 import { useTrackerLabel } from "../../../../workspaces/trackerLabel";
-import { pathFor, save, type ProjectData } from "../../../api";
+import { pathFor, save, type ProjectData } from "../../../model/api";
 import { useCallback, useMemo, useState } from "react";
-import { useLoad } from "../../../useLoad";
-import { duration, formatDate } from "../../../format";
+import { useLoad } from "../../../hooks/useLoad";
+import { duration, formatDate } from "../../../model/format";
 import { useTranslation } from "react-i18next";
 
 interface useTaskViewProps {
@@ -58,7 +58,7 @@ export const useTaskView = ({
 
   const getFieldLabel = useCallback(
     (items: ProjectData["priorities"], id: number) =>
-      label(items.find((i) => i.id === id)?.name),
+      label(items.find((i: any) => i.id === id)?.name),
     [label],
   );
   const updatePriority = async (priority_id: number) => {
@@ -99,7 +99,7 @@ export const useTaskView = ({
       { name: t("project"), value: data.project.name },
       {
         name: t("module"),
-        value: data.modules.find((m) => m.id === task.module_id)?.name,
+        value: data.modules.find((m: any) => m.id === task.module_id)?.name,
       },
       { name: t("creationDate"), value: formatDate(task.created_at) },
     ],
@@ -108,7 +108,7 @@ export const useTaskView = ({
 
   const currentStatusName = getFieldLabel(data.statuses, task.status_id);
   const currentPrioritySlug = data.priorities
-    .find((p) => p.id === task.priority_id)
+    .find((p: any) => p.id === task.priority_id)
     ?.name.toLowerCase();
 
   return {
